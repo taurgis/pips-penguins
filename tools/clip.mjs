@@ -38,7 +38,7 @@ if (!isMainThread) {
     const { name, report } = run(job);
     parentPort.postMessage({
       name, least: report.least, closest: report.closest.slice(0, 2), smallest: report.smallest,
-      frames: report.frames, seconds: (performance.now() - started) / 1000,
+      frames: report.frames, falls: report.falls, seconds: (performance.now() - started) / 1000,
     });
   });
 } else {
@@ -81,7 +81,7 @@ if (!isMainThread) {
   console.log('Smallest gap of each kind, in world units:');
   for (const [kind, gap] of Object.entries(least).sort((a, b) => a[1] - b[1])) console.log(`  ${kind.padEnd(12)} ${gap.toFixed(3)}`);
   const longest = results.reduce((a, b) => (b.seconds > a.seconds ? b : a), results[0]);
-  console.log(`${results.length} boards, ${results.reduce((n, r) => n + r.frames, 0)} moments. The longest: ${longest.name}, ${longest.seconds.toFixed(1)} s.`);
+  console.log(`${results.length} boards, ${results.reduce((n, r) => n + r.frames, 0)} moments, somebody falls in ${results.reduce((n, r) => n + r.falls, 0)} turns. The longest: ${longest.name}, ${longest.seconds.toFixed(1)} s.`);
   if (bad.length) {
     console.error(`\nTOUCHING on ${bad.length} of ${results.length}:`);
     for (const result of bad.slice(0, 12)) console.error(`  ${result.name}: ${JSON.stringify(result.closest[0])}`);

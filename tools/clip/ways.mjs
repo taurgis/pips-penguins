@@ -35,6 +35,7 @@ export function game(level, { report = createReport(), tamper = null, calm = fal
   const stage = stageOf(level);
   const swim = createSwim(stage.lane, { calm });
   let now = 0;
+  let turns = 0;
 
   /** Measure a plan from now until `until` seconds after its start. */
   function watch(plan, from, to, pip, way) {
@@ -57,7 +58,9 @@ export function game(level, { report = createReport(), tamper = null, calm = fal
     },
     /** A turn, or only the first `part` of it. */
     turn(turn, way, part = 1) {
-      const plan = planTurn(stage, turn, { swim, t0: now, calm });
+      // somebody may fall in every turn, a different one each time
+      const plan = planTurn(stage, turn, { swim, t0: now, calm, tumble: calm ? undefined : (turns += 1) });
+      if (plan.fell) report.falls += 1;
       const stop = now + (plan.end - now) * part;
       watch(plan, now, stop + (part === 1 ? 0.6 : 0), turn.state.pip, way);
       now = stop + (part === 1 ? 0.6 : 0);

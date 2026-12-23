@@ -17,12 +17,22 @@ import { checkLevel, game } from '../../../tools/clip/ways.mjs';
 const levels = [...REFERENCE, ...LEVELS.filter((level) => level.id <= 10 || level.id % 10 === 1)];
 const clean = (report, name) => assert.ok(report.smallest > 0, `${name}: ${JSON.stringify(report.closest[0])}`);
 
-test('every way of playing these levels leaves air between everybody', () => {
-  for (const level of levels) clean(checkLevel(level, { ways: 2, party: 4 }), `level ${level.id}`);
+test('every way of playing these levels leaves air between everybody, also when somebody falls', () => {
+  let falls = 0;
+  for (const level of levels) {
+    const report = checkLevel(level, { ways: 2, party: 4 });
+    clean(report, `level ${level.id}`);
+    falls += report.falls;
+  }
+  assert.ok(falls > levels.length, `${falls} falls measured`);
 });
 
-test('the calm version too', () => {
-  for (const level of levels.slice(0, 10)) clean(checkLevel(level, { ways: 1, party: 2, calm: true }), `level ${level.id}`);
+test('the calm version too, and nobody falls there', () => {
+  for (const level of levels.slice(0, 10)) {
+    const report = checkLevel(level, { ways: 1, party: 2, calm: true });
+    clean(report, `level ${level.id}`);
+    assert.equal(report.falls, 0, `level ${level.id}`);
+  }
 });
 
 test('every size of floe, with as many swimmers as it can hold, only swimming and leaping', () => {

@@ -39,7 +39,7 @@ const DEEP = 1.4;
  */
 
 /** @param {Now} now @param {any} parts */
-export function createFrame(now, { hold, fingers, help, teach, targets, cast, things, host, water, front }) {
+export function createFrame(now, { hold, fingers, help, teach, targets, cast, things, host, water, tumbles, front }) {
   /** Who is under water, for the shadows on the sea, filled anew each time. */
   const under = [];
 
@@ -123,6 +123,7 @@ export function createFrame(now, { hold, fingers, help, teach, targets, cast, th
       fingers.apply(stage, state, now.picture, calm);
     }
     attend();
+    tumbles.show(now.picture, clock);
     things.dress(now.picture, state, level);
     cast.write(now.picture);
     front()?.floes.forEach((floe, i) => floe.rotation.set(now.picture.leans[i]?.x ?? 0, 0, now.picture.leans[i]?.z ?? 0));

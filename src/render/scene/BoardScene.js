@@ -25,6 +25,7 @@ import { createScenery } from './scenery.js';
 import { createTargets } from './targets.js';
 import { createTeach } from './teach.js';
 import { createThings } from './things.js';
+import { createTumbles } from './tumbles.js';
 import { createWaiting } from './waiting.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -43,8 +44,11 @@ const GAZE_S = 3;
 /** A swimmer this little under water is up. */
 const UP = 0.05;
 
-/** @param {import('../../contracts.js').Engine} engine */
-export function createBoard(engine) {
+/**
+ * @param {import('../../contracts.js').Engine} engine
+ * @param {{ random?: () => number }} [options] `random`: what decides whether somebody may fall
+ */
+export function createBoard(engine, { random } = {}) {
   const root = new Group();
   /** Who rises out of the sea with the floe of a new level: the penguins and Pip. */
   const raft = new Group();
@@ -69,11 +73,13 @@ export function createBoard(engine) {
 
   const water = createWater(preset);
   const effects = createEffects();
+  const tumbles = createTumbles({ random });
   const fit = createFit(engine);
   const scenery = createScenery(root);
   const cast = createCast(raft);
   const host = createHost(raft);
   const things = createThings(raft, guard);
+  raft.add(tumbles.object);
   root.add(water.object, raft, effects.object);
   const hold = createHold();
   const fingers = createFingers();
@@ -81,9 +87,9 @@ export function createBoard(engine) {
   const teach = createTeach();
   const glide = createGlide();
   const targets = createTargets({ stage: () => now.stage, state: () => now.state, fit });
-  const compose = createFrame(now, { hold, fingers, help, teach, targets, cast, things, host, water, front: () => scenery.front });
+  const compose = createFrame(now, { hold, fingers, help, teach, targets, cast, things, host, water, tumbles, front: () => scenery.front });
   const moves = createMoves(now, {
-    hold, fingers, help, teach, targets, host, water, effects, glide, arrived, turned, guard, compose, stir,
+    hold, fingers, help, teach, targets, host, water, effects, tumbles, glide, arrived, turned, guard, compose, stir,
   });
   const { seat, swimmers, endTurn, show, play } = moves;
 
@@ -101,6 +107,7 @@ export function createBoard(engine) {
     hold.drop();
     fingers.clear();
     effects.clear();
+    tumbles.clear();
     help.show(null);
     teach.hand(null);
     now.gaze = 0;
@@ -335,7 +342,7 @@ export function createBoard(engine) {
     update,
     get lively() {
       return stirring > 0 || now.turning !== null || partying || rested.open || glide.busy || hold.busy || fingers.busy
-        || effects.busy || host.busy || fit.moving || water.busy || Boolean(cast.marks?.moving);
+        || effects.busy || tumbles.busy || host.busy || fit.moving || water.busy || Boolean(cast.marks?.moving);
     },
     get calm() { return now.calm; },
     stir,
@@ -346,6 +353,7 @@ export function createBoard(engine) {
       host.dispose();
       scenery.dispose();
       effects.dispose();
+      tumbles.dispose();
       water.dispose();
       engine.scene.remove(root);
     },

@@ -21,6 +21,8 @@ export function createReport() {
   return {
     least,
     closest,
+    /** How many turns somebody fell in. */
+    falls: 0,
     get frames() { return frames; },
     frame() { frames += 1; },
     /** @param {string} kind @param {number} gap @param {() => object} say */

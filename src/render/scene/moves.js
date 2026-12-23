@@ -19,7 +19,7 @@ const BUDGET_MS = 4;
 /** @typedef {(cue: import('../../contracts.js').Cue, detail?: import('../../contracts.js').CueDetail) => void} OnCue */
 
 /** @param {import('./frame.js').Now} now @param {any} parts */
-export function createMoves(now, { hold, fingers, help, teach, targets, host, water, effects, glide, arrived, turned, guard, compose, stir }) {
+export function createMoves(now, { hold, fingers, help, teach, targets, host, water, effects, tumbles, glide, arrived, turned, guard, compose, stir }) {
   const { safely } = guard;
   const seat = () => targets.spot({ pip: now.state?.pip ?? null });
   /** The penguins that are not on the ice any more. */
@@ -40,7 +40,10 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
       now.turning = null;
       now.carry = null;
       ended.finish();
-      if (early) now.swim.settle(swimmers(), now.clock);
+      if (early) {
+        now.swim.settle(swimmers(), now.clock);
+        tumbles.clear();
+      }
     }
     turned.done();
   }
@@ -73,7 +76,7 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
    * Start to work out a movement. Until it is there, `sample` is what is seen of it.
    * @param {() => Generator<void, any, void>} make @param {(clock: number) => any} sample
    * @param {number} until the moment up to which `sample` is true
-   * @param {OnCue} heard @param {(turning: ReturnType<typeof createTurning>) => void} [made]
+   * @param {OnCue} heard @param {(turning: ReturnType<typeof createTurning>, plan: any) => void} [made]
    */
   function start(make, sample, until, heard, made = () => {}) {
     const known = new Set(now.swim.landings);
@@ -97,7 +100,7 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
           },
         });
         now.turning = turning;
-        made(turning);
+        made(turning, plan);
         turning.update(now.clock - t0, now.clock);
       },
     };
@@ -107,6 +110,7 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
   function show(state) {
     if (!now.level) return;
     endTurn();
+    tumbles.clear();
     arrived.done();
     glide.stop();
     hold.drop();
@@ -167,13 +171,17 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
     const heard = (name, detail) => safely('sound', () => onCue(name, detail));
     const first = safely('turning', () => swapping(turn, picked, held));
     if (first) {
+      const tumble = tumbles.next(calm);
       start(
-        () => turnSteps(now.stage, turn, { swim: now.swim, t0: now.clock, calm, picked, held }),
+        () => turnSteps(now.stage, turn, { swim: now.swim, t0: now.clock, calm, picked, held, tumble }),
         first.sample,
         first.until,
         // the swap is heard at once, below, and not a second time
         (name, detail) => { if (name !== 'swap') heard(name, detail); },
-        (turning) => safely('ideas', () => turning.ideas(level, turn, calm)),
+        (turning, plan) => {
+          if (plan.fell) tumbles.fell(plan.fell.id, plan.fell.at);
+          safely('ideas', () => turning.ideas(level, turn, calm));
+        },
       );
     }
     now.state = turn.state;

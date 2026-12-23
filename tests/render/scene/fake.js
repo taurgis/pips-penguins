@@ -28,10 +28,13 @@ export function fakeEngine({ width = 375, height = 667, preset = 'balanced' } = 
   return engine;
 }
 
-/** A board with a level on it, and the session that goes with it. */
+/**
+ * A board with a level on it, and the session that goes with it. Without `random` nobody falls.
+ * @param {Parameters<typeof fakeEngine>[0] & { random?: () => number }} [how]
+ */
 export function onBoard(level, how) {
   const engine = fakeEngine(how);
-  const board = createBoard(/** @type {any} */ (engine));
+  const board = createBoard(/** @type {any} */ (engine), { random: how?.random ?? (() => 0.99) });
   const session = createSession(level);
   board.load(level, session.state, placeFor(level.place));
   return { engine, board, session };

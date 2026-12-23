@@ -69,11 +69,12 @@ const profile = (/** @type {number} */ q, /** @type {boolean} */ calm) => (calm 
 /**
  * @param {Stage} stage
  * @param {Link} link
- * @param {{ calm?: boolean, frozen?: number[] }} [options] `frozen`: who is in a cube of ice after it
+* @param {{ calm?: boolean, frozen?: number[], wait?: number }} [options] `frozen`: who is in a cube of
+ *   ice after it. `wait`: seconds before the first sets off
  * @returns {{ end: number, arrivals: { id: number, t: number }[], sunk: { id: number, t: number, at: [number, number] }[],
- *             tracks: Map<number, { floe: number, pose: (t: number) => Pose }> }} times from the start of the slide
+ *             tracks: Map<number, { floe: number, start: number, pose: (t: number) => Pose }> }} times from the start of the lean
  */
-export function planSlide(stage, link, { calm = false, frozen = link.state.ice } = {}) {
+export function planSlide(stage, link, { calm = false, frozen = link.state.ice, wait = 0 } = {}) {
   /** Where everybody is before the slide. @type {Map<number, number>} */
   const before = stage.spotsOf(link.state);
   for (const slide of link.slides) before.set(slide.id, slide.from);
@@ -100,7 +101,7 @@ export function planSlide(stage, link, { calm = false, frozen = link.state.ice }
     const d = c1 - c0;
     const line = `${slide.floe}:${dx ? Math.floor(slide.from / stage.floe.width) : slide.from % stage.floe.width}`;
     const lead = last.get(line);
-    const start = LATER * order;
+    const start = wait + LATER * order;
     order += 1;
     const long = calm ? 0.25 + 0.1 * d : SETOFF + EACH * d;
     const own = (/** @type {number} */ t) => c0 + d * profile(clamp((t - start) / long), calm);
@@ -187,7 +188,7 @@ export function planSlide(stage, link, { calm = false, frozen = link.state.ice }
         how: flat ? 'belly' : 'stand', k: flat ? k : 0,
       });
     };
-    tracks.set(slide.id, { floe: slide.floe, pose });
+    tracks.set(slide.id, { floe: slide.floe, start, pose });
     if (slide.gone) sunk.push({ id: slide.id, t: under, at: /** @type {[number, number]} */ ([x1, z1]) });
     else arrivals.push({ id: slide.id, t: arrive });
     end = Math.max(end, slide.gone ? under : arrive + 0.1);

@@ -5,18 +5,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXAMPLES, LEVELS } from '../../../docs/reference/rules/levels.mjs';
+import { createSession } from '../../../src/core/session.js';
+import { placeFor } from '../../../src/render/places/index.js';
 import { stageOf } from '../../../src/render/swim/index.js';
 import { createReport, measure } from '../../../tools/clip/measure.mjs';
 import { onBoard, playOut, run } from './fake.js';
 
-test('through the board nobody goes through anybody', async () => {
+test('through the board nobody goes through anybody, also when somebody falls', async () => {
   const report = createReport();
+  let dazed = 0;
+  // one board for all of them, and somebody may fall as often as the board ever lets that be
+  const { board } = onBoard(LEVELS[0], { random: () => 0 });
   for (const level of [...LEVELS, ...EXAMPLES]) {
-    const { board, session } = onBoard(level);
+    const session = createSession(level);
+    board.load(level, session.state, placeFor(level.place));
     const stage = stageOf(level);
     let what = '';
     const look = () => {
       const { poses, leans, ice } = board.picture;
+      for (const pose of poses.values()) if (pose?.dizzy) dazed += 1;
       measure({ stage, poses, leans, ice, pip: session.state.pip, report, when: { level: level.id, what } });
     };
     for (const move of level.plan) {
@@ -38,8 +45,9 @@ test('through the board nobody goes through anybody', async () => {
     what = 'party';
     board.party();
     run(board, 4, 1 / 30, look);
-    board.dispose();
   }
+  board.dispose();
+  assert.ok(dazed > 30, `frames with somebody who fell: ${dazed}`);
   const bad = report.closest.filter((one) => !(one.gap > 0));
   assert.deepEqual(bad, [], JSON.stringify(report.closest, null, 1));
   assert.ok(report.smallest > 0, `smallest gap ${report.smallest}`);

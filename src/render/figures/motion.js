@@ -1,6 +1,6 @@
 /**
  * @file How a penguin moves its limbs in every `how` of contracts.js, from the
- * time, `k` and the lean of the pose alone. The body is placed by the pose
+ * time, `k`, the lean of the pose and whether it wobbles or is dizzy, alone. The body is placed by the pose
  * (package SW); here are flippers, feet, head, face and eyes, and a rock of a
  * few hundredths that stays inside the balls of `render/swim/body.js`. How the
  * real one moves, with sources: docs/progress/F1.md.
@@ -230,13 +230,47 @@ const POSES = {
 };
 
 /**
+ * Keeping its balance on ice that tips: flippers out and rowing, one forward while the other goes
+ * back, small quick steps and wide eyes, as penguins do on a slippery slope.
+ * @param {Shape} s @param {number} much 0 to 1
+ */
+function wobbling(s, much, t, seed) {
+  const out = REST.spreadL + (SPREAD - REST.spreadL) * (0.75 + 0.25 * Math.sin(t * 9 + seed));
+  s.spreadL += (out - s.spreadL) * much;
+  s.spreadR += (out - s.spreadR) * much;
+  const row = Math.sin(t * (13 + chance(seed, 5) * 3) + seed * 4) * STROKE * 0.85;
+  s.sweepL += (row - s.sweepL) * much;
+  s.sweepR += (-row - s.sweepR) * much;
+  const wave = Math.sin(t * 15 + seed) * much;
+  s.footL = Math.max(0, wave) * 0.06 + s.footL * (1 - much);
+  s.footR = Math.max(0, -wave) * 0.06 + s.footR * (1 - much);
+  s.tail = Math.sin(t * 11 + seed) * 0.5 * much + s.tail * (1 - much);
+  s.sway = Math.sin(t * 12 + seed * 2) * 0.03 * much + s.sway * (1 - much);
+  s.headYaw *= 1 - much;
+  s.facePitch *= 1 - much;
+  s.eyes += (1.2 - s.eyes) * much;
+  s.beak = Math.max(s.beak, 0.6 * much);
+}
+
+/** After a fall: the head goes round and the eyes are half shut. @param {Shape} s @param {number} much 0 to 1 */
+function dazed(s, much, t) {
+  s.headYaw += (Math.sin(t * 5.5) * 0.4 - s.headYaw) * much;
+  s.facePitch += (Math.max(FACE_UP, Math.cos(t * 5.5) * 0.16) - s.facePitch) * much;
+  s.eyes += (0.35 - s.eyes) * much;
+  s.beak += (0.25 - s.beak) * much;
+}
+
+/**
  * @param {Shape} out
  * @param {How} how @param {number} k @param {number} t seconds @param {number} seed who
  * @param {boolean} [calm] @param {number} [lean] the pitch of the pose
+ * @param {{ wobble?: number, dizzy?: number }} [pose] what else the pose says; calm motion has neither
  * @returns {Shape} `out`
  */
-export function shapeOf(out, how, k, t, seed, calm = false, lean = 0) {
+export function shapeOf(out, how, k, t, seed, calm = false, lean = 0, { wobble = 0, dizzy = 0 } = {}) {
   Object.assign(out, NEUTRAL);
   POSES[how](out, clamp01(k), t, seed, calm, lean);
+  if (!calm && wobble > 0) wobbling(out, clamp01(wobble), t, seed);
+  if (!calm && dizzy > 0) dazed(out, clamp01(dizzy), t);
   return out;
 }

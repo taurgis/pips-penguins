@@ -5,6 +5,7 @@
  */
 
 import { leanOf } from '../../shared/floe.js';
+import { FALL_S, HOLD_S, planFall, staying, teetering } from './balance.js';
 import { planDive, sideFor } from './dive.js';
 import { drain, ease } from './pose.js';
 import { planSlide } from './slide.js';
@@ -17,8 +18,8 @@ import { timeline } from './timeline.js';
 
 /** Between the start of one diver and the next. */
 const NEXT = 0.08;
-const LEAN_S = 0.22;
-const LEVEL_S = 0.16;
+const LEAN_S = 0.36;
+const LEVEL_S = 0.24;
 /** From the last take-off to the floe starting to lean. */
 const TIP_AFTER = 0.1;
 /** How long a floe that stays level shows that. */
@@ -27,8 +28,9 @@ const LEVEL_PAUSE = 0.25;
 /**
  * @param {Stage} stage
  * @param {Turn} turn
- * @param {{ swim: Swim, t0?: number, calm?: boolean, picked?: number, held?: number }} options
- *   `held`: how far the finger had already taken the swap, 0 to 1
+ * @param {{ swim: Swim, t0?: number, calm?: boolean, picked?: number, held?: number, tumble?: number }} options
+ *   `held`: how far the finger had already taken the swap, 0 to 1. `tumble`: somebody may fall while a
+ *   floe leans, and this number picks who; without it nobody does. At most one in a turn
  */
 export function planTurn(stage, turn, options) {
   return drain(turnSteps(stage, turn, options));
@@ -42,7 +44,7 @@ export function planTurn(stage, turn, options) {
  * @param {Parameters<typeof planTurn>[2]} options
  * @yields {void} between two pieces of work
  */
-export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, held = 0 }) {
+export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, held = 0, tumble }) {
   const line = timeline(stage, turn.before, swim);
   const { a, b } = turn.move;
   const swap = planSwap(stage, turn.before, a, b, picked);
@@ -57,6 +59,8 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
   const THAW_S = 0.4;
   const pip = turn.state.pip;
   let now = t0 + swapFor + 0.02;
+  /** Who fell, when it hits the ice and until when it is busy. @type {{ id: number, at: number, until: number } | null} */
+  let fell = null;
   /** Everybody who has dived in this turn: they may still be in the air when a floe leans. */
   const flying = new Set();
   for (const id of swap.ids) {
@@ -105,25 +109,41 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
       continue;
     }
     yield;
-    const slide = planSlide(stage, link, { calm, frozen: ice });
+    const slide = planSlide(stage, link, { calm, frozen: ice, wait: calm ? 0 : HOLD_S });
     yield;
     const tips = link.tips;
     /** How a floe leans `t` seconds after the slide set off. */
     const leaning = (/** @type {number} */ floe, /** @type {number} */ t) =>
       leanOf(tips[floe], ease(t / LEAN_S) * (1 - ease((t - slide.end) / LEVEL_S)), stage.plan.floes[floe].half);
+    // While the floe leans they fight for their balance, also who stays where it is.
+    const stayers = calm ? [] : spots.flatMap((id, spot) => {
+      const floe = stage.floeOf(spot);
+      const fights = id !== null && tips[floe] && !slide.tracks.has(id) && !ice.includes(id) && stage.crew[id].kind === 'penguin';
+      return fights ? [{ id, spot, floe }] : [];
+    });
+    if (!calm) {
+      for (const [id, track] of slide.tracks) {
+        if (stage.crew[id].kind !== 'penguin' || ice.includes(id)) continue;
+        track.pose = teetering(track.pose, track.start, id, (t) => leaning(track.floe, t));
+      }
+      for (const { id, spot, floe } of stayers) {
+        slide.tracks.set(id, { floe, start: 0, pose: staying(stage.standing(spot), slide.end, id, (t) => leaning(floe, t)) });
+      }
+    }
     // whoever was in a cube and slides now is out of it first
     let go = Math.max(takeoff + TIP_AFTER, link.slides.some((s) => link.thaw.includes(s.id)) ? thawed : 0);
     // the floe rises again after the slide, so that counts too
     while (go < wet && !(yield* line.fits(slide, go, flying, leaning, slide.end + LEVEL_S))) go += 0.08;
     const tip = tips.find(Boolean) ?? null;
     line.cue(go, 'tip', { tip });
-    line.cue(go + 0.05, 'slide', { count: link.slides.length });
+    line.cue(go + 0.05 + (calm ? 0 : HOLD_S), 'slide', { count: link.slides.length });
     const down = go + slide.end;
     stage.plan.floes.forEach((_, floe) => {
       if (!tips[floe]) return;
       line.lean(floe, go, down + LEVEL_S, (t) => leaning(floe, t - go));
     });
     for (const [id, track] of slide.tracks) line.move(id, go, (t) => track.pose(t - go), track.floe);
+    for (const { id, spot, floe } of stayers) line.rest(id, down, stage.standing(spot), floe);
     for (const { id, t } of slide.arrivals) {
       line.cue(go + t, 'bump');
       const to = link.slides.find((s) => s.id === id)?.to ?? 0;
@@ -134,12 +154,27 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
       line.gone(id, go + t);
       swim.join(id, at, go + t);
     }
+    // Now and then somebody who stays falls. Never one who has more to do in this turn.
+    const later = turn.links.slice(i + 1).flatMap((next) => [...next.out, ...next.slides].map((one) => one.id));
+    if (tumble !== undefined && !fell) {
+      const fall = yield* planFall({
+        stage, stayers: stayers.filter(({ id }) => !later.includes(id)), go, seed: tumble, lean: leaning,
+        tip: (floe) => tips[floe],
+        others: (t, skip) => [...line.bodies(t, { skip }), stage.pipAt(pip)],
+      });
+      if (fall) {
+        fell = { id: fall.id, at: go + fall.thud, until: go + FALL_S };
+        line.move(fall.id, go, (t) => fall.pose(t - go), fall.floe);
+        line.rest(fall.id, fell.until, stage.standing(fall.spot), fall.floe);
+        line.cue(fell.at, 'bump');
+      }
+    }
     for (const s of link.slides) spots[s.from] = null;
     for (const s of link.slides) if (!s.gone) spots[s.to] = s.id;
     // the next row dives from a level floe, as soon as the last splash is there to see
-    now = Math.max(splashed, down + LEVEL_S);
+    now = Math.max(splashed, down + LEVEL_S, fell?.until ?? 0);
     if (i === turn.links.length - 1) now = Math.max(now, wet);
   }
 
-  return line.finish(now);
+  return { ...line.finish(now), fell };
 }

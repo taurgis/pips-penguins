@@ -150,7 +150,7 @@ Pip travels from the sunny sea to the big penguin party.
 - **One lane.** All swimmers go round the floe and Pip in one closed lane, in the same direction. Each has a place of its own in it, and there are always at least two places more than penguins.
 - **Who comes in** takes a free place near to where it landed and swims to it along the lane under water, never across.
 - **Who dives** lands where nobody else lands at that moment. A swimmer who is there ducks under for a moment.
-- **On the ice too.** Sliders start from the front, keep a hat's distance and lie still before the next one touches them. Two that change places go over and under each other.
+- **On the ice too.** Sliders start from the front, keep a hat's distance and lie still before the next one touches them. Two that change places go over and under each other. Who rocks for balance or falls over touches nobody either.
 - **It is measured, not believed.** Every figure is a string of balls. The smallest gap between two that can be seen has to stay above 0, in every level, also with other orders of swaps, a finger that does not wait, and steps back ([architecture.md](architecture.md) section 2).
 
 In calm motion swimmers lie still in their places and move their flippers a little; a slide is short and even.
@@ -220,11 +220,13 @@ A play-time limit never stops a level. A break is only a nudge.
 - **Hats differ in shape and colour:** a red bobble hat, a yellow party hat, blue earmuffs, a green top hat, a rainbow hat. Scarves have the colour of the hat. In grey they still read, also lying on the belly.
 - The middle column is a little darker: there the floe stays level. With front and back there is a middle row too, on floes that have one.
 - Penguins are smaller than their spots, and the camera looks down steeply enough (about 56 degrees) that a hat never hides the penguin behind it.
-- Leaning is shown by the whole floe: the ice goes up on that side, water runs off, and only then the first one slides.
+- Leaning is shown by the whole floe: the ice goes up on that side, water runs off, and only then the first one slides. It tips gently enough to be followed.
+- **Keeping their balance.** While the ice tips, everybody on it flaps, rocks and leans into the slope, each at its own beat. Who slides gives in and flops onto its belly.
+- **Now and then one falls.** Somebody who was going to stay flops flat, gets up again where it was, and stands there a moment with three little stars going round its head. Rarely: never on the first turn after the game is opened, never two turns in a row, at most one in a turn, and only where it touches nobody. It is funny, never sad: no sound of pain, nothing is lost, and the child did nothing wrong. It changes nothing in the rules, and a tap ends it like any movement.
 - **Every row in a chain sounds one step higher,** because the chain follows from the child's own swap. No fireworks that did not.
 - Every sound tells something: a dive has a splash with the size of the group, a slide hisses, an ice block knocks, snow thuds softly, a level floe hums.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
-- Calm motion (the system's setting or the game's own switch) stops swaying, leaping, confetti, snow and passers-by. Floes still lean and penguins still slide, short and even, because that shows what happens.
+- Calm motion (the system's setting or the game's own switch) stops swaying, leaping, confetti, snow and passers-by. Floes still lean and penguins still slide, short and even, because that shows what happens. Nobody flaps for balance or falls then.
 
 ## 11. The child test
 

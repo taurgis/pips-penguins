@@ -151,7 +151,7 @@ export function createDrawing(crew, { preset = 'balanced' } = {}) {
 
   function apply(p) {
     const { pose, shown, from } = p;
-    shapeOf(target, pose.how, pose.k, time + p.seed, p.seed, calm, pose.tilt?.[0] ?? 0);
+    shapeOf(target, pose.how, pose.k, time + p.seed, p.seed, calm, pose.tilt?.[0] ?? 0, pose);
     if (pose.how === 'stand') waddle(target, p);
     if (p.look > 0.01) target.headYaw = target.headYaw * (1 - p.look) + p.lookYaw * p.look;
     target.headYaw *= p.turns;
