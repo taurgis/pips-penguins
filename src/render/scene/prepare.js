@@ -3,6 +3,9 @@
  * shader programs that draw them, so that no tap has to wait for them.
  */
 
+import { act, allowed, start } from '../../core/rules.js';
+import { createSwim, stageOf, turnSteps } from '../swim/index.js';
+
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Place} Place */
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
@@ -33,6 +36,28 @@ function compiler(engine, { safely }) {
 }
 
 /**
+ * Work out the first turn of the plan once, unseen: the very first planning of a visit would
+ * otherwise be far slower than every later one.
+ * @param {Level} level @param {ReturnType<typeof import('./guard.js').createGuard>} guard
+ * @yields {() => unknown}
+ */
+function* rehearsePlanning(level, { safely }) {
+  const move = level.plan?.[0];
+  /** What the steps share. @type {{ work: Generator<void, unknown, void>|null, done: boolean }} */
+  const job = { work: null, done: false };
+  yield () => safely('rehearsal', () => {
+    const first = start(level);
+    if (!move || !allowed(level, first, move)) return;
+    const stage = stageOf(level);
+    job.work = turnSteps(stage, act(level, first, move), { swim: createSwim(stage.lane, {}) });
+  });
+  // a step that throws ends the rehearsal and nothing else
+  while (job.work && !job.done) {
+    yield () => { job.done = safely('rehearsal', () => job.work.next().done) ?? true; };
+  }
+}
+
+/**
  * The first level: everything it needs and nothing shown (contracts.js, `Board.prepare`).
  * @param {Object} parts
  * @param {Level} level @param {Place} place @param {QualityPreset} preset
@@ -43,6 +68,7 @@ export function* prepareSteps({ engine, guard, host, scenery, cast, ideas, root 
   yield* scenery.steps(place, level, preset);
   yield* cast.steps(level, preset, true);
   yield* ideas.steps(level, preset, compiler(engine, guard));
+  yield* rehearsePlanning(level, guard);
   /** @type {(() => void)[]|null} */
   let programs = null;
   const compile = compiler(engine, guard);
