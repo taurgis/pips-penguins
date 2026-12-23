@@ -182,6 +182,8 @@
  * within it) only move flippers, feet, head and eyes: 'stand', 'held' (lifted by a finger), 'belly', 'dive',
  * 'swim' or 'leap'. Nothing sticks out of the balls of `render/swim/body.js` (give or take 0.03), because
  * the gap test measures those. `under`: how deep it is under water, already part of `y`.
+ * `wobble` (0 to 1): how hard it fights to keep its balance, flippers flapping and feet stepping.
+ * `dizzy` (0 to 1): it has just fallen; its head swims, and the board draws stars over it.
  *
  * `k`: 'held' how far it is lifted; 'belly' 0 flops down, pushes with its feet, 1 is up again; 'dive'
  * 0 peers over the edge, 1 is streamlined; 'leap' the bow; not used by 'stand' and 'swim'. `look`: the
@@ -191,7 +193,7 @@
 /** A figure as a string of balls `[x, y, z, radius]`, the feet at 0, looking along +z. */
 /** @typedef {[number, number, number, number][]} Balls */
 /** @typedef {{ x: number, y: number, z: number, turn: number, how: 'stand'|'held'|'belly'|'dive'|'swim'|'leap',
- *              k: number, tilt?: [number, number], under?: number, look?: [number, number] }} Pose */
+ *              k: number, tilt?: [number, number], under?: number, look?: [number, number], wobble?: number, dizzy?: number }} Pose */
 /** @typedef {{ object: any, set(id: number, pose: Pose): void, update(dt: number, calm: boolean): void,
  *              dispose(): void }} Penguins */
 
