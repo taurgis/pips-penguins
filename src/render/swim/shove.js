@@ -5,7 +5,7 @@
  */
 
 /** Seconds of the whole shove. */
-export const SHOVE_S = 0.7;
+export const SHOVE_S = 1.1;
 /** Radians the floe gets up on his side before he has pushed it back, and in calm motion. */
 const RISE = 0.075;
 const RISE_CALM = 0.04;
