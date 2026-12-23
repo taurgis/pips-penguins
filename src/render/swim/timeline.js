@@ -116,7 +116,7 @@ export function timeline(stage, state, swim) {
     /**
      * Whether a slide that starts at `go` keeps clear of those who are still in the air: of those who
      * slide, of those who stand and rise with the floe, and of the ice itself as it leans.
-     * @param {ReturnType<typeof import('./slide.js').planSlide>} slide
+     * @param {Pick<ReturnType<typeof import('./slide.js').planSlide>, 'tracks'|'end'>} slide
      * @param {(floe: number, t: number) => { x: number, z: number }} leaning how the floes will lean, from `go`
      */
     *fits(slide, /** @type {number} */ go, /** @type {Set<number>} */ flying, leaning, until = slide.end) {

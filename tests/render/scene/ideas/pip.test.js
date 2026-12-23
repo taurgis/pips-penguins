@@ -10,6 +10,7 @@ import { stageOf } from '../../../../src/render/swim/index.js';
 import { stand } from '../../../../src/render/swim/pose.js';
 import { holdingSpot, HOLD_TURN } from '../../../../src/render/swim/stage.js';
 import { crowd } from '../../../../tools/clip/boards.mjs';
+import { loadDrafts } from '../../../../tools/levels/load.js';
 import { createReport, measure } from '../../../../tools/clip/measure.mjs';
 import { onBoard, playOut, run } from '../fake.js';
 import { standsAs } from '../wrong.js';
@@ -227,5 +228,29 @@ test('the board plays ten drafts with him, upright and on its side, and nobody g
       assert.ok(report.smallest > 0, `draft ${level.id}: ${JSON.stringify(report.closest[0])}`);
       board.dispose();
     }
+  }
+});
+
+test('his shove waits for whoever is still in the air beside the floe', async () => {
+  // drafts in which a diver was inside a penguin that rose with the floe
+  const tight = loadDrafts().filter((level) => [19, 47, 164, 184, 190].includes(level.id));
+  assert.equal(tight.length, 5);
+  for (const level of tight) {
+    const report = createReport();
+    const { board, session } = onBoard(level);
+    const stage = stageOf(level);
+    for (const move of level.plan) {
+      if (move.pip && session.state.pip !== move.pip) {
+        session.walk(move.pip);
+        board.walk(move.pip);
+        run(board, 1.2, 1 / 30);
+      }
+      await playOut(board, session.play(move), () => {}, () => {
+        const { poses, leans, ice } = board.picture;
+        measure({ stage, poses, leans, ice, pip: session.state.pip, report, when: { level: level.id } });
+      });
+    }
+    assert.ok(report.smallest > 0, `draft ${level.id}: ${JSON.stringify(report.closest[0])}`);
+    board.dispose();
   }
 });

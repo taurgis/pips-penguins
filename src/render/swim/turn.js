@@ -8,6 +8,7 @@ import { leanOf } from '../../shared/floe.js';
 import { FALL_S, HOLD_S, planFall, staying, teetering } from './balance.js';
 import { planDive, sideFor } from './dive.js';
 import { drain, ease } from './pose.js';
+import { SHOVE_S, shoveLean } from './shove.js';
 import { planSlide } from './slide.js';
 import { planSwap, SWAP_CALM_S, SWAP_S } from './swap.js';
 import { timeline } from './timeline.js';
@@ -102,10 +103,21 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
     }
     ice = ice.filter((id) => !link.thaw.includes(id));
 
+    // The floe that Pip holds wants to come up on his side; he shoves it down when nobody is in the way.
+    let shoved = 0;
+    if (link.held.includes('pip')) {
+      const floe = stage.plan.floes.length > 1 && pip === 'right' ? 1 : 0;
+      const leaning = (/** @type {number} */ f, /** @type {number} */ t) => shoveLean(f === floe ? t : 0, pip, calm);
+      let go = takeoff + TIP_AFTER;
+      while (go < wet && !(yield* line.fits({ tracks: new Map(), end: SHOVE_S }, go, flying, leaning))) go += 0.08;
+      shoved = go + SHOVE_S;
+      line.lean(floe, go, shoved, (t) => leaning(floe, t - go));
+    }
+
     // The floe leans and everybody slides while the last divers are still coming down, when there is room.
     if (!link.slides.length) {
       line.cue(takeoff + TIP_AFTER, 'level', { tip: null });
-      now = wet + LEVEL_PAUSE;
+      now = Math.max(wet + LEVEL_PAUSE, shoved);
       continue;
     }
     yield;
@@ -174,7 +186,7 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
     for (const s of link.slides) spots[s.from] = null;
     for (const s of link.slides) if (!s.gone) spots[s.to] = s.id;
     // the next row dives from a level floe, as soon as the last splash is there to see
-    now = Math.max(splashed, down + LEVEL_S, fell?.until ?? 0);
+    now = Math.max(splashed, down + LEVEL_S, fell?.until ?? 0, shoved);
     if (i === turn.links.length - 1) now = Math.max(now, wet);
   }
 
