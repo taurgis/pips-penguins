@@ -1,6 +1,7 @@
 /** Pip who helps, on the board: how he holds, shoves and leaps, without going through anybody. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { EXAMPLES } from '../../../../docs/reference/rules/levels.mjs';
 import { moves, start } from '../../../../src/core/rules.js';
 import { PIP } from '../../../../src/render/swim/body.js';
@@ -9,7 +10,9 @@ import { stageOf } from '../../../../src/render/swim/index.js';
 import { stand } from '../../../../src/render/swim/pose.js';
 import { holdingSpot, HOLD_TURN } from '../../../../src/render/swim/stage.js';
 import { crowd } from '../../../../tools/clip/boards.mjs';
+import { createReport, measure } from '../../../../tools/clip/measure.mjs';
 import { onBoard, playOut, run } from '../fake.js';
+import { standsAs } from '../wrong.js';
 
 const LEVEL = EXAMPLES.find((level) => level.id === 11);
 
@@ -186,4 +189,43 @@ test('a level without him has neither prints nor a lean', () => {
   assert.equal(printsOf(engine), undefined);
   assert.equal(pipOf(engine).rotation.y, 0);
   board.dispose();
+});
+
+/** Ten of the drafts of the level research with him: with two floes, four ways and alone. */
+function drafts() {
+  const all = Object.values(JSON.parse(readFileSync(new URL('../../../../docs/reference/level-variety/data/levels200.json', import.meta.url), 'utf8')))
+    .filter((level) => level.pip);
+  const two = all.filter((level) => level.floes).slice(0, 3);
+  const four = all.filter((level) => level.four && !level.floes).slice(0, 3);
+  return [...two, ...four, ...all.filter((level) => !level.floes && !level.four)].slice(0, 10);
+}
+
+test('the board plays ten drafts with him, upright and on its side, and nobody goes through anybody', async () => {
+  const chosen = drafts();
+  assert.equal(chosen.length, 10);
+  for (const [width, height] of [[375, 667], [667, 375]]) {
+    for (const level of chosen) {
+      const report = createReport();
+      const { engine, board, session } = onBoard(level, { width, height });
+      const stage = stageOf(level);
+      let walking = Infinity;
+      const look = () => {
+        const { poses, leans, ice } = board.picture;
+        measure({ stage, poses, leans, ice, pip: session.state.pip, report, when: { level: level.id } });
+      };
+      run(board, 0.5, 1 / 30, look);
+      for (const move of level.plan) {
+        if (move.pip && session.state.pip !== move.pip) {
+          session.walk(move.pip);
+          board.walk(move.pip);
+          run(board, 1.2, 1 / 30, () => { walking = Math.min(walking, gapToPip(engine, board, stage)); });
+        }
+        await playOut(board, session.play(move), () => {}, look, 1 / 30);
+        standsAs(stage, board.picture, session.state.spots, `draft ${level.id} ${width}`);
+      }
+      assert.ok(walking > 0, `draft ${level.id}: walking, ${walking}`);
+      assert.ok(report.smallest > 0, `draft ${level.id}: ${JSON.stringify(report.closest[0])}`);
+      board.dispose();
+    }
+  }
 });

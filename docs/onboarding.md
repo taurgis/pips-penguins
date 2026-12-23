@@ -109,7 +109,8 @@ First level of a part, up to half full, that idea alone, no other new thing, **n
 | Idea | What the first level shows | Pip says at the start | When solved |
 | --- | --- | --- | --- |
 | Pip helps | A dive from his side: he pushes and it stays level. Then a dive from the other side | Ik houd deze kant beneden! · *I'll hold this side down!* | Samen gaat het beter! · *Better together!* |
-| | When he has to walk, or after 8 seconds: Tik op mij, dan loop ik. · *Tap me and I'll walk.* | | |
+| | When he has to walk, or after 8 seconds without a swap, then with a hand on him: Tik op mij, dan loop ik. · *Tap me and I'll walk.* | | |
+| | After a swap that he held: Zie je? Ik houd hem tegen! · *See? I'm holding it down!* | | |
 | Fresh snow | Somebody slides on to it and stays there, while the others go on | Verse sneeuw! Daar blijf je staan. · *Fresh snow! That's where you stop.* | Lekker zacht, die sneeuw. · *Nice and soft, that snow.* |
 | Ice block | Somebody slides against it, and a row forms beside it | Dat blok houdt je tegen. · *That block stops you.* | Bonk! Goed gebruikt. · *Bonk! Well used.* |
 | Frozen | The first dive is right beside the cube: it melts | Spring vlak naast het ijs! · *Jump right beside the ice!* | Hè hè, lekker warm! · *Ah, nice and warm!* |

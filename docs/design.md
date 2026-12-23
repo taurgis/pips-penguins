@@ -62,7 +62,7 @@ Without ideas 200 levels grow alike ([research/level-variety.md](research/level-
 
 | Idea | First level | Level data | Exact rule | How it looks |
 | --- | --- | --- | --- | --- |
-| Pip helps | 11 | `pip` | Pip stands left or right. That side does not come up: would it, then the floe stays level. A tap makes him walk to the other side, as often as the child likes; it is not a move | Pip on a small floe beside the big one, paws on the edge; an empty small floe on the other side |
+| Pip helps | 11 | `pip` | Pip stands left or right. That side does not come up: would it, then the floe stays level. A tap makes him walk to the other side, as often as the child likes; it is not a move | Pip leans from a small floe in front of the big one, paws on its edge, and pushes it down when it wants to come up; on the other side an empty small floe with two paw prints |
 | Fresh snow | 21 | `~` | Who comes to it stays on it and does not slide any more. A penguin can still be swapped off it | A soft round heap with footprints. Looks sticky, where ice looks smooth |
 | Ice block | 31 | `#` | Stops who slides against it. Nobody can stand there | A clear blue block with a smaller one on top |
 | Frozen | 51 | A capital | Cannot be swapped, slides with nobody and is in no row, until somebody dives from a spot right beside it. Then it is an ordinary penguin | A penguin in a clear cube, blinking. The cube cracks and melts |
