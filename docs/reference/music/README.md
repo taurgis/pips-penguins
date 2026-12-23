@@ -2,6 +2,8 @@
 
 Eight themes for the music engine that the Pip games share (`src/audio/music/`). **The owner has listened to all eight and approved them on 2026-12-23. Change no note without a reason.** `tunes.js` and `themes.js` take the place of those files in the engine; the engine itself stays as it is. `tests/` goes to `tests/audio/`; correct the import paths. `themeForScene` here is a stand-in: write a real one.
 
+**Built in (package A2).** The files the game plays are `src/audio/music/tunes.js` and `themes.js`: the same notes and bands, with a real `themeForScene`. The engine there is that of Pip's Starfish, which only plays written tunes, so `tests/audio/` holds Starfish' tests with these theme names instead of the ones here.
+
 **Origin.** The tunes come from tracks generated with Google Flow Music (AI). They were arranged for this game with software and by AI. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings. The README and `THIRD_PARTY_NOTICES.txt` must keep saying this.
 
 | Theme | Where | Mood | Beats a minute | Key |
