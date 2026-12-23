@@ -131,9 +131,11 @@
 
 /** How big the floe of a level is, in world units, and what lies around it. `half`: half of the
  *  whole ice, width and depth. `seats`: where Pip can stand, by side, or `middle`. `water`: how high the
- *  sea stands, under 0. All of it from `shared/floe.js`, so that rules, lane, place and board agree. */
+ *  sea stands, under 0. `seat`: half the width and depth of each of Pip's small floes. `swimmers`: how many
+ *  penguins the level has, for the lane. All of it from `shared/floe.js`, so that rules, lane, place and
+ *  board agree. */
 /** @typedef {{ half: [number, number], seats: { left?: [number, number], right?: [number, number], middle?: [number, number] },
- *              floes: { middle: number, half: number }[], water: number }} FloePlan */
+ *              floes: { middle: number, half: number }[], water: number, seat?: [number, number], swimmers?: number }} FloePlan */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from
@@ -159,10 +161,18 @@
 
 /**
  * All penguins of a level in one drawing (`render/figures/penguins.js`): `createPenguins(crew, { preset })`.
- * `set` places one of them for this picture, by the number of the figure. `how`: 'stand', 'held' (lifted
- * by a finger), 'belly' (head to where it slides), 'dive', 'swim' or 'leap'; `k` runs from 0 to 1 within
- * it, `turn` is the angle about the upright. `under`: how far it has gone below the water.
+ * `set` places one of them for this picture, by the number of the figure.
+ *
+ * A pose is in world units and places the whole figure as one stiff thing: the point between its feet at
+ * `x, y, z`, then turned about the upright by `turn` (0 looks at the viewer, `atan2(dx, dz)` looks along a
+ * way), then `tilt` = [pitch, roll] in its own axes, as Three does it with `rotation.order = 'YXZ'`; a
+ * positive pitch brings the head forward. **All leaning of the body is in the pose:** `how` and `k` (0 to 1
+ * within it) only move flippers, feet, head and eyes: 'stand', 'held' (lifted by a finger), 'belly', 'dive',
+ * 'swim' or 'leap'. Nothing sticks out of the balls of `render/swim/body.js` (give or take 0.03), because
+ * the gap test measures those. `under`: how deep it is under water, already part of `y`.
  */
+/** A figure as a string of balls `[x, y, z, radius]`, the feet at 0, looking along +z. */
+/** @typedef {[number, number, number, number][]} Balls */
 /** @typedef {{ x: number, y: number, z: number, turn: number, how: 'stand'|'held'|'belly'|'dive'|'swim'|'leap',
  *              k: number, tilt?: [number, number], under?: number, look?: [number, number] }} Pose */
 /** @typedef {{ object: any, set(id: number, pose: Pose): void, update(dt: number, calm: boolean): void,
