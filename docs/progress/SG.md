@@ -1,6 +1,6 @@
 # SG: a clearer and nicer swap
 
-Status: done. The owner still has to judge the look.
+Status: done. The owner approved the look on 2026-12-23.
 
 Asked for after the game was playable: a better and clearer swap, that already answers while the finger swipes, with penguins that stick to it. What was wrong, what was looked up and what it does now: [research/swapping.md](../research/swapping.md). No rule and no level changed.
 
