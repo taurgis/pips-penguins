@@ -61,10 +61,17 @@ While playing, and only while the idea is fresh (section 4):
 | --- | --- |
 | The floe leans right · left | De schots kantelt. Glijden maar! · *The ice tips. Off they slide!* |
 | It stays level after a dive from the middle | Recht gebleven. Niemand glijdt. · *Still level. Nobody slides.* |
-| Two rows or more after one swap | Twee rijtjes in één keer! · *Two rows in one go!* (three, four: the same) |
+| Two rows or more after one swap | Twee rijtjes in één keer! · *Two rows in one go!* (three, four: the same; five or more: Heel veel rijtjes in één keer! · *So many rows in one go!*) |
 | A swap that makes no row | Zo staan er geen drie naast elkaar. · *That makes no row of three.* |
 | Two equal hats | Die twee zijn hetzelfde. · *Those two are the same.* |
 | It cannot be won any more, always | Zo lukt het niet meer. Eén stap terug! · *This won't work any more. One step back!* |
+
+One remark for a swap, the first that fits and is fresh: the rows (`party`), the floe that stayed level (`middle`), the floe that leaned (`tip`). Making no row and two equal hats are explained while `row` is fresh.
+
+| With a step of help | Pip says |
+| --- | --- |
+| Step 1 · 2 · 3 | Deze kunnen samen springen. · Deze pinguïn moet verhuizen. · Kijk, zo doe ik het. |
+| Pip has to walk first | Ik moet naar de overkant. · Ik loop even naar de overkant. |
 
 ## 3. Getting stuck
 
@@ -79,7 +86,7 @@ The first time ever, the hand points at Step back. A step back is never counted,
 
 ## 4. The coach: when help comes
 
-The save keeps a number from 0 to 9 for each idea: how often it went well without help. **Below 2 the idea is fresh, from 2 on it is known.** Ideas of part 1: `row`, `tip` (the floe leans), `order`, `middle`, `party`.
+The save keeps a number from 0 to 9 for each idea: how often it went well without help. **Below 2 the idea is fresh, from 2 on it is known.** Ideas of part 1: `row`, `tip` (the floe leans), `order`, `middle`, `party`. A level counts for the idea of its own lesson only. So `row`, `middle` and `party`, with one level each, stay fresh through part 1: what Pip says about them goes on.
 
 | Event | What happens |
 | --- | --- |
@@ -88,7 +95,7 @@ The save keeps a number from 0 to 9 for each idea: how often it went well withou
 | The same position for the third time | The child wanders. Step 1 of help by itself, once. The number goes down by 1, once per level |
 | Still wandering | Step 2 by itself |
 | After that | The help button pulses. Step 3 comes **only when the child taps it** |
-| Nobody touches the screen | A fresh idea: step 1 after 8 seconds, step 2 after 16 more. A known idea: only step 1, after 30. Before the first swipe of level 1 the hand comes at once, elsewhere only Pip's line again |
+| Nobody touches the screen | A fresh idea: step 1 after 8 seconds, step 2 after 16 more. A known idea: only step 1, after 30. Before the first swipe of level 1 the hand comes at once, elsewhere only Pip's line again. A swap that makes no row is a swipe too: after it, help comes as above |
 | A tap on the help button | The next step, always |
 
 Any step of help counts as help, also one that came by itself. An open menu, a finger on the glass, something that still moves and everybody swimming are not silence. On a level that is won by the swap, Pip skips the remark about it.

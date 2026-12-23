@@ -75,7 +75,7 @@ const keys = (value) => texts(value).map(([key]) => key).sort();
 const holes = (text) => [...new Set((typeof text === 'string' ? text : Object.values(text).join(' ')).match(/\{\w+\}/g) ?? [])].sort();
 
 // The play screen and the start screen are Dutch and English until package TR (docs/plan.md).
-const COME_LATER = ['src/ui/play/messages.js', 'src/ui/home/messages.js'];
+const COME_LATER = ['src/ui/play/messages.js', 'src/ui/play/coach-messages.js', 'src/ui/home/messages.js'];
 
 test('every text is there in every language of its file, with nothing extra', async () => {
   assert.ok(files.length >= 5);

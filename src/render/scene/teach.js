@@ -1,6 +1,7 @@
 /**
- * @file What teaches on the floe itself: the hand that shows a swipe or a tap. This file is a seam
- * for the package of the first levels, which may show more here. The board calls:
+ * @file What teaches on the floe itself: the hand that shows a swipe or a tap. Nothing else is
+ * needed: the floe shows the leaning by itself, and help has its own signs (`help.js`). The board
+ * calls:
  *
  * - `load(level)` at every new level.
  * - `hand(what)`: the game's `Board.hand`; null takes it away.
@@ -28,8 +29,10 @@ export function createTeach() {
     hand(what) {
       at = what;
     },
-    /** @param {Turn} _turn */
-    turn(_turn) {},
+    /** A swap plays: there is nothing left to show. @param {Turn} _turn */
+    turn(_turn) {
+      at = null;
+    },
     /** @param {number} _dt @param {boolean} _calm */
     update(_dt, _calm) {
       return false;

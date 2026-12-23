@@ -143,6 +143,10 @@ The forms come with the code of Starfish (its `docs/architecture.md` section 3, 
 
 **The idea in the level tools** (`ToolIdea`, in `tools/levels/ideas/index.js`). `part` is the part that brings it. `uses(level)`. `without(level)` gives the same level without it, for rule 3; more than one level when there are several ways to take it away, as for the rainbow hat. `seen` says where it is enough that the plan shows it. `put(board, R)` puts it on a board that the finder is making, at its `phase`. `draw(level, geo, state)` gives what a picture shows for it, under and over the penguins.
 
+**Pip's words for an idea** (`CoachIdea`, the typedef in `ui/play/ideas/index.js`). `name` is the idea's name, the same as a level's `lesson.idea`. `uses(level)`. `messages` holds its own texts. `say` and `win` are for the level that brings it, `turned` for after a swap (only while the idea is fresh), `refused` for what cannot be moved, `hopeless` for when the level is lost because of it (`because` is its name), `help` for the words with a step of help or a walk. Each gives `{ key }` from its own messages, or null to leave it to the common words.
+
+The coach is in `ui/play/coach*.js`: `coach.js` decides when, `coach-words.js` which words, `coach-visit.js` what is kept of a visit, `coach-hand.js` the hand of level 1, and `coach-watch.js` sees a finger on the glass, because a finger is not silence.
+
 Until its package is done, an idea is drawn by a plain stand-in, so that a level with it can be played and tested. Those of what lies on the floe (snow, block, hole) are made by the place kit, a mesh named `stand-in <idea>` on each floe; the package of the idea takes it out.
 
 ## 4. Folders and import rules
