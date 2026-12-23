@@ -149,6 +149,17 @@
  *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
 
 /**
+ * The sea (`render/water/index.js`): `createWater(preset)`. `object` stands at the height of the sea, and
+ * `look(place, height)` gives it that height and the colours of a place. `ring(x, z, size)` spreads rings
+ * where somebody comes down (1: one penguin). `under(list, count)` paints the shadow and bubbles of
+ * everybody who is under water, anew for each picture, `k` from 0 to 1. `busy` while rings spread: draw at
+ * the full rate. `update(dt, calm)`: in calm motion nothing on the sea sways.
+ */
+/** @typedef {{ object: any, look(place: Place, height: number): void, ring(x: number, z: number, size?: number): void,
+ *              under(list: readonly { x: number, z: number, turn: number, k: number }[], count?: number): void,
+ *              readonly busy: boolean, update(dt: number, calm?: boolean): void, dispose(): void }} Water */
+
+/**
  * The lane of the swimmers (`shared/lane.js`), pure numbers: `createLane(plan)`. One closed way round
  * the floe and Pip with `places` fixed places in it, always more than there are penguins. `at(place, t)`
  * is where that place is at time `t`; `ahead` gives the direction. `free(taken, from, t)`: the free
