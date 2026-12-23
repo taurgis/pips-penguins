@@ -28,8 +28,9 @@
 :root:lang(ja) .play-card h2,
 :root:lang(ja) .play-added { word-break: keep-all; overflow-wrap: break-word; }
 
-/* The guest at the end of a part. Nothing is there until something is drawn. */
-.play-picture { width: 100%; height: 130px; }
+/* The guest at the end of a part. Nothing is there until something is drawn. The
+ * canvas of ui/home lies absolutely in it, so it has to be the one it counts from. */
+.play-picture { position: relative; width: 100%; height: 130px; }
 .play-picture:empty { display: none; }
 .play-picture canvas { display: block; width: 100%; height: 100%; }
 
