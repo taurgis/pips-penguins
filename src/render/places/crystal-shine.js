@@ -15,6 +15,7 @@ import { plainMaterial } from '../engine/materials.js';
 import { sway } from '../water/clock.js';
 import { keepOut } from './kit.js';
 import { brighter, calmWatch, inked } from './living.js';
+import { stamp } from './moving.js';
 
 /** Crystals give light: their colours are turned up, so that no side of them goes dark. */
 const SHINE = 1.4;
@@ -123,13 +124,20 @@ function star() {
   return brighter(paint(geometry, '#ffffff'), 2.4);
 }
 
-/** Made once for each quality and copied for every level. */
+/** Made once for each quality and copied for every level; the rock is one unit large. */
 const spares = new Map();
-export function prepareShine(preset) {
+const MAKE = {
+  rock: (preset) => merge(rock(DETAIL[preset], 1)), drop: () => drop(), ring: ringShape, star: () => star(),
+};
+function spare(preset, part) {
   let made = spares.get(preset);
-  if (!made) spares.set(preset, made = { drop: drop(), ring: ringShape(preset), star: star() });
-  return made;
+  if (!made) spares.set(preset, made = {});
+  made[part] ??= MAKE[part](preset);
+  return made[part];
 }
+
+/** What to make ahead, a step for each. */
+export const shineSteps = (preset) => Object.keys(MAKE).map((part) => () => { spare(preset, part); });
 
 const FALL_S = 0.75;
 const HEIGHT = 2.6;
@@ -157,20 +165,18 @@ function swarm(shape, count, name) {
 
 /** The rocks, drops and glints of one level; `sea` is 0 high in the group. */
 export function createShine(plan, preset) {
-  const d = DETAIL[preset];
-  const spare = prepareShine(preset);
   const group = new Group();
   group.name = 'crystal shine';
   group.position.y = plan.water;
 
   const spots = rockSpots(plan);
-  const rocks = inked(merge(spots.flatMap(([x, z, size]) => rock(d, size).map((g) => g.translate(x, 0, z)))), 'rocks');
+  const rocks = inked(stamp(spare(preset, 'rock'), spots.map(([x, z, size]) => [x, 0, z, size])), 'rocks');
   const falls = dropSpots(plan);
-  const drops = swarm(spare.drop.clone(), falls.length, 'drops');
-  const rings = swarm(spare.ring.clone(), falls.length, 'rings');
+  const drops = swarm(spare(preset, 'drop').clone(), falls.length, 'drops');
+  const rings = swarm(spare(preset, 'ring').clone(), falls.length, 'rings');
   // A glint at the tip of the large crystal of each rock.
   const tips = spots.map(([x, z, size]) => [x - size * 0.06, size * 0.86, z - size * 0.02]);
-  const glints = swarm(spare.star.clone(), tips.length, 'glints');
+  const glints = swarm(spare(preset, 'star').clone(), tips.length, 'glints');
   group.add(rocks, drops, rings, glints);
 
   const at = new Object3D();

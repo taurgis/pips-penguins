@@ -8,7 +8,7 @@ import { blob, cyl } from '../engine/geo.js';
 import { FAR } from './anchors.js';
 import { smallFloe } from './kit.js';
 import { livingPlace } from './living.js';
-import { createHill, flag, prepareHill } from './slide-hill.js';
+import { createHill, flag, hillSteps } from './slide-hill.js';
 
 /** How deep the dips between two heaps of snow go, and how wide a heap is. */
 const DIP = 0.075;
@@ -59,12 +59,8 @@ export const ICE = {
 };
 
 /** A heap of snow, `size` wide, its foot at [x, 0, z]. */
-function heap(d, x, z, size, high = 0.34) {
-  const shade = { dark: '#b4d2ee', light: '#ffffff' };
-  return [
-    blob({ c: [x, 0.02, z], r: [size * 0.5, size * high, size * 0.4], seg: d.mid }, shade),
-    blob({ c: [x + size * 0.34, 0, z + size * 0.12], r: [size * 0.3, size * high * 0.55, size * 0.26], seg: d.small }, shade),
-  ];
+function heap(d, x, z, size, high) {
+  return [blob({ c: [x, 0.02, z], r: [size * 0.5, size * high, size * 0.4], seg: d.small }, { dark: '#b4d2ee', light: '#ffffff' })];
 }
 
 /**
@@ -102,8 +98,9 @@ export default livingPlace({
   drift: {
     // Behind, only on the left: the hill takes the right.
     at: [
-      ['left', 0.72, 1.1], ['left', -0.75, 0.9], ['right', 0.55, 1.0], ['right', -0.82, 1.1],
-      ['back', -0.55, 1.1], ['back', -0.95, 0.9, true], ['front', 0.82, 0.8], ['front', -0.85, 0.9],
+      // Few: all of them are built in one step.
+      ['left', 0.72, 1.1], ['right', -0.82, 1.1], ['back', -0.55, 1.1],
+      ['back', -0.95, 0.9, true], ['right', 0.7, 0.9], ['front', -0.85, 0.9],
     ],
     shape: (d, rnd, size, tall) => [
       ...smallFloe(ICE, size, rnd() * 9),
@@ -117,5 +114,5 @@ export default livingPlace({
     ...flag(x, 0, z, side, 1.05, d),
   ],
   near: createHill,
-  prepare: prepareHill,
+  prepare: hillSteps,
 });

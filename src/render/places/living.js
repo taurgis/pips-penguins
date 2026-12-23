@@ -119,16 +119,17 @@ export function seenSpot(group, spots, points) {
  *   corner, `side` -1 left and 1 right
  * @param {(plan: import('../../contracts.js').FloePlan, preset: import('../../contracts.js').QualityPreset) => any} more.near
  *   what stands close to this level
- * @param {(preset: import('../../contracts.js').QualityPreset) => void} [more.prepare] made ahead, in a step of its own
+ * @param {(preset: import('../../contracts.js').QualityPreset) => (() => void)[]} [more.prepare] what to make
+ *   ahead, a step for each
  * @returns {import('../../contracts.js').Place}
  */
-export function livingPlace(recipe, { corner, near, prepare = () => {} }) {
+export function livingPlace(recipe, { corner, near, prepare = () => [] }) {
   const base = createPlace(recipe);
   return {
     ...base,
     *steps(preset) {
       yield* base.steps(preset);
-      yield () => prepare(preset);
+      yield* prepare(preset);
     },
     front(level, plan, preset) {
       const made = base.front(level, plan, preset);

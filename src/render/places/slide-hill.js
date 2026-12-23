@@ -198,20 +198,25 @@ function mound(d) {
   });
 }
 
-/** Made once for each quality and copied for every level. */
+/** The hill and one penguin, made once for each quality and copied for every level. */
 const spares = new Map();
-export function prepareHill(preset) {
+
+function makeHill(d) {
+  const ice = { top: '#f3faff', rim: '#ffffff', wall: '#a9d0ee', foot: '#4a7fb0' };
+  const base = iceSlab(rectOutline(0, 0, HILL.x, HILL.z, { out: 0.42, step: d.level ? 0.3 : 0.7, arc: d.level ? 5 : 2 }), ice, 0.5)
+    .map((g) => g.translate(0, DECK, 0));
+  // The mound is not turned up as ice is: its shades are what shows its shape.
+  return merge([...base.map((g) => brighter(g, 1.18)), mound(d), ...flag(1.34, DECK, -0.22, 1, 1, d), ...flag(-1.36, DECK, -0.3, -1, 1, d)]);
+}
+
+/** The two things to make ahead, each in a step of its own: neither is small on an old tablet. */
+export const hillSteps = (preset) => ['hill', 'rider'].map((part) => () => { spare(preset, part); });
+
+function spare(preset, part) {
   let made = spares.get(preset);
-  if (!made) {
-    const d = DETAIL[preset];
-    const ice = { top: '#f3faff', rim: '#ffffff', wall: '#a9d0ee', foot: '#4a7fb0' };
-    const base = iceSlab(rectOutline(0, 0, HILL.x, HILL.z, { out: 0.42, step: d.level ? 0.3 : 0.7, arc: d.level ? 5 : 2 }), ice, 0.5)
-      .map((g) => g.translate(0, DECK, 0));
-    // The mound is not turned up as ice is: its shades are what shows its shape.
-    const hill = merge([...base.map((g) => brighter(g, 1.18)), mound(d), ...flag(1.34, DECK, -0.22), ...flag(-1.36, DECK, -0.3, -1)]);
-    spares.set(preset, made = { hill, rider: rider(d) });
-  }
-  return made;
+  if (!made) spares.set(preset, made = {});
+  made[part] ??= part === 'hill' ? makeHill(DETAIL[preset]) : rider(DETAIL[preset]);
+  return made[part];
 }
 
 /** A hill beside the level is a little smaller, so that a tablet sees more of it. */
@@ -240,13 +245,12 @@ const SEEN = /** @type {[number, number, number][]} */ ([
 
 /** The hill with its penguins, ready to stand beside a level. */
 export function createHill(plan, preset) {
-  const spare = prepareHill(preset);
   const group = new Group();
   group.name = 'slide hill';
   const spots = hillSpots(plan);
   group.position.set(spots[0].x, spots[0].y, spots[0].z);
-  const hill = inked(spare.hill.clone(), 'hill');
-  const shape = spare.rider.clone();
+  const hill = inked(spare(preset, 'hill').clone(), 'hill');
+  const shape = spare(preset, 'rider').clone();
   const riders = Array.from({ length: RIDERS }, () => {
     const mesh = inked(shape, 'slider');
     mesh.rotation.order = 'YXZ';

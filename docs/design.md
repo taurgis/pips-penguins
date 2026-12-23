@@ -121,8 +121,8 @@ Pip travels from the sunny sea to the big penguin party.
 | Place | `place` | Parts | Colour and light | Around the floe | Tune |
 | --- | --- | --- | --- | --- | --- |
 | Sunny floe | `floe` | 1-2 | Light blue, warm sunlight | Other floes drift by | `floe` |
-| Snow slide | `slide` | 3-5 | White with little red flags | Penguins toboggan down a hill | `slide` |
-| Ice grotto | `crystal` | 6-8 | Deep blue, crystals that give light | Drops and shining ice | `crystal` |
+| Snow slide | `slide` | 3-5 | White with little red flags | Penguins toboggan down a hill on a floe of its own, behind or beside the level; a flag on each back corner of the floe | `slide` |
+| Ice grotto | `crystal` | 6-8 | Deep blue, crystals that give light | Drops and shining ice; rocks and crags with crystals, and crystals on the back corners of the floe | `crystal` |
 | Whale bay | `bay` | 9-11 | Blue-green, morning mist | A whale comes up and blows | `bay` |
 | Northern lights | `aurora` | 12-15 | Dark, with green and purple bands | Stars and a quiet sea | `aurora` |
 | Snowstorm | `storm` | 16-17 | Grey-blue, with lanterns | Flakes behind and beside the floe, lanterns afloat and one beside Pip, icicles | `storm` |

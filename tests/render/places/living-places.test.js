@@ -286,7 +286,7 @@ test('both places are freed with their levels, and the shared materials stay', (
   let lost = 0;
   const count = () => { lost += 1; };
   for (const material of [plainMaterial, sceneInk]) material.addEventListener('dispose', count);
-  for (let change = 0; change < 6; change += 1) {
+  for (let change = 0; change < 10; change += 1) {
     const place = placeFor(NAMES[change % 2]);
     const level = SHAPES[change];
     const far = place.build('high');

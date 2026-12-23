@@ -9,7 +9,7 @@ import { cyl } from '../engine/geo.js';
 import { FAR } from './anchors.js';
 import { smallFloe } from './kit.js';
 import { livingPlace } from './living.js';
-import { createShine, crystals, prepareShine } from './crystal-shine.js';
+import { createShine, crystals, shineSteps } from './crystal-shine.js';
 
 /** How long a flat piece of the edge is, and how deep the corners between two go in. */
 const FACE = 0.46;
@@ -148,5 +148,5 @@ export default livingPlace({
     ...crystals(d, null, x, 0, z, 0.46, side),
   ],
   near: createShine,
-  prepare: prepareShine,
+  prepare: shineSteps,
 });
