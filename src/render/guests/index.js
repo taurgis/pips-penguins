@@ -7,12 +7,19 @@
 import { Group } from 'three';
 import { DETAIL } from '../engine/geo.js';
 import { adelie } from './adelie.js';
+import { african } from './african.js';
+import { chinstrap } from './chinstrap.js';
 import { gentoo } from './gentoo.js';
+import { humboldt } from './humboldt.js';
 import { king } from './king.js';
 import { little } from './little.js';
 import { macaroni } from './macaroni.js';
+import { magellanic } from './magellanic.js';
 import { createRigged, shaping } from './rig.js';
 import { rockhopper } from './rockhopper.js';
+import { royal } from './royal.js';
+import { seaElephant } from './seaElephant.js';
+import { yellowEyed } from './yellowEyed.js';
 
 /** @typedef {import('../../contracts.js').GuestName} GuestName */
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
@@ -25,6 +32,13 @@ export const KINDS = {
   king,
   little,
   macaroni,
+  chinstrap,
+  african,
+  seaElephant,
+  humboldt,
+  magellanic,
+  royal,
+  yellowEyed,
 };
 
 /** Shapes made ahead and not yet asked for: at most one of each. */
