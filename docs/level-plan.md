@@ -28,9 +28,9 @@ A part is one file: `src/levels/part-01.js` to `part-20.js`.
 | 10 | 91-100 | `bay` | Hole (91) | Snow, frozen, block, front and back |
 | 11 | 101-110 | `bay` | | Sea elephant with Pip, hole with the ideas before it |
 | 12 | 111-120 | `aurora` | Rainbow hat (111) | Snow, frozen, Pip, sea elephant, hole |
-| 13 | 121-130 | `aurora` | | Rainbow hat with front and back, sea elephant, hole |
+| 13 | 121-130 | `aurora` | | Rainbow hat with front and back, sea elephant, hole, snow, block, frozen, Pip |
 | 14 | 131-140 | `aurora` | Fish basket (131) | Snow, frozen, Pip, rainbow hat |
-| 15 | 141-150 | `aurora` | | Fish basket with a block, snow, the hole |
+| 15 | 141-150 | `aurora` | | Fish basket with a block, snow, the hole, rainbow hat, front and back, Pip with the sea elephant, frozen |
 | 16 | 151-160 | `storm` | Two floes (151) | Snow, frozen, Pip, rainbow hat |
 | 17 | 161-170 | `storm` | | Two floes with a block or snow; the others in between |
 | 18 | 171-180 | `party` | | All of them, two at a time |
