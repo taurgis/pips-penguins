@@ -50,11 +50,12 @@
  * `four`: the floe also leans to the front and the back. `floes`: two floes of the same width, each
  * leans by itself. `pip`: Pip can walk, and this is where he stands at the start. `goal`: the side
  * where the basket has to end. `plan`: a shortest way; the checker proves it. `role` is the place in
- * the rhythm of ten, `dots` how much thinking it asks (docs/level-plan.md).
+ * the rhythm of ten, `dots` how much thinking it asks (docs/level-plan.md). `outside`: why the level may
+ * fall just outside the range of its role; the level check reads it and the game does not.
  */
 /** @typedef {{ id: number, place: PlaceName, rows: string[], floor?: string[],
  *              four?: true, floes?: 2, pip?: Side, goal?: Side,
- *              plan: Move[], role: Role, dots: 1|2|3, lesson?: Lesson }} Level */
+ *              plan: Move[], role: Role, dots: 1|2|3, lesson?: Lesson, outside?: string }} Level */
 
 /* ---------------------------------------------------------------- the rules */
 
