@@ -6,13 +6,14 @@ A 3D puzzle game for children of about 7. Penguins with hats stand on an ice flo
 
 ![Holding a penguin halfway shows who will jump; then everybody slides](docs/pictures/hold.jpg)
 
-**Status:** being built. The game starts and three levels can be played, on stand-ins: boxes with letters for penguins, plain ice and plain screens. The picture is a sketch of what it will look like.
+**Status:** being built. Levels 1 to 10 can be played online at <https://taurgis.github.io/pips-penguins/> and are ready to try with a child ([docs/playtest.md](docs/playtest.md)). The other 190 levels, the new ideas, the colony and fourteen languages are still being made. The picture is a sketch from before the game was built.
 
 | Document | What it answers |
 | --- | --- |
 | [docs/plan.md](docs/plan.md) | The work packages, their order, who owns which file and what "done" means |
 | [docs/design.md](docs/design.md) | What the game is: rules, ideas, places, animals, Pip, screens |
 | [docs/onboarding.md](docs/onboarding.md) | How the first levels teach rows, leaning and order, and when Pip helps |
+| [docs/playtest.md](docs/playtest.md) | One page for an adult who tests the first ten levels with a child (Dutch and English) |
 | [docs/architecture.md](docs/architecture.md) | How the code is split, the budgets, and the contracts between the parts |
 | [docs/level-plan.md](docs/level-plan.md) | 200 levels: what each part brings and when a level is good enough |
 | [docs/lessons.md](docs/lessons.md) | What the earlier Pip games taught us, as requirements |
