@@ -17,6 +17,8 @@ export async function playThrough(game, { name, viewport, levels }) {
   await page.click(key('play'));
   for (const level of levels) {
     await arrived(page, level.id);
+    // The floe still comes out of the sea for half a second: a picture waits for it.
+    if (process.env.PIP_SHOTS) await page.waitForTimeout(1000);
     await shot(page, `${name}-${level.id}`);
     await solve(page, level, swipeSwap);
     await page.waitForSelector('.play-card:not([hidden])');
