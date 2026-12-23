@@ -35,7 +35,7 @@ import { sway } from '../water/clock.js';
 import { createFoam, FOAM_MATERIALS } from '../water/foam.js';
 import { CLEAR, KEEL, ROOM, SQUARE } from './anchors.js';
 import {
-  disc, floeOutline, iceSlab, patch, random, rectOutline, STAND_INS, wobble,
+  disc, floeOutline, iceSlab, patch, random, rectOutline, wobble,
 } from './shapes.js';
 
 /** What bobs on the sea: `drift` holds each point's own time and how far it goes. */
@@ -86,19 +86,6 @@ function join(parts) {
   const joined = mergeGeometries(list, false);
   for (const part of list) part.dispose();
   return joined;
-}
-
-/** The stand-ins of one quality, each made once around [0, 0] and then copied where it lies. */
-const spares = new Map();
-function standIn(kind, d) {
-  const key = `${kind} ${d.level}`;
-  let made = spares.get(key);
-  if (!made) {
-    const parts = STAND_INS[kind](d, 0, 0);
-    made = kind === 'block' ? merge(parts) : join(parts);
-    spares.set(key, made);
-  }
-  return made.clone();
 }
 
 /** A mesh that keeps its own colours and takes shadows, with its ink line. */
@@ -160,24 +147,6 @@ function marks(ice, level, { from, to, middle }, d) {
   return parts;
 }
 
-/** The stand-ins of one floe, a mesh for each kind that lies on it. */
-function standIns(level, { from, to, middle }, d, glow) {
-  const { width, height, floor } = readLevel(level);
-  const kinds = { '~': 'snow', '#': 'block' };
-  return Object.entries(kinds).flatMap(([letter, kind]) => {
-    const parts = [];
-    for (let row = 0; row < height; row += 1) {
-      for (let column = from; column < to; column += 1) {
-        const spot = row * width + column;
-        if (floor[spot] !== letter) continue;
-        const [x, z] = spotAt(level, spot);
-        parts.push(standIn(kind, d).translate(x - middle, 0, z));
-      }
-    }
-    return parts.length ? [solid(bright(join(parts), glow), `stand-in ${kind}`, { ink: kind === 'block' })] : [];
-  });
-}
-
 /** Battery saver makes do with fewer points round an edge. */
 const edgeOf = (d) => (d.level ? {} : { step: 0.6, arc: 2 });
 
@@ -200,7 +169,6 @@ function floeOf(recipe, level, plan, n, d) {
   const about = { from, to, middle };
   group.add(
     solid(bright(join([merge(iceSlab(local, recipe.ice, KEEL)), ...marks(recipe.ice, level, about, d)]), recipe.ice.glow), 'ice'),
-    ...standIns(level, about, d, recipe.ice.glow),
   );
   return { group, outline };
 }

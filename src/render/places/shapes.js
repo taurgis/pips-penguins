@@ -1,7 +1,6 @@
 /**
  * @file Shapes of ice that every place uses: the outline of a floe from its
- * spots, the slab below an outline, the marks on top and the plain stand-ins of
- * what lies on the floe. All have the attributes of engine/geo.js, so the kit can
+ * spots, the slab below an outline and the marks on top. All have the attributes of engine/geo.js, so the kit can
  * merge them. An outline is a closed list of points [x, z, outX, outZ], clockwise
  * seen from above, each with the direction that points away from the ice.
  */
@@ -9,7 +8,7 @@
 import {
   BufferAttribute, BufferGeometry, CircleGeometry, Color, ShapeUtils, Vector2,
 } from 'three';
-import { blob, box, merge, paint, slab } from '../engine/geo.js';
+import { blob, merge, paint } from '../engine/geo.js';
 import { SQUARE, WOBBLE } from './anchors.js';
 
 /** Numbers that are the same on every visit, from 0 up to 1. */
@@ -251,33 +250,6 @@ export function patch(x, z, wide, deep, colour, lift) {
   const geometry = lid(rectOutline(x, z, wide / 2, deep / 2, { out: 0.12, step: 9, arc: 2 }), 0, lift, colour);
   return geometry;
 }
-
-/**
- * The plain stand-in of what lies on a spot, until the package of its idea makes
- * the real one: a heap of soft snow with footprints and a tall block of blue ice. They read in grey by their shape and lightness.
- * @returns {Record<'snow'|'block', (d: any, x: number, z: number) => any[]>}
- */
-export const STAND_INS = {
-  snow: (d, x, z) => [
-    disc(x, z, 0.48, 0.53, '#86b4d8', 0.012, d.sides + 8),
-    disc(x, z, 0.41, 0.45, '#f2f9ff', 0.016, d.sides + 8),
-    // A rim of soft lumps, so that it shows round whoever stands in it.
-    ...[0, 1, 2, 3, 4, 5, 6].map((k) => {
-      const angle = (k / 7) * Math.PI * 2 + 0.4;
-      const r = 0.13 + 0.025 * (k % 3);
-      return blob({ c: [x + Math.cos(angle) * 0.33, 0.015, z + Math.sin(angle) * 0.37], r: [r, r * 0.8, r], seg: d.small }, '#ffffff');
-    }),
-    disc(x - 0.07, z + 0.04, 0.055, 0.085, '#6f9fc6', 0.022, 8),
-    disc(x + 0.1, z + 0.16, 0.055, 0.085, '#6f9fc6', 0.022, 8),
-  ],
-  block: (d, x, z) => [
-    disc(x, z + 0.04, 0.45, 0.46, '#8fb4cf', 0.012, d.sides + 4),
-    d.box ? box({ c: [x, 0.25, z], size: [0.68, 0.48, 0.66], radius: 0.07, detail: d }, '#4f98cd')
-      : slab({ c: [x, 0.25, z], size: [0.68, 0.48, 0.66] }, '#4f98cd'),
-    d.box ? box({ c: [x - 0.06, 0.61, z - 0.05], size: [0.4, 0.26, 0.4], radius: 0.05, detail: d }, '#8cc6ea')
-      : slab({ c: [x - 0.06, 0.61, z - 0.05], size: [0.4, 0.26, 0.4] }, '#8cc6ea'),
-  ],
-};
 
 /* -------------------------------------------------------------- far scenery */
 

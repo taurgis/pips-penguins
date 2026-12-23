@@ -168,7 +168,7 @@ The forms are those of Starfish, adapted. What stays the same for every idea: `n
 
 The coach is in `ui/play/coach*.js`: `coach.js` decides when, `coach-words.js` which words, `coach-visit.js` what is kept of a visit, `coach-hand.js` the hand of level 1, and `coach-watch.js` sees a finger on the glass, because a finger is not silence.
 
-Until its package is done, an idea is drawn by a plain stand-in, so that a level with it can be played and tested. Those of what lies on the floe (snow, block) are made by the place kit, a mesh named `stand-in <idea>` on each floe; the package of the idea takes it out.
+Every idea has its own drawing; no plain stand-in is left. What lies on the floe (snow, the block, the hole) stands on the leaning floe and leans with it.
 
 ## 4. Folders and import rules
 

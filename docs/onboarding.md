@@ -112,7 +112,10 @@ First level of a part, up to half full, that idea alone, no other new thing, **n
 | | When he has to walk, or after 8 seconds without a swap, then with a hand on him: Tik op mij, dan loop ik. · *Tap me and I'll walk.* | | |
 | | After a swap that he held: Zie je? Ik houd hem tegen! · *See? I'm holding it down!* | | |
 | Fresh snow | Somebody slides on to it and stays there, while the others go on | Verse sneeuw! Daar blijf je staan. · *Fresh snow! That's where you stop.* | Lekker zacht, die sneeuw. · *Nice and soft, that snow.* |
+| | After a move that ends on snow: Die blijft in de sneeuw. · *That one stays in the snow.* | | |
 | Ice block | Somebody slides against it, and a row forms beside it | Dat blok houdt je tegen. · *That block stops you.* | Bonk! Goed gebruikt. · *Bonk! Well used.* |
+| | After a slide up against it: Bonk! Tegen het ijsblok. · *Bonk! Into the ice block.* | | |
+| | A tap on it, the first time in a level: Dat ijsblok blijft staan. · *That ice block stays put.* | | |
 | Frozen | The first dive is right beside the cube: it melts | Spring vlak naast het ijs! · *Jump right beside the ice!* | Hè hè, lekker warm! · *Ah, nice and warm!* |
 | Front and back | The first dive is from the back row: everybody slides to the front | Nu kan het vier kanten op. · *Now it tips four ways.* | Naar voren en terug! · *To the front and back!* |
 | Sea elephant | A dive from its side: nothing leans, it only yawns | Die is veel te zwaar! · *That one is far too heavy!* | Hij heeft niets gemerkt. · *It didn't notice a thing.* |

@@ -105,12 +105,13 @@ export function createTouch({ board, session, swap, refused, held, pip }) {
     const { spot } = target;
     if (picked === spot) pick(null);
     else if (picked !== null && besides(session(), picked).includes(spot)) trySwap(picked, spot);
-    else if (penguinAt(spot)) {
+    else {
+      // also a spot with nobody: what lies there may answer a tap
       const why = session().why(spot);
       pick(null);
-      if (why) refused(why, spot);
-      else pick(spot);
-    } else pick(null);
+      if (why && why !== 'edge') refused(why, spot);
+      else if (penguinAt(spot)) pick(spot);
+    }
   }
 
   return {

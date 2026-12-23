@@ -40,7 +40,6 @@ const BUDGET = {
   place: { calls: [14, 10, 7], triangles: [45_000, 22_500, 9_000] },
   floes: { calls: [6, 4, 3], triangles: [8_000, 4_000, 1_600] },
   sea: { calls: [5, 4, 3], triangles: [5_000, 2_500, 1_000] },
-  ideas: { calls: [12, 9, 6], triangles: [15_000, 7_500, 3_000] },
   pip: { calls: [2, 1, 1], triangles: [2_900, 1_450, 740] },
 };
 
@@ -80,7 +79,6 @@ function share(scenery, front) {
   return {
     place: [scenery, ...named(front.object, 'drift')],
     floes,
-    ideas: front.floes.flatMap((floe) => floe.children.filter((child) => child.name.startsWith('stand-in'))),
     sea: named(front.object, 'foam'),
     pip: named(front.object, 'pip floe'),
   };
@@ -203,7 +201,7 @@ test('nothing see-through but the light water round the ice, and on Battery save
   }
 });
 
-test('the marks, the block and the hole can be told apart without colour', () => {
+test('the marks on the ice can be told apart without colour', () => {
   /** How light a colour is, 0 to 100, as an eye sees it. */
   const lightness = (colour) => {
     const { r, g, b } = new Color(colour);
@@ -215,10 +213,6 @@ test('the marks, the block and the hole can be told apart without colour', () =>
   apart(ICE.top, ICE.spot, 8);
   apart(ICE.middle, ICE.spotMiddle, 8);
   apart(ICE.top, ICE.line, 30);
-  // The stand-ins: blue ice of a block, the dark of a hole, the ring round snow.
-  apart(ICE.top, '#4f98cd', 30);
-  apart(ICE.top, '#12324f', 60);
-  apart(ICE.top, '#86b4d8', 20);
 });
 
 test('a place puts its own light on the scene that draws it', () => {
