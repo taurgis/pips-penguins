@@ -69,20 +69,21 @@ A level has at most about 120 positions, and the reference looks at all of them 
 | File | |
 | --- | --- |
 | `picture.js` | One picture of a state: where everybody is. No memory of its own |
-| `frame.js` | One frame: the state is painted, what moves is laid over it in a fixed order, swimmers come from `render/swim/` |
-| `timeline.js`, `motion.js` | Plays a Turn: swap, dive, lean, slide, thaw, the next link, each with its cue. The curves of all movement |
+| `frame.js` | One frame: the state is painted, or what moves is sampled, then what a finger holds, the eyes of everybody and the signs are laid over it |
+| `moves.js` | A turn, a step back, Again. The plan comes from `render/swim/` and is worked out a little each frame; until it is there the swap shows by `planSwap`, and the clock does not run past it |
+| `turning.js`, `timeline.js`, `motion.js` | Plays a plan: its cues, the rings and splashes where somebody comes down, the moments of the ideas; `motion.js` has the two curves of the board's own |
 | `hold.js` | A penguin held halfway, and what `peek` says about it |
-| `fingers.js`, `targets.js` | Picking, swiping, letting go, shaking what cannot be done; which spot is nearest to a finger |
-| `glide.js` | A step back, Again and a new level, without a story: who has to leave the water climbs on to the ice from the lane |
+| `fingers.js`, `targets.js` | Picking, shaking what cannot be done; which spot is nearest to a finger |
+| `glide.js` | A new level: the floe rises out of the sea with everybody on it |
 | `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
-| `cast.js`, `scenery.js` | What a level is made of on the screen, made again when the quality changes |
-| `host.js` | Pip in front of the floe or beside it: walking, holding it down, looking |
+| `cast.js`, `scenery.js`, `things.js` | What a level is made of on the screen, made again when the quality changes; `things.js` for what the ideas add |
+| `host.js` | Pip in front of the floe: walking, looking, his moods |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a swipe |
-| `effects.js`, `prepare.js`, `rehearse.js` | Splashes, bubbles, confetti; work done ahead; the first level drawn once behind the start screen |
+| `effects.js`, `prepare.js`, `rehearse.js` | Splashes and confetti; work done ahead, with the first turn worked out once unseen; the first level drawn once behind the start screen |
 | `ideas/` | One file for each idea, section 3 |
 | `guard.js`, `waiting.js` | A part that throws is left out and reported; who waits for something on the board |
 
-The picture is built once a frame, in `update`, from the state. So ending a movement early is only dropping what lies over it. A part that throws is left out and reported, and the turn still ends where the state says.
+The picture is built once a frame, in `update`, from the state. So ending a movement early is only dropping what lies over it and putting the swimmers where the state says (`swim.settle`). A part that throws is left out and reported, and the turn still ends where the state says. **The party leaps only when everybody has come up:** a leap of somebody who is still on the way under water would go into the others.
 
 ### Nobody passes through anybody
 The demand of the owner, solved in numbers before it is drawn.
@@ -139,7 +140,18 @@ A penguin is made of a few numbers in its own file (`gentoo.js` shows all of it)
 
 The names: `pip`, `snow`, `block`, `frozen`, `four`, `elephant`, `hole`, `rainbow`, `basket`, `floes`.
 
-The forms come with the code of Starfish (its `docs/architecture.md` section 3, "The idea on the board"). B1 adapts `BoardIdea` and writes it down here, ON the `CoachIdea`, T1 the `ToolIdea`. What stays the same: `name` and `uses(level)`, `steps` for what can be made ahead, `props` for things of its own, `dress` to change the picture on every frame out of the state, `turn` for its own moments in a turn. **A movement in `turn` ends when a finger does not wait. What it leaves behind has to come from the state.**
+The forms are those of Starfish, adapted. What stays the same for every idea: `name` and `uses(level)`.
+
+**The idea on the board** (`BoardIdea`, the typedef in `render/scene/ideas/index.js`). Everything but `name` and `uses` may be left out.
+
+| Part | |
+| --- | --- |
+| `steps(preset, compile)` | What can be made before a level needs it, in small steps: shapes, and `compile(object)` for their shader programs |
+| `props(level, preset)` | Things of its own for one level: `{ object, update?(picture, state, dt, calm), refuse?(what), dispose() }`. `update` answers true while it needs every frame |
+| `dress(picture, state, level, prop)` | Changes the picture on every frame, after what moves |
+| `turn(turn, story, level)` | Its own moments when a turn plays. `story` has `calm`, `end`, `rows` (when each link starts), `at(seconds, run)`, `span(from, long, run)` and `cue` |
+
+**A movement in `turn` ends when a finger does not wait. What it leaves behind has to come from the state.** An idea that moves a figure through the water or across the ice has to be measured by the gap test first ([progress/SW.md](progress/SW.md)).
 
 **The idea in the level tools** (`ToolIdea`, in `tools/levels/ideas/index.js`). `part` is the part that brings it. `uses(level)`. `without(level)` gives the same level without it, for rule 3; more than one level when there are several ways to take it away, as for the rainbow hat. `seen` says where it is enough that the plan shows it. `put(board, R)` puts it on a board that the finder is making, at its `phase`. `draw(level, geo, state)` gives what a picture shows for it, under and over the penguins.
 
