@@ -5,7 +5,7 @@ import { LEVELS } from '../../../docs/reference/rules/levels.mjs';
 import { placeFor } from '../../../src/render/places/index.js';
 import { BOARD_IDEAS } from '../../../src/render/scene/ideas/index.js';
 import { stageOf } from '../../../src/render/swim/index.js';
-import { onBoard, playOut, run } from './fake.js';
+import { drag, onBoard, playOut, run } from './fake.js';
 import { standsAs } from './wrong.js';
 
 const [FIRST, , THIRD] = LEVELS;
@@ -73,27 +73,40 @@ test('in calm motion nothing sways, and a turn still ends right', async () => {
   board.dispose();
 });
 
-test('a finger lifts, a third of the way shows the lean, and going back puts it down', () => {
+test('a finger lifts, far enough shows the lean, and going back puts it down', () => {
   const { board, session } = onBoard(FIRST);
   const [{ a, b }] = FIRST.plan;
   const id = session.state.spots[a];
-  const peek = session.peek(a, b);
-  assert.ok(peek.ok);
   board.update(1 / 60);
   const down = spotsOf(board.picture);
-  board.hold(a, b, 0.2, peek);
+  board.grab(a);
+  run(board, 0.2);
+  assert.ok(board.picture.poses.get(id).y > 0.05, 'off the ice before the finger moves');
+  drag(board, session, a, b, 0.4);
   run(board, 0.5);
-  // the other spot is empty, so this is a small hop and nobody is lifted over anybody
-  assert.ok(board.picture.poses.get(id).y > 0.05, 'off the ice');
   assert.deepEqual(board.picture.leans, [{ x: 0, z: 0 }]);
-  board.hold(a, b, 0.4, peek);
+  drag(board, session, a, b, 0.6);
   run(board, 0.5);
   const [lean] = board.picture.leans;
   assert.ok(Math.hypot(lean.x, lean.z) > 0.01, 'the floe leans a little');
   board.let();
-  run(board, 1);
+  run(board, 1.2);
   assert.equal(spotsOf(board.picture), down);
   assert.ok(Math.abs(board.picture.leans[0].x) + Math.abs(board.picture.leans[0].z) < 1e-4, 'level again');
+  board.dispose();
+});
+
+test('one that is picked by a tap stands ready on its spot', () => {
+  const { board, session } = onBoard(FIRST);
+  const [{ a }] = FIRST.plan;
+  const id = session.state.spots[a];
+  board.pick(a);
+  board.update(1 / 60);
+  assert.equal(board.picture.poses.get(id).how, 'held');
+  assert.equal(board.picture.poses.get(id).y, 0);
+  board.pick(null);
+  board.update(1 / 60);
+  assert.equal(board.picture.poses.get(id).how, 'stand');
   board.dispose();
 });
 

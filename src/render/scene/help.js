@@ -19,7 +19,7 @@ export function createHelp() {
     },
     /**
      * What help points at. `at(spot)`: where a spot is now, on its floe.
-     * @param {Stage} stage @param {(spot: number) => { x: number, y: number, z: number }} at
+     * @param {Stage} stage @param {(spot: number) => { x: number, y: number, z: number, lean: { x: number, z: number } }} at
      * @returns {{ rings: Ring[], arrow: { x: number, y: number, z: number }|null }}
      */
     signs(stage, at) {

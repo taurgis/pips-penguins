@@ -69,7 +69,9 @@ function weight(picture, centre) {
   let press = 0;
   let who = -1;
   for (const [id, pose] of picture.poses) {
-    if (!pose || pose.under !== undefined || pose.how === 'dive' || pose.how === 'held') continue;
+    if (!pose || pose.under !== undefined || pose.how === 'dive') continue;
+    // one that is carried presses no snow, one that only stands ready does
+    if (pose.how === 'held' && pose.y - centre.y > 0.1) continue;
     if (Math.abs(pose.y - centre.y) > OVER) continue;
     const near = Math.hypot(pose.x - centre.x, pose.z - centre.z);
     const k = Math.min(1, Math.max(0, (REACH - near) / (REACH - NEAR)));

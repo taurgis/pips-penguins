@@ -11,7 +11,7 @@ import { clamp01 } from './motion.js';
 /** @typedef {import('../../contracts.js').Pose} Pose */
 
 /** Seconds in which the lean that a finger showed goes over into that of the turn. */
-const CARRY_S = 0.15;
+const CARRY_S = 0.3;
 /** A swimmer's middle is this far ahead of its feet when it lies flat (`render/swim/pool.js`). */
 const MIDDLE = 0.6;
 /** Under this much nobody sees the shadow of a swimmer: they are on top of the water. */
@@ -67,8 +67,9 @@ export function createFrame(now, { hold, fingers, help, teach, targets, cast, th
   /** Where a spot is now, on its floe. */
   const at = (/** @type {number} */ spot) => {
     const { stage, picture } = now;
-    const { x, y, z } = onLean(stage, stage.standing(spot), stage.floeOf(spot), picture.leans);
-    return { x, y, z };
+    const floe = stage.floeOf(spot);
+    const { x, y, z } = onLean(stage, stage.standing(spot), floe, picture.leans);
+    return { x, y, z, lean: picture.leans[floe] };
   };
 
   /** The point of the ice that everybody looks at, or null. @returns {[number, number]|null} */
@@ -97,6 +98,7 @@ export function createFrame(now, { hold, fingers, help, teach, targets, cast, th
     const helped = turning ? { rings: [], arrow: null } : help.signs(stage, at);
     const rings = [...helped.rings];
     for (const spot of hold.out) rings.push({ ...at(spot), kind: 'jump' });
+    if (hold.lands !== null && !hold.out.includes(hold.lands)) rings.push({ ...at(hold.lands), kind: 'pick' });
     for (const spot of [fingers.picked, fingers.flash(calm)]) {
       if (spot !== null && state.spots[spot] !== null) rings.push({ ...at(spot), kind: 'pick' });
     }

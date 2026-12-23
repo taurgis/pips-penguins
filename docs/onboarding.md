@@ -26,7 +26,7 @@ A button appears when it is first of use. A child that comes back to a solved le
 | 3 | Makes the floe lean three times, to and fro | **Where they jump, it comes up** | 3 | 100% | Step back |
 | 4 | Chooses who goes first. One of the two is wrong. **Here it can get stuck for the first time** | The order counts | 3 | 50% | and Help |
 | 5 | Rest: one jump becomes a chain of three | A chain | 2 | 100% | and Again |
-| 6 | Chooses between six swaps | Holding a penguin halfway shows what will happen | 3 | 67% | all |
+| 6 | Chooses between six swaps | Holding a penguin over the next spot shows what will happen | 3 | 67% | all |
 | 7 | Jumps from the middle, so that the floe stays level | **The middle does not lean** | 4 | 50% | all |
 | 8 | Rest: looks for the jump after which it goes on by itself | Nothing new | 2 | 100% | all |
 | 9 | The hardest of the ten | A row may wait | 5 | 38% | all |
@@ -36,7 +36,7 @@ A button appears when it is first of use. A child that comes back to a solved le
 
 Levels 1 to 4 open one at a time. **Level 3 shows whether the leaning landed,** level 9 whether waiting did.
 
-**Holding halfway is never explained in words before level 6.** It happens by itself from level 1 on, because every swipe passes through it.
+**Holding is never explained in words before level 6.** It happens by itself from level 1 on, because every swipe passes through it.
 
 ### What Pip says
 
@@ -150,7 +150,7 @@ One adult, one child of about 7, no explanation beforehand. **Say nothing during
 | --- | --- | --- |
 | Level 3 | Says or points which side goes up, before it lets go | Is surprised by every slide |
 | Level 4, stuck | Taps Step back and goes on | Stops, or asks whether it did something wrong |
-| Level 6 | Holds a penguin halfway, and sometimes puts it back | Swipes whatever is possible |
+| Level 6 | Holds a penguin over the next spot, and sometimes puts it back | Swipes whatever is possible |
 | Level 9 | Chooses another first swap after a step back | Makes the same swap again |
 | All of them | Starts the next one by itself | Wants to stop, or looks for something else |
 

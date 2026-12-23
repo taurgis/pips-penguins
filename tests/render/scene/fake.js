@@ -40,6 +40,14 @@ export function onBoard(level, how) {
   return { engine, board, session };
 }
 
+/** A finger has the penguin of `a` at `k` on the way to `b`. */
+export function drag(board, session, a, b, k) {
+  const peek = session.peek(a, b);
+  /** @type {[number, number]} */
+  const way = Math.abs(a - b) === 1 ? [(b - a) * k, 0] : [0, Math.sign(b - a) * k];
+  board.hold(a, { b, k: Math.min(1, k), way, ok: peek.ok, go: k >= 0.45 }, peek);
+}
+
 /** Frames until the board rests or `seconds` are over. */
 export function run(board, seconds, dt = 1 / 60, each = () => {}) {
   for (let t = 0; t < seconds; t += dt) {

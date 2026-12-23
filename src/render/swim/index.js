@@ -7,6 +7,7 @@ export { ballsOf, BLOCK, PIP } from './body.js';
 export { glideSteps, planGlide } from './glide.js';
 export { createSwim } from './pool.js';
 export { stageOf } from './stage.js';
-export { planSwap } from './swap.js';
+export { carried, createGrip, followGoal, landed, landGoal, lay, restGoal, stepCarry } from './carry.js';
+export { planBack, planSwap, planTry } from './swap.js';
 export { onFloe } from './pose.js';
 export { planTurn, turnSteps } from './turn.js';

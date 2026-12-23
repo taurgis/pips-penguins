@@ -29,7 +29,7 @@ The owner approved the game plan on 2026-12-23, with the rule of the leaning flo
 4. Everybody else slides on the belly to the other side. Does that make a new row, then it dives too, and so on.
 5. Is everybody in the sea, then the level is solved.
 
-On the left a finger holds a penguin halfway: rings show who would jump, and the floe already leans a little. On the right it has let go.
+On the left a finger holds a penguin: rings show who would jump, and the floe already leans a little. On the right it has let go. (An early sketch: now the neighbour has already made room.)
 
 ## 3. Rules
 
@@ -85,15 +85,16 @@ The rules know all ten from the first version. The board, the sounds, the words 
 ## 5. Playing, help and mistakes
 
 **Fingers.**
-- **Swipe:** a finger on a penguin lifts it. Moving a third of a spot shows what would happen: who jumps gets a ring, and the floe leans a little. Letting go beyond half does it. Going back puts it down, and nothing has happened.
-- **Tap, tap:** a tap picks a penguin, a tap on a spot beside it swaps. A tap on another one picks that one instead. A tap beside the floe lets go.
+- **Swipe:** a finger on a penguin lifts it a little, at once. As it moves the penguin sticks to it, above the others. From 0.45 of the way to the next spot the board shows what would happen: the neighbour walks under it to the free spot, who jumps gets a ring, a white ring lies where the penguin will come down, and the floe leans a little. **Letting go does what is shown.** Going back to 0.3 undoes it, and nothing has happened.
+- Towards a swap that makes no row it comes along less and less, as if on elastic, and the neighbour flaps because it has nowhere to go ([research/swapping.md](research/swapping.md)).
+- **Tap, tap:** a tap picks a penguin, which spreads its flippers, a tap on a spot beside it swaps. A tap on another one picks that one instead. A tap beside the floe lets go.
 - A tap counts for the nearest spot within reach. The child never has to aim.
 - **A finger is answered at once.** If something still moves, everything is where it belongs in that same frame, and the tap counts.
 - One finger plays. A palm or a second finger changes nothing. When the system takes the finger away, the penguin goes back.
 
 | Something that cannot be done | What happens |
 | --- | --- |
-| A swap that makes no row | Both go halfway and back, with a small shake. "That makes no row of three." |
+| A swap that makes no row | It goes part of the way over the other and back. "That makes no row of three." |
 | Two equal hats | The same. "Those two are the same." |
 | A frozen penguin | It shivers in its cube. "Brr, frozen. Jump right beside it." |
 | The sea elephant, the basket | It yawns; the fish rattle. "Much too heavy!" · "The basket only slides along." |
@@ -150,7 +151,7 @@ Pip travels from the sunny sea to the big penguin party.
 - **One lane.** All swimmers go round the floe and Pip in one closed lane, in the same direction. Each has a place of its own in it, and there are always at least two places more than penguins.
 - **Who comes in** takes a free place near to where it landed and swims to it along the lane under water, never across.
 - **Who dives** lands where nobody else lands at that moment. A swimmer who is there ducks under for a moment.
-- **On the ice too.** Sliders start from the front, keep a hat's distance and lie still before the next one touches them. Two that change places go over and under each other. Who rocks for balance or slips touches nobody either.
+- **On the ice too.** Sliders start from the front, keep a hat's distance and lie still before the next one touches them. Two that change places go over and under each other: the one that is carried goes sideways only above the hats. Who rocks for balance or slips touches nobody either.
 - **It is measured, not believed.** Every figure is a string of balls. The smallest gap between two that can be seen has to stay above 0, in every level, also with other orders of swaps, a finger that does not wait, and steps back ([architecture.md](architecture.md) section 2).
 
 In calm motion swimmers lie still in their places and move their flippers a little; a slide is short and even.

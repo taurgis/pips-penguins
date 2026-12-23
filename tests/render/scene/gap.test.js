@@ -9,7 +9,7 @@ import { createSession } from '../../../src/core/session.js';
 import { placeFor } from '../../../src/render/places/index.js';
 import { stageOf } from '../../../src/render/swim/index.js';
 import { createReport, measure } from '../../../tools/clip/measure.mjs';
-import { onBoard, playOut, run } from './fake.js';
+import { drag, onBoard, playOut, run } from './fake.js';
 
 test('through the board nobody goes through anybody, also when somebody falls', async () => {
   const report = createReport();
@@ -34,9 +34,12 @@ test('through the board nobody goes through anybody, also when somebody falls', 
         run(board, 1, 1 / 30);
       }
       what = `holding ${move.a}-${move.b}`;
-      // the finger goes to two thirds of the way and lets the board show what would happen
-      for (let k = 0.05; k < 0.7; k += 0.05) {
-        board.hold(move.a, move.b, k, session.peek(move.a, move.b));
+      // the finger rests, goes to the next spot and lets the board show what would happen
+      const [from, to] = session.state.spots[move.a] === null ? [move.b, move.a] : [move.a, move.b];
+      board.grab(from);
+      run(board, 0.1, 1 / 30, look);
+      for (let k = 0.05; k < 0.95; k += 0.05) {
+        drag(board, session, from, to, k);
         run(board, 1 / 30, 1 / 30, look);
       }
       what = `playing ${move.a}-${move.b}`;

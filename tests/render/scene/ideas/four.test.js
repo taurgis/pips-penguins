@@ -8,7 +8,7 @@ import { EXAMPLES } from '../../../../docs/reference/rules/levels.mjs';
 import { loadDrafts } from '../../../../tools/levels/load.js';
 import { createReport, measure } from '../../../../tools/clip/measure.mjs';
 import { stageOf } from '../../../../src/render/swim/index.js';
-import { onBoard, playOut, run } from '../fake.js';
+import { drag, onBoard, playOut, run } from '../fake.js';
 import { standsAs } from '../wrong.js';
 
 /** Upright and on its side. */
@@ -39,8 +39,9 @@ test('the example and ten drafts tip to the front and the back without anybody t
           run(board, 1, 1 / 30);
         }
         // the finger shows the way first
-        for (let k = 0.1; k < 0.7; k += 0.1) {
-          board.hold(move.a, move.b, k, session.peek(move.a, move.b));
+        const [from, to] = session.state.spots[move.a] === null ? [move.b, move.a] : [move.a, move.b];
+        for (let k = 0.1; k < 0.95; k += 0.1) {
+          drag(board, session, from, to, k);
           run(board, 1 / 30, 1 / 30, look);
         }
         const turn = session.play(move);

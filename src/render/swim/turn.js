@@ -12,13 +12,15 @@ import { drain, ease } from './pose.js';
 import { SHOVE_S, shoveLean } from './shove.js';
 import { planSlide } from './slide.js';
 import { slipInto } from './slip.js';
-import { planSwap, SWAP_CALM_S, SWAP_S } from './swap.js';
+import { planSwap } from './swap.js';
 import { timeline } from './timeline.js';
 
 /** @typedef {import('./stage.js').Stage} Stage */
 /** @typedef {import('../../contracts.js').Turn} Turn */
 /** @typedef {ReturnType<typeof import('./pool.js').createSwim>} Swim */
 
+/** The row is there to see for a moment before it dives. */
+const SEE_S = 0.1;
 /** Between the start of one diver and the next. */
 const NEXT = 0.08;
 /** Seconds in which a floe tips, and comes level again. Slow enough for a child to see why they slide. */
@@ -32,8 +34,8 @@ const LEVEL_PAUSE = 0.25;
 /**
  * @param {Stage} stage
  * @param {Turn} turn
- * @param {{ swim: Swim, t0?: number, calm?: boolean, picked?: number, held?: number, tumble?: number }} options
- *   `held`: how far the finger had already taken the swap, 0 to 1. `tumble`: somebody may fall while a
+ * @param {{ swim: Swim, t0?: number, calm?: boolean, picked?: number, from?: import('./carry.js').Grip|null, tumble?: number }} options
+ *   `from`: where a finger let go of the one it carried. `tumble`: somebody may fall while a
  *   floe leans, and this number picks who; without it nobody does. At most one in a turn
  */
 export function planTurn(stage, turn, options) {
@@ -48,13 +50,12 @@ export function planTurn(stage, turn, options) {
  * @param {Parameters<typeof planTurn>[2]} options
  * @yields {void} between two pieces of work
  */
-export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, held = 0, tumble }) {
+export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, from = null, tumble }) {
   const line = timeline(stage, turn.before, swim);
   const { a, b } = turn.move;
-  const swap = planSwap(stage, turn.before, a, b, picked);
-  const swapFor = (calm ? SWAP_CALM_S : SWAP_S) * (1 - held);
+  const swap = planSwap(stage, turn.before, a, b, { picked, from, calm });
   line.cue(t0, 'swap');
-  for (const id of swap.ids) line.move(id, t0, (t) => swap.at(id, Math.min(1, held + (t - t0) / Math.max(1e-3, swapFor) * (1 - held))));
+  for (const id of swap.ids) line.move(id, t0, (t) => /** @type {import('../../contracts.js').Pose} */ (swap.poses(t - t0).get(id)));
   /** Where everybody stands, and who is frozen, as the chain goes on. */
   const spots = turn.before.spots.slice();
   [spots[a], spots[b]] = [spots[b], spots[a]];
@@ -62,14 +63,14 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
   /** Seconds after the row that a cube beside it has melted. */
   const THAW_S = 0.4;
   const pip = turn.state.pip;
-  let now = t0 + swapFor + 0.02;
+  let now = t0 + swap.long + SEE_S;
   /** Who fell, when it hits the ice and until when it is busy. @type {{ id: number, at: number, until: number } | null} */
   let fell = null;
   /** Everybody who has dived in this turn: they may still be in the air when a floe leans. */
   const flying = new Set();
   for (const id of swap.ids) {
     const to = spots.indexOf(id);
-    line.rest(id, now - 0.01, stage.standing(to), stage.floeOf(to));
+    line.rest(id, t0 + swap.long, stage.standing(to), stage.floeOf(to));
   }
 
   for (const [i, link] of turn.links.entries()) {

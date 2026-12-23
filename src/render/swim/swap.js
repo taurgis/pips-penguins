@@ -1,59 +1,96 @@
 /**
- * @file Two change places: the one that was picked is lifted over the other, and they pass with a
- * little air between them in depth too. A step to an empty spot is a small hop. `at(k)` is a pure
- * function of how far it has gone, so a finger that holds halfway is the same movement.
+ * @file Two change places, from where a finger let go or from standing still: the one that was picked is
+ * carried over the other, who walks under it, and comes down on its new spot. Or one comes back down on
+ * its own. All of it is `carry.js`, run ahead, so that a plan knows how long it takes.
  */
 
-import { ease, mix, stand } from './pose.js';
+import { between, carried, createGrip, landed, landGoal, stepCarry, tryGoal } from './carry.js';
 
 /** @typedef {import('./stage.js').Stage} Stage */
+/** @typedef {import('./carry.js').Grip} Grip */
+/** @typedef {import('./carry.js').Goal} Goal */
+/** @typedef {import('../../contracts.js').State} State */
 /** @typedef {import('../../contracts.js').Pose} Pose */
 
-/** High enough to pass over a party hat. */
-const OVER = 1.45;
-const HOP = 0.28;
-/** Seconds a swap takes, and in calm motion. */
-export const SWAP_S = 0.36;
-export const SWAP_CALM_S = 0.3;
+/** Pictures a second of a movement that is run ahead. */
+const RATE = 60;
+/** No movement takes longer: whatever goes wrong, it ends. */
+const LONGEST_S = 4;
+/** Seconds that one shows it would like to go to a spot where it cannot. */
+const TRY_S = 0.42;
 
 /**
- * @param {Stage} stage @param {import('../../contracts.js').State} state
- * @param {number} a @param {number} b two neighbouring spots, at least one with somebody
- * @param {number} [picked] the spot whose penguin is lifted over the other
- * @returns {{ ids: number[], at: (id: number, k: number) => Pose, across: boolean }} `across`: from one floe
- *   to the other; those two are in the world, not on a floe
+ * @typedef {Object} Track
+ * @property {number[]} ids who moves
+ * @property {number} long seconds
+ * @property {(t: number) => Grip} grip where they are, `t` seconds after its start
+ * @property {(t: number) => Map<number, Pose>} poses everybody of `ids`, over floes that lie flat
  */
-export function planSwap(stage, state, a, b, picked = a) {
-  const [one, two] = [state.spots[a], state.spots[b]];
-  const both = one !== null && two !== null;
-  const hero = both ? (picked === b ? two : one) : null;
-  const spotOf = new Map();
-  if (one !== null) spotOf.set(one, [a, b]);
-  if (two !== null) spotOf.set(two, [b, a]);
 
-  // across the water between two floes both go through the air, and no lean of a floe moves them
-  const across = stage.floeOf(a) !== stage.floeOf(b);
-
-  function at(/** @type {number} */ id, /** @type {number} */ k) {
-    const [from, to] = spotOf.get(id);
-    const [x0, z0] = stage.ground(from);
-    const [x1, z1] = stage.ground(to);
-    // One goes up first, then they pass, then it comes down.
-    const e = both ? ease((k - 0.2) / 0.6) : ease(k);
-    const lifted = id === hero;
-    const hop = both && !across ? 0 : HOP * Math.sin(Math.PI * ease(k));
-    const y = lifted ? (OVER + (across ? HOP : 0)) * ease(Math.min(1, k / 0.3, (1 - k) / 0.3)) : hop;
-    // They step aside in depth as they pass: across for one behind the other.
-    const aside = both ? (lifted ? 0.12 : -0.12) * Math.sin(Math.PI * e) : 0;
-    const acrossX = Math.abs(x1 - x0) > 0.01;
-    return stand({
-      x: mix(x0, x1, e) + (acrossX ? 0 : aside),
-      y,
-      z: mix(z0, z1, e) + (acrossX ? aside : 0),
-      tilt: [0, lifted ? Math.sin(k * Math.PI * 3) * 0.1 : 0],
-      how: lifted && y > 0 ? 'held' : 'stand',
-      k: lifted ? Math.min(1, y / OVER) : 0,
-    });
+/** @param {Stage} stage @param {Grip} from left as it is @param {(t: number, grip: Grip) => Goal} goal @param {boolean} calm @returns {Track} */
+function run(stage, from, goal, calm) {
+  const grip = { ...from };
+  const list = [{ ...grip }];
+  for (let i = 1; i <= LONGEST_S * RATE; i += 1) {
+    const now = goal(i / RATE, grip);
+    stepCarry(stage, grip, now, 1 / RATE, calm);
+    list.push({ ...grip });
+    if (now.land && landed(grip)) break;
   }
-  return { ids: [...spotOf.keys()], at, across };
+  const ids = new Set(list.flatMap((one) => [one.id, ...(one.friend === null ? [] : [/** @type {number} */ (one.spots[one.friend])])]));
+  const at = (/** @type {number} */ t) => {
+    const n = Math.max(0, Math.min(list.length - 1, t * RATE));
+    const i = Math.min(list.length - 2, Math.floor(n));
+    return between(list[i], list[i + 1], n - i);
+  };
+  /** Who is not on the way yet, or not any more, stands on its own spot. */
+  const home = [...ids].map((id) => /** @type {[number, Pose]} */ ([id, stage.standing(from.spots.indexOf(id))]));
+  // everybody of one picture is asked for in turn
+  let last = -1;
+  let made = new Map(home);
+  return {
+    ids: [...ids],
+    long: (list.length - 1) / RATE,
+    grip: at,
+    poses(t) {
+      if (t !== last) made = new Map([...home, ...carried(stage, at(t), calm)]);
+      last = t;
+      return made;
+    },
+  };
+}
+
+/** The spot of who is lifted: the one that was picked, or whoever is there. */
+const lifted = (/** @type {State} */ state, /** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ picked) => {
+  if (state.spots[a] === null) return b;
+  if (state.spots[b] === null) return a;
+  return picked === b ? b : a;
+};
+
+/**
+ * @param {Stage} stage @param {State} state
+ * @param {number} a @param {number} b two neighbouring spots, at least one with somebody
+ * @param {{ picked?: number, from?: Grip|null, calm?: boolean }} [how] `picked`: the spot whose penguin is
+ *   lifted over the other. `from`: where a finger let go of it
+ * @returns {Track}
+ */
+export function planSwap(stage, state, a, b, { picked = a, from = null, calm = false } = {}) {
+  const hero = from?.a ?? lifted(state, a, b, picked);
+  const grip = from ?? createGrip(stage, state, hero);
+  const goal = landGoal(stage, state, grip, hero === a ? b : a);
+  return run(stage, grip, () => goal, calm);
+}
+
+/** A finger lets go, and nothing changes: back to its own spot. @param {Stage} stage @param {State} state @param {Grip} from @returns {Track} */
+export function planBack(stage, state, from, calm = false) {
+  const goal = landGoal(stage, state, from, from.a);
+  return run(stage, from, () => goal, calm);
+}
+
+/** Without a finger: up, part of the way to `b`, and back. @param {Stage} stage @param {State} state @returns {Track} */
+export function planTry(stage, state, /** @type {number} */ a, /** @type {number} */ b, calm = false) {
+  const grip = createGrip(stage, state, a);
+  const there = tryGoal(stage, grip, b);
+  const back = landGoal(stage, state, grip, a);
+  return run(stage, grip, (t) => (t < TRY_S ? there : back), calm);
 }

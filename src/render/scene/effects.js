@@ -1,6 +1,6 @@
 /**
- * @file Small things that come and go: drops where somebody comes down, snow that sliders kick up,
- * and confetti for a feast.
+ * @file Small things that come and go: drops where somebody comes down, snow that sliders and those
+ * who come down kick up, and confetti for a feast.
  * One draw call of small flat squares that face the camera. Calm motion has none of them.
  */
 
@@ -10,6 +10,8 @@ const MOST = 96;
 /** Somebody who goes faster than this over the ice kicks up snow, this often, and no more than this. */
 const SKIDS = 0.6;
 const EVERY_S = 0.035;
+/** Who was carried and is this much lower in one picture, came down. */
+const DROP = 0.015;
 const PAPER = ['#ff6f61', '#19b8d0', '#ffc531', '#a27be8', '#5fbf4d'];
 /** The camera looks down at 56 degrees. */
 const FACING = -(56 * Math.PI) / 180;
@@ -35,6 +37,8 @@ export function createEffects() {
    *           long: number, t: number, r: number, spin: number, flat: number, floor: number, colour: string }[]} */
   let parts = [];
   let calm = false;
+  /** How high each who is carried was. @type {Map<number, number>} */
+  const carried = new Map();
   /** Where the sliders were, and how long since their last puff. @type {Map<number, { x: number, z: number, t: number }>} */
   const slid = new Map();
 
@@ -109,6 +113,29 @@ export function createEffects() {
           vx: -vx * 0.15 + (vz / speed) * side * 0.8, vy: between(0.7, 1.5), vz: -vz * 0.15 - (vx / speed) * side * 0.8, pull: -6,
           long: between(0.3, 0.5), r: between(0.05, 0.09), floor: pose.y, colour: Math.random() < 0.5 ? '#a9dcf2' : '#d8f4ff',
         });
+      }
+    },
+    /**
+     * A ring of snow round somebody who was carried and comes down on the ice.
+     * @param {Map<number, import('../../contracts.js').Pose|null>} poses
+     */
+    land(poses) {
+      for (const [id, pose] of poses) {
+        const was = carried.get(id);
+        if (pose?.how === 'held') carried.set(id, pose.y);
+        else if (was !== undefined) {
+          carried.delete(id);
+          if (calm || !pose || pose.how !== 'stand' || was - pose.y < DROP) continue;
+          for (let i = 0; i < 8; i += 1) {
+            const way = (i / 8) * Math.PI * 2 + between(-0.25, 0.25);
+            const far = between(0.9, 1.5);
+            add({
+              x: pose.x + Math.cos(way) * 0.3, y: pose.y + 0.05, z: pose.z + Math.sin(way) * 0.25,
+              vx: Math.cos(way) * far, vy: between(0.6, 1.2), vz: Math.sin(way) * far * 0.8, pull: -5,
+              long: between(0.3, 0.45), r: between(0.05, 0.09), floor: pose.y, colour: i % 2 ? '#a9dcf2' : '#d8f4ff',
+            });
+          }
+        }
       }
     },
     /** Paper from above the floe. */

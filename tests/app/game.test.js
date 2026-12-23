@@ -102,6 +102,11 @@ function setUp({ solved = [], levels = [...FIRST_TEN, WITH_PIP] } = {}) {
   };
   return {
     game, calls, of, tap, swipe, rest,
+    /** A finger comes down on a spot. */
+    touch: (spot) => {
+      target = { spot };
+      game.down(0, 0);
+    },
     callbacks: () => callbacks,
     sounds: () => of('audio.sfx').map(([name]) => name),
     state: () => of('ui.sync').at(-1)[0],
@@ -138,18 +143,63 @@ test('level 3 is solved by swiping, move for move', async () => {
   assert.deepEqual(t.of('onSolved'), [[3]]);
 });
 
-test('a swipe shows from a third of the way and plays from half', () => {
+test('what a swipe shows is what letting go does', () => {
   const t = setUp();
   t.game.start(1);
   const { a, b } = LEVELS[0].plan[0];
-  t.swipe(a, b, 0.2);
-  assert.deepEqual(t.of('ui.held').at(-1), [null]);
-  assert.equal(t.of('board.play').length, 0);
   t.swipe(a, b, 0.4);
-  assert.ok(t.of('ui.held').some(([peek]) => peek?.ok));
+  assert.deepEqual(t.of('ui.held').at(-1), [null]);
+  assert.equal(t.of('board.hold').at(-1)[1].go, false);
   assert.equal(t.of('board.play').length, 0);
-  t.swipe(a, b, 0.6);
+  t.swipe(a, b, 0.5);
+  assert.ok(t.of('ui.held').some(([peek]) => peek?.ok));
+  assert.equal(t.of('board.hold').at(-1)[1].go, true);
   assert.equal(t.of('board.play').length, 1);
+});
+
+/** A finger on the first spot of level 1 that swaps, and where it goes from there, in shares of the way. */
+function finger(t) {
+  const { a, b } = LEVELS[0].plan[0];
+  const [dx, dy] = b - a === 1 ? [10, 0] : [0, 10];
+  return {
+    a, b,
+    down: () => t.touch(a),
+    move: (k, aside = 0) => t.game.move(dx * k + dy * aside, dy * k + dx * aside),
+    up: (k) => t.game.up(dx * k, dy * k, true),
+    last: () => t.of('board.hold').at(-1)[1],
+  };
+}
+
+test('a finger that rolls back a little as it comes off still swaps, one that goes back does not', () => {
+  const t = setUp();
+  t.game.start(1);
+  const f = finger(t);
+  f.down();
+  f.move(0.6);
+  f.up(0.2);
+  assert.equal(t.of('board.play').length, 0);
+  f.down();
+  f.move(0.6);
+  f.up(0.35);
+  assert.equal(t.of('board.play').length, 1);
+});
+
+test('a finger lifts at once what can be lifted, and a shaky one stays with its neighbour', () => {
+  const t = setUp();
+  t.game.start(1);
+  const f = finger(t);
+  f.down();
+  assert.deepEqual(t.of('board.grab'), [[f.a]]);
+  f.move(0.5, 0.4);
+  assert.equal(f.last().b, f.b);
+  f.move(0.5, 0.55);
+  assert.equal(f.last().b, f.b, 'a little further to the side changes nothing');
+  f.move(0.4, 0.8);
+  assert.notEqual(f.last().b, f.b);
+  assert.equal(t.of('board.let').length, 0, 'it was never put down on the way');
+  t.game.cancelFinger();
+  assert.equal(t.of('board.let').length, 1);
+  assert.equal(t.of('board.play').length, 0);
 });
 
 test('a swap that makes no row is refused, with a shake and a sound', () => {

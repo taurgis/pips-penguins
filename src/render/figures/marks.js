@@ -6,7 +6,7 @@
  */
 
 import {
-  BufferAttribute, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, RingGeometry, Vector3,
+  BufferAttribute, Color, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Quaternion, RingGeometry, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { INK } from '../../shared/colors.js';
@@ -64,7 +64,8 @@ function arrowShape() {
 }
 
 const matrix = new Matrix4();
-const still = new Quaternion();
+const turned = new Quaternion();
+const euler = new Euler();
 const spot = new Vector3();
 const size = new Vector3();
 const colour = new Color();
@@ -116,10 +117,12 @@ export function createMarks({ preset = 'balanced' } = {}) {
     const list = (marks.rings ?? []).slice(0, MOST);
     rings.count = list.length;
     rings.visible = list.length > 0;
-    list.forEach(({ x, z, y = 0, kind = 'jump' }, i) => {
+    list.forEach(({ x, z, y = 0, lean, kind = 'jump' }, i) => {
       // What help points at and what is picked beats gently.
       const beat = calm || kind === 'jump' ? 1 : 1 + Math.sin(time * 5) * 0.06;
-      matrix.compose(spot.set(x, y + 0.014, z), still, size.set(ROUND[0] * beat, ROUND[1], ROUND[2] * beat));
+      // it lies on ice that leans, or half of it would sink in
+      turned.setFromEuler(euler.set(lean?.x ?? 0, 0, lean?.z ?? 0));
+      matrix.compose(spot.set(x, y + 0.014, z), turned, size.set(ROUND[0] * beat, ROUND[1], ROUND[2] * beat));
       rings.setMatrixAt(i, matrix);
       rings.setColorAt(i, colour.set(COLOURS[kind]));
     });

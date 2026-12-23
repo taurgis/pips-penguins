@@ -65,6 +65,8 @@ export function createSwipeInput(canvas, handlers) {
   /** @type {{ id: number, x: number, y: number, at: PointerEvent, moved: boolean }|null} */
   let finger = null;
   let frame = 0;
+  /** The finger moved since it was told. */
+  let late = false;
   /** Where the keyboard's ring stands. @type {ScreenPoint|null} */
   let ring = null;
   /** Enter was pressed there: the next arrow swaps. */
@@ -78,7 +80,14 @@ export function createSwipeInput(canvas, handlers) {
   function forget() {
     window.cancelAnimationFrame(frame);
     frame = 0;
+    late = false;
     finger = null;
+  }
+
+  /** Where the finger is, if that was not told yet. */
+  function tell() {
+    if (finger && late) handlers.onMove(finger.at.clientX, finger.at.clientY);
+    late = false;
   }
 
   canvas.addEventListener('pointerdown', (event) => {
@@ -94,10 +103,14 @@ export function createSwipeInput(canvas, handlers) {
     if (finger?.id !== event.pointerId) return;
     finger.at = event;
     finger.moved ||= Math.hypot(event.clientX - finger.x, event.clientY - finger.y) >= MOVED;
-    if (!finger.moved || frame) return;
+    if (!finger.moved) return;
+    late = true;
+    if (frame) return;
+    // The first one of a frame is told at once, so that the very next picture has it.
+    tell();
     frame = window.requestAnimationFrame(() => {
       frame = 0;
-      if (finger) handlers.onMove(finger.at.clientX, finger.at.clientY);
+      tell();
     });
   });
   canvas.addEventListener('pointerup', (event) => {

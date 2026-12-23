@@ -18,7 +18,7 @@ Adres · Address: <https://taurgis.github.io/pips-penguins/>
 | --- | --- | --- |
 | Level 3 | Zegt of wijst welke kant omhooggaat, vóór het loslaat | Schrikt van elke glijpartij |
 | Level 4, vastgelopen | Tikt op Stap terug en gaat door | Stopt, of vraagt of het iets fout deed |
-| Level 6 | Houdt een pinguïn halverwege vast en zet soms terug | Veegt wat maar kan |
+| Level 6 | Houdt een pinguïn boven de volgende plek vast en zet soms terug | Veegt wat maar kan |
 | Level 9 | Kiest na een stap terug een andere eerste wissel | Doet dezelfde wissel weer |
 | Alles | Begint zelf het volgende | Wil stoppen, of zoekt iets anders |
 
@@ -46,7 +46,7 @@ Adres · Address: <https://taurgis.github.io/pips-penguins/>
 | --- | --- | --- |
 | Level 3 | Says or points which side goes up, before letting go | Is surprised by every slide |
 | Level 4, stuck | Taps Step back and goes on | Stops, or asks whether it did something wrong |
-| Level 6 | Holds a penguin halfway, and sometimes puts it back | Swipes whatever is possible |
+| Level 6 | Holds a penguin over the next spot, and sometimes puts it back | Swipes whatever is possible |
 | Level 9 | Chooses another first swap after a step back | Makes the same swap again |
 | All of them | Starts the next one by itself | Wants to stop, or looks for something else |
 

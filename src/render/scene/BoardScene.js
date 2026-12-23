@@ -215,7 +215,7 @@ export function createBoard(engine, { random } = {}) {
     glide.update(dt);
     sink();
     hold.update(now.stage, dt, calm);
-    fingers.update(dt, calm);
+    fingers.update(dt);
     if (now.turning) {
       safely('turning', () => now.turning.update(dt, now.clock));
       if (guard.broken('turning')) endTurn();
@@ -235,7 +235,10 @@ export function createBoard(engine, { random } = {}) {
     cast.update(dt, calm);
     safely('host', () => host.update(dt));
     safely('effects', () => {
-      if (now.picture) effects.skid(now.picture.poses, dt);
+      if (now.picture) {
+        effects.skid(now.picture.poses, dt);
+        effects.land(now.picture.poses);
+      }
       effects.update(dt);
     });
     if (things.update(now.picture, now.state, dt, calm)) stir(0.1);
@@ -258,9 +261,16 @@ export function createBoard(engine, { random } = {}) {
       fingers.pick(spot);
       stir(0.3);
     },
-    hold(a, b, k, peek) {
+    /** @param {number} spot */
+    grab(spot) {
       if (!now.level) return;
-      hold.hold(now.stage, now.state, a, b, k, peek);
+      hold.grab(now.stage, now.state, spot);
+      stir(0.3);
+    },
+    /** @param {number} spot @param {import('../../contracts.js').Finger} finger @param {import('../../contracts.js').Peek|null} peek */
+    hold(spot, finger, peek) {
+      if (!now.level) return;
+      hold.hold(now.stage, now.state, spot, finger, peek);
       stir(0.3);
     },
     let() {
@@ -271,7 +281,7 @@ export function createBoard(engine, { random } = {}) {
       if (!now.level) return;
       endTurn();
       const taken = hold.take(what.a, what.b ?? what.a);
-      fingers.refuse(now.stage, now.state, what, taken?.k ?? 0);
+      fingers.refuse(now.stage, now.state, what, taken, now.calm);
       things.refuse(what);
       stir(0.7);
     },

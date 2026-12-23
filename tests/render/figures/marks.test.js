@@ -1,7 +1,7 @@
 /** The signs round the figures: what is shown, what it costs and when it moves. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Box3, Matrix4, Vector3 } from 'three';
+import { Box3, Euler, Matrix4, Vector3 } from 'three';
 import { createMarks, createPenguins } from '../../../src/render/figures/index.js';
 import { crewOf, HATS, meshesOf, stand } from './drawn.js';
 
@@ -85,4 +85,20 @@ test('in calm motion every sign stands still', () => {
   marks.update(0.7, true);
   assert.equal(where(), still);
   assert.equal(marks.moving, false);
+});
+
+test('a ring lies on ice that leans, and does not sink into it', () => {
+  const marks = createMarks();
+  const lean = { x: 0.1, z: -0.12 };
+  marks.set({ rings: [{ x: 0, z: 0, lean }] });
+  const mesh = part(marks, 'mark rings');
+  const matrix = new Matrix4();
+  mesh.getMatrixAt(0, matrix);
+  // up out of the ice of that floe
+  const ice = new Matrix4().makeRotationFromEuler(new Euler(lean.x, 0, lean.z)).invert();
+  const v = new Vector3();
+  for (let i = 0; i < mesh.geometry.attributes.position.count; i += 1) {
+    v.fromBufferAttribute(mesh.geometry.attributes.position, i).applyMatrix4(matrix).applyMatrix4(ice);
+    assert.ok(v.y > 0.005, `a corner lies at ${v.y.toFixed(3)}`);
+  }
 });

@@ -1,7 +1,7 @@
 /**
- * @file What one finger does on the board (docs/design.md section 5). A swipe
- * lifts a penguin: from a third of a spot it shows what would happen, beyond
- * half letting go does it. Two taps do the same. A tap on Pip makes him walk, or
+ * @file What one finger does on the board (docs/design.md section 5). A penguin
+ * comes up under it and goes along. Once it is far enough the board shows what
+ * would happen, and letting go does just that. Two taps do the same. A tap on Pip makes him walk, or
  * asks for help where he cannot. It never changes the level itself: a move goes
  * to the game.
  */
@@ -12,9 +12,12 @@ import { guard } from './guard.js';
 /** @typedef {import('../contracts.js').Spot} Spot */
 /** @typedef {import('../contracts.js').Session} Session */
 
-/** How far along the way to the next spot shows what would happen, and does it. */
-const SHOW_AT = 1 / 3;
-const PLAY_AT = 1 / 2;
+/** From this far along the way to the next spot letting go does it, until it is back at this: a finger
+ *  that shakes, or rolls a little as it comes off the glass, changes nothing. */
+const GO_AT = 0.45;
+const BACK_AT = 0.3;
+/** Another neighbour has to be this much nearer before the finger goes to that one. */
+const TURN_AT = 0.12;
 
 /** The spots beside and behind one. @param {Session} session @param {Spot} spot */
 export function besides(session, spot) {
@@ -40,7 +43,7 @@ export function besides(session, spot) {
 export function createTouch({ board, session, swap, refused, held, pip }) {
   /** @type {Spot|null} the penguin picked by a tap */
   let picked = null;
-  /** The finger that is down. @type {{ target: Target, x: number, y: number, over: Spot|null, k: number } | null} */
+  /** The finger that is down. @type {{ target: Target, x: number, y: number, over: Spot|null, go: boolean, up: boolean } | null} */
   let finger = null;
 
   /** What the board answers, or nothing when it fails: a finger never ends a level. */
@@ -60,9 +63,8 @@ export function createTouch({ board, session, swap, refused, held, pip }) {
 
   /** Put down what a finger holds. */
   function putDown() {
-    if (finger?.over === null || finger === null) return;
-    finger.over = null;
-    finger.k = 0;
+    if (!finger?.up) return;
+    Object.assign(finger, { over: null, go: false, up: false });
     guard(() => board.let());
     held(null);
   }
@@ -75,9 +77,14 @@ export function createTouch({ board, session, swap, refused, held, pip }) {
     else refused(/** @type {{ why: import('../contracts.js').Why }} */ (peek).why, a, b);
   }
 
-  /** The neighbour the finger goes towards, and how far: 0 to 1 of the way. */
-  function towards(from, dx, dy) {
+  /**
+   * The neighbour the finger goes towards, how far (0 to 1), and how far it is to the right and the front.
+   * @param {Spot} from @param {Spot|null} over the neighbour it went to until now
+   */
+  function towards(from, over, dx, dy) {
     const start = board.screenOf({ spot: from });
+    /** @type {[number, number]} */
+    const way = [0, 0];
     let best = null;
     for (const spot of besides(session(), from)) {
       const end = board.screenOf({ spot });
@@ -86,9 +93,14 @@ export function createTouch({ board, session, swap, refused, held, pip }) {
       const length = wx * wx + wy * wy;
       if (!length) continue;
       const k = (dx * wx + dy * wy) / length;
-      if (k > 0 && (!best || k > best.k)) best = { spot, k: Math.min(1, k) };
+      const aside = Math.abs(spot - from) === 1;
+      const sign = spot > from ? 1 : -1;
+      // where there is a neighbour on both sides, the one it goes to says how far
+      if (k > 0 || !way[aside ? 0 : 1]) way[aside ? 0 : 1] = k * sign;
+      const near = k + (spot === over ? TURN_AT : 0);
+      if (k > 0 && (!best || near > best.near)) best = { spot, k: Math.min(1, k), near };
     }
-    return best;
+    return { b: best?.spot ?? null, k: best?.k ?? 0, way };
   }
 
   /** A tap, with the finger lifted where it came down. @param {Target|null} target */
@@ -129,35 +141,44 @@ export function createTouch({ board, session, swap, refused, held, pip }) {
     },
     down(x, y) {
       const target = ask(() => board.at(x, y));
-      finger = { target, x, y, over: null, k: 0 };
+      finger = { target, x, y, over: null, go: false, up: false };
+      if (!target || !('spot' in target) || !penguinAt(target.spot) || session().why(target.spot)) return;
+      // the second tap of a swap is for the one that was picked
+      if (picked !== null && besides(session(), picked).includes(target.spot)) return;
+      finger.up = true;
+      guard(() => board.grab(target.spot));
     },
     /** The finger moved far enough to be swiping. */
     move(x, y) {
       const from = finger?.target && 'spot' in finger.target ? finger.target.spot : null;
       if (from === null || !penguinAt(from)) return;
-      const next = ask(() => towards(from, x - finger.x, y - finger.y));
+      const next = ask(() => towards(from, finger.over, x - finger.x, y - finger.y));
       if (!next) {
         putDown();
         return;
       }
       pick(null);
-      const peek = session().peek(from, next.spot);
-      finger.over = next.spot;
-      finger.k = next.k;
-      guard(() => board.hold(from, next.spot, next.k, peek));
-      held(next.k >= SHOW_AT ? peek : null);
+      const { b } = next;
+      const peek = b === null ? null : session().peek(from, b);
+      finger.go = b !== null && next.k >= (finger.go && finger.over === b ? BACK_AT : GO_AT);
+      finger.over = b;
+      finger.up = true;
+      const { go } = finger;
+      guard(() => board.hold(from, { ...next, ok: Boolean(peek?.ok), go }, peek));
+      held(go ? peek : null);
     },
     up(x, y, moved) {
       const was = finger;
       if (!was) return;
       if (moved && was.over !== null) {
         this.move(x, y);
-        const { over, k } = finger;
+        const { over, go } = finger;
         putDown();
         finger = null;
-        if (over !== null && k > PLAY_AT) trySwap(/** @type {{ spot: Spot }} */ (was.target).spot, over);
+        if (over !== null && go) trySwap(/** @type {{ spot: Spot }} */ (was.target).spot, over);
         return;
       }
+      putDown();
       finger = null;
       // A shaky finger still counts, as long as it ends where it began.
       if (moved && JSON.stringify(ask(() => board.at(x, y))) !== JSON.stringify(was.target)) return;

@@ -6,8 +6,6 @@
  */
 
 import { glideSteps, planSwap, turnSteps } from '../swim/index.js';
-import { SWAP_CALM_S, SWAP_S } from '../swim/swap.js';
-import { clamp01 } from './motion.js';
 import { FLAT, paint } from './picture.js';
 import { createTurning } from './turning.js';
 
@@ -133,19 +131,17 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
 
   /**
    * The first moments of a turn, which need no plan: the two change places.
-   * @param {Turn} turn @param {number} picked @param {number} held
+   * @param {Turn} turn @param {number} picked @param {import('../swim/carry.js').Grip|null} from
    */
-  function swapping({ before, move }, picked, held) {
+  function swapping({ before, move }, picked, from) {
     const { stage, swim, calm, clock: t0 } = now;
-    const swap = planSwap(stage, before, move.a, move.b, picked);
-    const long = (calm ? SWAP_CALM_S : SWAP_S) * (1 - held);
+    const swap = planSwap(stage, before, move.a, move.b, { picked, from, calm });
     const level = stage.plan.floes.map(() => FLAT);
     return {
-      until: t0 + long,
+      until: t0 + swap.long,
       sample(/** @type {number} */ clock) {
         const picture = paint(stage, before, swim, clock, level);
-        const k = long > 0 ? clamp01(held + ((clock - t0) / long) * (1 - held)) : 1;
-        for (const id of swap.ids) picture.poses.set(id, swap.at(id, k));
+        for (const [id, pose] of swap.poses(clock - t0)) picture.poses.set(id, pose);
         return picture;
       },
     };
@@ -162,18 +158,17 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
     now.gaze = 0;
     const { a, b } = turn.move;
     // where the finger had them, and who is lifted over whom
-    const taken = hold.take(a, b);
-    const picked = taken?.picked ?? (fingers.last === b ? b : a);
-    const held = taken?.k ?? 0;
+    const from = hold.take(a, b);
+    const picked = from?.a ?? (fingers.last === b ? b : a);
     fingers.clear();
     const leans = hold.leans.map((lean) => ({ x: lean.x, z: lean.z }));
     for (const lean of hold.leans) Object.assign(lean, { x: 0, z: 0 });
     const heard = (name, detail) => safely('sound', () => onCue(name, detail));
-    const first = safely('turning', () => swapping(turn, picked, held));
+    const first = safely('turning', () => swapping(turn, picked, from));
     if (first) {
       const tumble = tumbles.next(calm);
       start(
-        () => turnSteps(now.stage, turn, { swim: now.swim, t0: now.clock, calm, picked, held, tumble }),
+        () => turnSteps(now.stage, turn, { swim: now.swim, t0: now.clock, calm, picked, from, tumble }),
         first.sample,
         first.until,
         // the swap is heard at once, below, and not a second time

@@ -43,7 +43,7 @@ function setUp() {
   return { heard, input, mark, finger, key, frame };
 }
 
-test('a tap, a drag that starts after 14 pixels, once a frame', () => {
+test('a tap, a drag that starts after 14 pixels, at once and then once a frame', () => {
   const { heard, finger, frame } = setUp();
   finger('pointerdown', 1, 50, 60);
   finger('pointermove', 1, 55, 60);
@@ -51,10 +51,13 @@ test('a tap, a drag that starts after 14 pixels, once a frame', () => {
   assert.deepEqual(heard.splice(0), [['down', 50, 60], ['up', 55, 60, false]]);
   finger('pointerdown', 2, 50, 60);
   finger('pointermove', 2, 80, 60);
+  finger('pointermove', 2, 85, 60);
   finger('pointermove', 2, 90, 60);
+  assert.deepEqual(heard, [['down', 50, 60], ['move', 80, 60]], 'the next picture has the first one');
+  frame();
   frame();
   finger('pointerup', 2, 90, 60);
-  assert.deepEqual(heard, [['down', 50, 60], ['move', 90, 60], ['up', 90, 60, true]]);
+  assert.deepEqual(heard, [['down', 50, 60], ['move', 80, 60], ['move', 90, 60], ['up', 90, 60, true]]);
 });
 
 test('a second finger and a second button change nothing, and a lost finger is said', () => {

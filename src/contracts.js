@@ -200,11 +200,11 @@
 
 /**
  * The signs on a floe (`render/figures/marks.js`), in world units: `createMarks({ preset })`. `set` shows
- * exactly what it is given. `rings` lie on the ice at `y` (0): who would jump, who is picked ('pick'),
+ * exactly what it is given. `rings` lie on the ice at `y` (0), which leans by `lean`: who would jump, who is picked ('pick'),
  * what help points at ('help'). `arrow` hangs above a head. `hand` shows a swipe from `from` to `to`,
  * or a tap without `to`; each is [x, z]. `show` sets only the rings. Call `update` once a frame.
  */
-/** @typedef {{ rings?: { x: number, z: number, y?: number, kind?: 'jump'|'pick'|'help' }[],
+/** @typedef {{ rings?: { x: number, z: number, y?: number, lean?: { x: number, z: number }, kind?: 'jump'|'pick'|'help' }[],
  *              arrow?: { x: number, z: number, y?: number } | null,
  *              hand?: { from: [number, number], to?: [number, number] } | null }} Marks */
 
@@ -232,6 +232,11 @@
 /** What a finger can land on: a spot, or Pip. `side`: his empty small floe, or the one he is on. */
 /** @typedef {{ spot: Spot } | { pip: Side|null }} Target */
 
+/** Where a finger has the penguin that it carries, in shares of the way to the next spot. `b`: the
+ *  neighbour it goes to, or null when there is no spot that way; `k`: how far, 0 to 1. `way`: how far to
+ *  the right and to the front, without a limit. `ok`: that swap can be done. `go`: letting go does it. */
+/** @typedef {{ b: Spot|null, k: number, way: [number, number], ok: boolean, go: boolean }} Finger */
+
 /** Moments the board reports while a turn plays, so that sound stays in step with the picture. `row`
  *  counts the rows of this chain from 1: each one sounds a step higher. 'dive' is one penguin that
  *  jumps, 'splash' one that comes down, 'slide' the start of a slide, 'bump' somebody that comes to rest. */
@@ -254,8 +259,9 @@
  * `play` plays a turn and resolves when everything stands still. `finish` puts everything where the
  * state says, at once, and the promise of `play` resolves: a finger that lands while something still
  * moves is answered straight away.
- * `pick` rings a spot, null none. `hold` lifts `a` towards `b` as far as `k` (0 to 1), with what `peek`
- * says: rings where they would jump, and the floe that already leans a little; `let` puts it back.
+ * `pick` rings a spot, null none. `grab`: a finger rests on the penguin there, which comes up a little.
+ * `hold`: a finger carries it, and with `go` the board shows what letting go would do: the neighbour makes
+ * room, rings where they would jump, and the floe that already leans a little; `let` puts it back.
  * `refuse`: a small shake of what cannot be done. `walk`: Pip hops to his other floe.
  * `at`: what is under the finger, the nearest one within reach. `help` points until null. `hand`
  * shows a finger that swipes from `a` to `b` until null.
@@ -268,7 +274,7 @@
 /** @typedef {{
  *   load(level: Level, state: State, place: Place): void, show(state: State): void,
  *   play(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, finish(): void,
- *   pick(spot: Spot|null): void, hold(a: Spot, b: Spot, k: number, peek: Peek): void, let(): void,
+ *   pick(spot: Spot|null): void, grab(spot: Spot): void, hold(spot: Spot, finger: Finger, peek: Peek|null): void, let(): void,
  *   refuse(what: { a: Spot, b?: Spot, why: Why }): void, walk(side: Side): Promise<void>,
  *   at(x: number, y: number): Target | null, help(help: Help | null): void,
  *   hand(at: { a: Spot, b: Spot } | Target | null): void, party(): void,
@@ -283,7 +289,7 @@
  * }} Board */
 
 /** Made by `input/SwipeInput.js`: `createSwipeInput(canvas, handlers)`. One finger, others are ignored.
- *  `onMove` only after it moved 14 CSS pixels, once a frame. `onCancel`: the system took the finger.
+ *  `onMove` only after it moved 14 CSS pixels: at once, and then once a frame. `onCancel`: the system took the finger.
  *  The keyboard uses the same calls: arrows walk along `stops`, Enter or space picks, then an arrow
  *  swaps. `onWalk`: the key W. */
 /** @typedef {{ onDown(x: number, y: number): void, onMove(x: number, y: number): void,
