@@ -8,6 +8,7 @@
 import { getLocale, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
 import { nextLevel } from '../../shared/campaign.js';
+import { wordmark } from '../base/brand.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { colonySign, mapSign, placeSign } from './art.js';
@@ -102,7 +103,7 @@ export function createStart({ callbacks, go, hasColony, stage: host, from }) {
     el('div', { class: 'home-sky', 'aria-hidden': 'true' }),
     sea,
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
-    el('h1', { class: 'home-title', dir: 'ltr', text: t('home.name') }),
+    el('h1', { class: 'home-title', dir: 'ltr' }, [el('span', { class: 'brand-words', text: t('home.name') }), wordmark()]),
     stage,
     el('div', { class: 'home-actions' }, actions),
   ]);

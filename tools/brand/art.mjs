@@ -1,18 +1,25 @@
 /**
- * @file The drawing of the game: Pip with a penguin in a bobble hat, and the colours. The
- * series rule is Pip's face from the front plus the one thing of this game, on one flat
- * colour. Change it here and run `npm run images`: that redraws the icons, the launch
- * images and the drawing in index.html (loading screen, error screens).
+ * @file The drawing of the game: Pip cheek to cheek with a penguin in a red bobble hat,
+ * the name and the colours. The series rule is Pip's face from the front plus the one
+ * thing of this game, on one flat colour. Change it here and run `npm run images`: that
+ * redraws the icons, the launch images and the drawings in index.html (loading screen,
+ * name on the start screen, error screens).
  *
- * A first version from package A0; package BR draws the icon and the name (docs/plan.md).
  * Head and scarf are Pip's Pocket Forts' own (`pip-fox` in its index.html, MIT, same
  * author), so that he is the same fox in every game.
  */
 
-import { INK, SEA } from '../../src/shared/colors.js';
+import { INK } from '../../src/shared/colors.js';
+import { MAIN, NAME_WIDTH, PENGUIN_X, TOP } from './name.mjs';
 
-/** The one flat colour behind the icon: the sea of the game. */
-export const GROUND = SEA;
+/** The one flat colour behind the icon: ice blue, which no other Pip game uses. */
+export const GROUND = '#c6e9fb';
+/** The penguin of the board: its back, its front, its beak and feet, and its red hat. */
+const NAVY = '#34405f';
+const CREAM = '#fffbf1';
+const BEAK = '#ffa43d';
+const RED = '#ff5c63';
+const SUN = '#ffc53d';
 
 /** Pip from the front, in a field of 120 by 120 with his ears at the top. */
 const HEAD = [
@@ -28,34 +35,61 @@ const HEAD = [
   `<path d="m77 99 12 12-16-2z" fill="#ff6f61" stroke="${INK}" stroke-width="3"/>`,
 ];
 
-/** A penguin in a red bobble hat, round 0 0, 44 wide and 62 high. */
+/** The outline of the penguin's back and head, round 0 0. */
+const BACK = 'M0-30c14 0 21 10 22 24 5 6 7 13 7 20 0 13-12 20-29 20s-29-7-29-20c0-7 2-14 7-20 1-14 8-24 22-24z';
+const FLIPPERS = ['M-20 0c-10 6-16 17-15 24 7 0 13-6 18-13z', 'M20 0c10 6 16 17 15 24-7 0-13-6-18-13z'];
+
+/** A penguin as on the board, round 0 0: her bobble at -50, her feet at 39, 72 wide. */
 const PENGUIN = [
-  `<ellipse cx="0" cy="8" rx="20" ry="26" fill="${INK}" stroke="#fffbf1" stroke-width="3"/>`,
-  '<ellipse cx="0" cy="11" rx="14" ry="21" fill="#fffbf1"/>',
-  `<circle cx="-5" cy="-1" r="3" fill="${INK}"/><circle cx="5" cy="-1" r="3" fill="${INK}"/>`,
-  '<path d="m-6 5 6 8 6-8z" fill="#ffa43d"/>',
-  '<path d="M-14 34h11m6 0h11" stroke="#ffa43d" stroke-width="6" stroke-linecap="round"/>',
-  `<path d="M-17-12c2-15 32-15 34 0z" fill="#ff4f62" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
-  `<circle cx="0" cy="-26" r="6" fill="#fffbf1" stroke="${INK}" stroke-width="3"/>`,
+  `<g fill="${BEAK}" stroke="${INK}" stroke-width="3"><ellipse cx="-11" cy="34" rx="10" ry="5"/><ellipse cx="11" cy="34" rx="10" ry="5"/></g>`,
+  `<g fill="${NAVY}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><path d="${FLIPPERS[0]}"/><path d="${FLIPPERS[1]}"/><path d="${BACK}"/></g>`,
+  `<ellipse cx="0" cy="16" rx="20" ry="17" fill="${CREAM}"/>`,
+  `<g fill="${CREAM}"><ellipse cx="-8.5" cy="-11" rx="10" ry="10.5"/><ellipse cx="8.5" cy="-11" rx="10" ry="10.5"/></g>`,
+  `<circle cx="-7.5" cy="-11" r="4" fill="${INK}"/><circle cx="7.5" cy="-11" r="4" fill="${INK}"/>`,
+  '<circle cx="-6.2" cy="-12.4" r="1.4" fill="#fff"/><circle cx="8.8" cy="-12.4" r="1.4" fill="#fff"/>',
+  `<path d="M-6-5q6-3 12 0L0 4z" fill="${BEAK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+  `<g fill="${RED}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="m9 7 9 16-10 2-5-16z"/><path d="M-22 1q22 11 44 0l2 8q-24 13-48 0z"/></g>`,
+  `<path d="M-21-21c1-26 41-26 42 0z" fill="${RED}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`,
+  `<rect x="-23" y="-25" width="46" height="9" rx="4.5" fill="${CREAM}" stroke="${INK}" stroke-width="3"/>`,
+  `<circle cx="0" cy="-42" r="7.5" fill="${CREAM}" stroke="${INK}" stroke-width="3"/>`,
 ];
 
-/** Pip, and the penguin beside his chin. */
+/** Pip, and the penguin cheek to cheek with him. */
 const EMBLEM = [
   ...HEAD,
-  '<g transform="translate(104 82)">',
+  '<g transform="translate(105 84) scale(0.96)">',
   ...PENGUIN.map((line) => `  ${line}`),
   '</g>',
 ];
 
-/** What the drawing fills; the screens use the same numbers. */
-export const BOXES = { pip: '8 0 124 124' };
+/** Cream letters with ink behind them, for the sea and for every sky. */
+const letters = (d) =>
+  `<path fill="${CREAM}" stroke="${INK}" stroke-width="14" stroke-linejoin="round" paint-order="stroke" d="${d}"/>`;
+
+/** The name with the yellow line of the series under it, and a penguin for the I. */
+const NAME = [
+  letters(TOP),
+  `<rect x="0" y="238" width="${NAME_WIDTH}" height="22" rx="11" fill="${SUN}"/>`,
+  letters(MAIN),
+  `<g transform="translate(${PENGUIN_X} 155) scale(1.82)">`,
+  // A cream edge, so that her dark back stands out against a night sky.
+  `  <g fill="${CREAM}" stroke="${CREAM}" stroke-width="11" stroke-linejoin="round"><path d="${FLIPPERS[0]}"/><path d="${FLIPPERS[1]}"/><path d="${BACK}"/></g>`,
+  ...PENGUIN.map((line) => `  ${line}`),
+  '</g>',
+];
+
+/** What each drawing fills; the screens use the same numbers. */
+export const BOXES = {
+  pip: '20 4 124 124',
+  name: `-10 -14 ${NAME_WIDTH + 20} 284`,
+};
 
 /**
  * Where the drawing stands in an icon: the size of one unit and the point in the middle. A
  * maskable icon keeps everything inside the circle that every launcher keeps.
  */
-const ICON = { scale: 3.5, x: 72, y: 62 };
-const MASKABLE = { scale: 2.7, x: 72, y: 62 };
+const ICON = { scale: 3.1, x: 82, y: 68 };
+const MASKABLE = { scale: 2.55, x: 81, y: 68 };
 
 /** The square icon, 512 wide. @param {{ rounded?: boolean, maskable?: boolean }} [look] */
 export function iconSvg({ rounded = false, maskable = false } = {}) {
@@ -71,14 +105,14 @@ export function iconSvg({ rounded = false, maskable = false } = {}) {
   ].join('\n');
 }
 
-/** The drawing as index.html holds it, once, for every screen to use. */
+/** The drawings as index.html holds them, once, for every screen to use. */
 export function drawings() {
+  const group = (id, lines) => [`      <g id="${id}">`, ...lines.map((line) => `        ${line}`), '      </g>'];
   return [
     '  <svg width="0" height="0" style="position:absolute" aria-hidden="true">',
     '    <defs>',
-    '      <g id="pip-emblem">',
-    ...EMBLEM.map((line) => `        ${line}`),
-    '      </g>',
+    ...group('pip-emblem', EMBLEM),
+    ...group('pip-name', NAME),
     '    </defs>',
     '  </svg>',
   ].join('\n');

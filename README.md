@@ -25,6 +25,7 @@ npm ci
 npm run dev                             # the game, on this computer and the local network
 npm run verify                          # lint, types, dead code, tests, build, licences
 npm run e2e                             # the built game in a real browser
+npm run images                          # icons, launch pictures and the drawn name, from tools/brand/
 node docs/reference/rules/check.mjs     # the rules, the first ten levels and 400 drafts
 ```
 

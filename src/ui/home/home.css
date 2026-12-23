@@ -109,16 +109,7 @@
   85% { transform: rotate(-6deg); }
 }
 
-/* The name, as text until package BR draws it: letters with an ink edge, so that
- * it reads on a light sky and on a dark one. */
-.home h1.home-title {
-  width: 100%;
-  font-family: var(--display);
-  text-shadow:
-    -2px 0 0 var(--ink), 2px 0 0 var(--ink), 0 -2px 0 var(--ink), 0 2px 0 var(--ink),
-    -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink),
-    0 5px 0 var(--ink);
-}
+.home h1.home-title { width: 100%; }
 
 /* The canvas of Pip takes what is left. */
 .home > .home-stage { position: relative; flex: 1 1 0; width: 100%; max-width: 520px; max-height: 360px; min-height: 0; }
