@@ -158,7 +158,7 @@ In calm motion swimmers lie still in their places and move their flippers a litt
 
 ## 8. Pip and rewards
 
-Pip guides and cheers, in a scarf. He is a playing piece only where he can hold a side. He never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains something. Everything he says is also shown.
+Pip guides and cheers, in a scarf. He is a playing piece only where he can hold a side. He never blames the child. His lines have at most six words where possible, and at most twelve when he explains something; a test counts this in every language that writes spaces between words. Everything he says is also shown.
 
 - **Ordinary level.** Everybody swims and leaps, a low card with one large Next and a small Again. No prize, no counter.
 - **The colony.** When all ten levels of a part are solved, a guest comes to live on Pip's island. A tap makes it do something of its own.

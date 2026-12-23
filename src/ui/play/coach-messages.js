@@ -1,8 +1,12 @@
 /**
  * Pip's own lines (docs/onboarding.md sections 2 to 4). Dutch leads. At most six words where
  * possible, twelve where he explains. Every later idea keeps its own words in `ideas/`.
- * Dutch and English only; package TR adds the other languages.
+ * Dutch and English are here, the other languages in the files beside this one.
  */
+import asia from './coach-messages-asia.js';
+import middle from './coach-messages-middle.js';
+import west from './coach-messages-west.js';
+
 export default {
   nl: {
     level1: { say: 'Veeg de pinguïn naar beneden!', win: 'Drie dezelfde mutsen, en plons!' },
@@ -64,4 +68,7 @@ export default {
       walks: 'I’ll walk to the other side.',
     },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

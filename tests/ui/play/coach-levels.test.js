@@ -30,7 +30,7 @@ test('every line is short, and none speaks of a mistake', () => {
   registerMessages('lines', messages);
   const keys = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => (
     typeof child === 'object' ? keys(child, `${prefix}${key}.`) : [`${prefix}${key}`]));
-  for (const locale of ['nl', 'en']) {
+  for (const locale of Object.keys(messages)) {
     setLocale(locale);
     for (const key of keys(messages.en)) {
       const text = t(`lines.${key}`);

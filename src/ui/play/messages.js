@@ -1,5 +1,11 @@
-/** The play screen: buttons and cards, in Dutch and English. Package TR adds the other languages.
- *  Pip's own lines belong to the coach (package ON). */
+/**
+ * The play screen: buttons and cards. Dutch and English are here, the other languages in the files
+ * beside this one. Pip's own lines belong to the coach (`coach-messages.js`).
+ */
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
+
 export default {
   nl: {
     home: 'Naar het begin',
@@ -37,4 +43,7 @@ export default {
     restBreak: 'Stretch and drink some water!',
     lastOne: 'This one, then we rest.',
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

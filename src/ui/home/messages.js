@@ -1,4 +1,8 @@
-/** The start screen and the map: Dutch and English. Package TR adds the other languages. */
+/** The start screen and the map. Dutch and English are here, the other languages in the files beside this one. */
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
+
 export default {
   nl: {
     name: 'Pip’s Penguins',
@@ -40,4 +44,7 @@ export default {
       aurora: 'The northern lights', storm: 'The snowstorm', party: 'The penguin party',
     },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

@@ -94,7 +94,7 @@ The ranges of the thinking places and the peak move evenly from part 2 to part 2
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
 - **A level number never changes its level** once it is online.
-- After the last part that is live, the card says that more is coming, and offers the map.
+- While parts were still to come, the card after the last live one said that more was coming. All 200 are live now, so that line is gone: the card after level 200 says the journey is done and offers the map.
 
 ## 6. Tests that grow with the levels
 

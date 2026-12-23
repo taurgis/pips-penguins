@@ -1,4 +1,11 @@
-/** The words of the colony and the treasures (`colony-words.js`). Dutch and English; package TR adds the rest. */
+/**
+ * The words of the colony and the treasures (`colony-words.js`). Dutch and English are here, the other
+ * languages in the files beside this one.
+ */
+import asia from './colony-messages-asia.js';
+import middle from './colony-messages-middle.js';
+import west from './colony-messages-west.js';
+
 export default {
   nl: {
     title: 'Pips eiland',
@@ -66,4 +73,7 @@ export default {
       onward: 'You kept on trying!',
     },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

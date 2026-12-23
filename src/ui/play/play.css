@@ -57,7 +57,8 @@
 :root[dir="rtl"] .play--left .play-bar { flex-direction: row; }
 /* The drawing above the word: a child finds the button by its drawing. */
 .play-bar .btn { flex-direction: column; gap: 2px; padding: var(--space-1); font-family: var(--display); line-height: 1.1; }
-.play-bar .play-again { flex: 0 1 88px; min-width: 60px; min-height: 64px; font-size: 14px; }
+/* One long word ("Recommencer") makes its button wider, so that it stays inside. */
+.play-bar .play-again { flex: 0 1 88px; min-width: min-content; min-height: 64px; font-size: 14px; }
 .play-bar .play-undo { position: relative; flex: 0 1 112px; min-width: 76px; min-height: 72px; font-size: 15px; }
 .play-bar .play-help { flex: 0 1 96px; min-width: 72px; min-height: 80px; font-size: 15px; }
 /* Not of use yet: it keeps its place, so that Help is always where it was. */

@@ -15,6 +15,90 @@ const messages = {
     knock: 'Bonk! Into the ice block.',
     stays: 'That ice block stays put.',
   },
+  de: {
+    say: 'Der Block hält dich auf.',
+    win: 'Bonk! Gut genutzt.',
+    knock: 'Bonk! Gegen den Eisblock.',
+    stays: 'Der Eisblock bleibt stehen.',
+  },
+  fr: {
+    say: 'Ce bloc t’arrête.',
+    win: 'Boum ! Bien joué.',
+    knock: 'Boum ! Contre le bloc de glace.',
+    stays: 'Ce bloc de glace ne bouge pas.',
+  },
+  es: {
+    say: 'Ese bloque te frena.',
+    win: '¡Pum! Bien usado.',
+    knock: '¡Pum! Contra el bloque de hielo.',
+    stays: 'Ese bloque de hielo no se mueve.',
+  },
+  pt: {
+    say: 'Esse bloco segura você.',
+    win: 'Tum! Bem usado.',
+    knock: 'Tum! No bloco de gelo.',
+    stays: 'Esse bloco de gelo fica parado.',
+  },
+  it: {
+    say: 'Quel blocco ti ferma.',
+    win: 'Bonk! Usato bene.',
+    knock: 'Bonk! Contro il blocco di ghiaccio.',
+    stays: 'Quel blocco di ghiaccio non si muove.',
+  },
+  pl: {
+    say: 'Ten blok cię zatrzyma.',
+    win: 'Bum! Dobrze to wyszło.',
+    knock: 'Bum! W blok lodu.',
+    stays: 'Ten blok lodu ani drgnie.',
+  },
+  tr: {
+    say: 'O blok seni durdurur.',
+    win: 'Tok! İyi kullandın.',
+    knock: 'Tok! Buz bloğuna.',
+    stays: 'O buz bloğu yerinde kalır.',
+  },
+  id: {
+    say: 'Balok itu menahanmu.',
+    win: 'Duk! Pintar memakainya.',
+    knock: 'Duk! Kena balok es.',
+    stays: 'Balok es itu tidak bergerak.',
+  },
+  ru: {
+    say: 'Этот кубик остановит.',
+    win: 'Бум! Отлично придумано.',
+    knock: 'Бум! Прямо в ледяную глыбу.',
+    stays: 'Эта глыба не двигается.',
+  },
+  ar: {
+    say: 'ذلك المكعّب يوقفك.',
+    win: 'طق! استعملته جيدًا.',
+    knock: 'طق! في مكعّب الجليد.',
+    stays: 'مكعّب الجليد هذا لا يتحرك.',
+  },
+  hi: {
+    say: 'वह सिल्ली तुम्हें रोकती है।',
+    win: 'धप! बढ़िया इस्तेमाल।',
+    knock: 'धप! बर्फ़ की सिल्ली से।',
+    stays: 'वह सिल्ली अपनी जगह रहती है।',
+  },
+  'zh-Hans': {
+    say: '那块冰会挡住你。',
+    win: '咚！用得好。',
+    knock: '咚！撞上大冰块了。',
+    stays: '那块大冰块动不了。',
+  },
+  ja: {
+    say: 'あの ブロックで とまるよ。',
+    win: 'ゴン！ うまく つかったね。',
+    knock: 'ゴン！ こおりの ブロックだ。',
+    stays: 'あの ブロックは うごかないよ。',
+  },
+  ko: {
+    say: '저 얼음 덩어리가 막아 줘.',
+    win: '쿵! 잘 썼어.',
+    knock: '쿵! 얼음 덩어리에 부딪혔어.',
+    stays: '저 얼음 덩어리는 안 움직여.',
+  },
 };
 
 const WAYS = { left: [-1, 0], right: [1, 0], back: [0, -1], front: [0, 1] };

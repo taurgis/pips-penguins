@@ -1,0 +1,100 @@
+/** The words of the colony and the treasures in Hindi, Chinese (Simplified), Japanese and Korean. */
+export default {
+  hi: {
+    title: 'पिप का टापू', newHere: 'पिप के टापू पर नया दोस्त!', treasure: 'टापू के लिए एक खज़ाना!',
+    done: 'अभी के लिए बस', on: 'आगे चलें', everyone: 'अब सब पिप के साथ रहते हैं!',
+    guestFor: '{name}: लेवल {from} से {to} के लिए।', thingFor: '{name}: {did}',
+    guest: {
+      gentoo: 'जेंटू पेंगुइन', rockhopper: 'रॉकहॉपर पेंगुइन', adelie: 'एडेली पेंगुइन',
+      king: 'किंग पेंगुइन', little: 'छोटा नीला पेंगुइन', macaroni: 'मकारोनी पेंगुइन',
+      chinstrap: 'चिनस्ट्रैप पेंगुइन', african: 'अफ़्रीकी पेंगुइन', seaElephant: 'हाथी सील',
+      humboldt: 'हम्बोल्ट पेंगुइन', magellanic: 'मागेल्लानिक पेंगुइन', royal: 'रॉयल पेंगुइन',
+      yellowEyed: 'पीली आँखों वाला पेंगुइन', fiordland: 'फिओर्डलैंड पेंगुइन', snares: 'स्नेयर्स पेंगुइन',
+      erectCrested: 'खड़ी कलगी वाला पेंगुइन', galapagos: 'गैलापागोस पेंगुइन',
+      northernRockhopper: 'उत्तरी रॉकहॉपर पेंगुइन', chicks: 'नन्हे चूज़े',
+      emperor: 'एम्परर पेंगुइन और उसका बच्चा',
+    },
+    thing: {
+      shortest: 'एक इग्लू', own: 'बर्फ़ का पेंगुइन', chain: 'बर्फ़ की फिसलपट्टी', crowd: 'बत्तियों की लड़ी',
+      double: 'दो के लिए स्लेज', pip: 'एक झंडा', straight: 'बर्फ़ का तारा', onward: 'एक गरम लालटेन',
+    },
+    did: {
+      shortest: 'तुमने सबसे छोटा रास्ता लिया!', own: 'तुमने अपना रास्ता खुद ढूँढा!',
+      chain: 'एक अदला-बदली, तीन कतारें!', crowd: 'इतने सारे पेंगुइन, और तुमने कर दिखाया!',
+      double: 'एक साथ दो कतारें!', pip: 'तुमने और पिप ने साथ में किया!',
+      straight: 'एक भी कदम पीछे बिना!', onward: 'तुमने हार नहीं मानी!',
+    },
+  },
+  'zh-Hans': {
+    title: 'Pip的小岛', newHere: 'Pip的小岛来了新朋友！', treasure: '给小岛添一件宝物！',
+    done: '先玩到这里', on: '继续前进', everyone: '现在大家都和Pip住在一起啦！',
+    guestFor: '{name}：过了第{from}到{to}关得到的。', thingFor: '{name}：{did}',
+    guest: {
+      gentoo: '巴布亚企鹅', rockhopper: '跳岩企鹅', adelie: '阿德利企鹅',
+      king: '王企鹅', little: '小蓝企鹅', macaroni: '长冠企鹅',
+      chinstrap: '帽带企鹅', african: '南非企鹅', seaElephant: '象海豹',
+      humboldt: '洪堡企鹅', magellanic: '麦哲伦企鹅', royal: '皇家企鹅',
+      yellowEyed: '黄眼企鹅', fiordland: '黄眉企鹅', snares: '斯岛黄眉企鹅',
+      erectCrested: '翘眉企鹅', galapagos: '加岛环企鹅', northernRockhopper: '北跳岩企鹅',
+      chicks: '企鹅宝宝', emperor: '帝企鹅和宝宝',
+    },
+    thing: {
+      shortest: '一座冰屋', own: '一只雪企鹅', chain: '一条冰滑梯', crowd: '一串彩灯',
+      double: '双人雪橇', pip: '一面小旗', straight: '一颗冰星星', onward: '一盏暖灯笼',
+    },
+    did: {
+      shortest: '你走了最短的路！', own: '你找到了自己的走法！',
+      chain: '换一下，连跳三排！', crowd: '这么多企鹅，你做到了！',
+      double: '一下子两排！', pip: '你和Pip一起做到啦！',
+      straight: '一步都没有退！', onward: '你一直没放弃！',
+    },
+  },
+  ja: {
+    title: 'ピップの しま', newHere: 'ピップの しまに なかまが きた！', treasure: 'しまに たからものが ふえた！',
+    done: 'ここまで', on: 'さきへ すすむ', everyone: 'これで みんな ピップと くらせるね！',
+    guestFor: '{name}：レベル{from}から{to}の ごほうび。', thingFor: '{name}：{did}',
+    guest: {
+      gentoo: 'ジェンツーペンギン', rockhopper: 'ミナミイワトビペンギン', adelie: 'アデリーペンギン',
+      king: 'オウサマペンギン', little: 'コビトペンギン', macaroni: 'マカロニペンギン',
+      chinstrap: 'ヒゲペンギン', african: 'ケープペンギン', seaElephant: 'ゾウアザラシ',
+      humboldt: 'フンボルトペンギン', magellanic: 'マゼランペンギン', royal: 'ロイヤルペンギン',
+      yellowEyed: 'キンメペンギン', fiordland: 'キマユペンギン', snares: 'ハシブトペンギン',
+      erectCrested: 'マユダチペンギン', galapagos: 'ガラパゴスペンギン', northernRockhopper: 'キタイワトビペンギン',
+      chicks: 'ひなたち', emperor: 'コウテイペンギンと ひな',
+    },
+    thing: {
+      shortest: 'かまくら', own: 'ゆきの ペンギン', chain: 'こおりの すべりだい', crowd: 'ひかりの かざり',
+      double: 'ふたりのりの そり', pip: 'はた', straight: 'こおりの ほし', onward: 'あったかい ランタン',
+    },
+    did: {
+      shortest: 'いちばん ちかみちを とおったね！', own: 'じぶんの みちを 見つけたね！',
+      chain: '1かい こうかんで 3れつ！', crowd: 'こんなに たくさんの ペンギン、できたね！',
+      double: 'いっぺんに 2れつ！', pip: 'ピップと いっしょに できたね！',
+      straight: 'いちども もどさなかったね！', onward: 'あきらめなかったね！',
+    },
+  },
+  ko: {
+    title: 'Pip의 섬', newHere: 'Pip의 섬에 새 친구!', treasure: '섬에 보물이 생겼어!',
+    done: '이제 그만할래', on: '계속 가기', everyone: '이제 모두 Pip이랑 살아!',
+    guestFor: '{name}: {from}단계부터 {to}단계까지의 선물.', thingFor: '{name}: {did}',
+    guest: {
+      gentoo: '젠투펭귄', rockhopper: '남부바위뛰기펭귄', adelie: '아델리펭귄',
+      king: '임금펭귄', little: '쇠푸른펭귄', macaroni: '마카로니펭귄',
+      chinstrap: '턱끈펭귄', african: '아프리카펭귄', seaElephant: '코끼리물범',
+      humboldt: '훔볼트펭귄', magellanic: '마젤란펭귄', royal: '로열펭귄',
+      yellowEyed: '노란눈펭귄', fiordland: '피오르드랜드펭귄', snares: '스네어스펭귄',
+      erectCrested: '볏왕관펭귄', galapagos: '갈라파고스펭귄', northernRockhopper: '북부바위뛰기펭귄',
+      chicks: '아기 펭귄들', emperor: '황제펭귄과 새끼',
+    },
+    thing: {
+      shortest: '이글루', own: '눈 펭귄', chain: '얼음 미끄럼틀', crowd: '줄줄이 전등',
+      double: '둘이 타는 썰매', pip: '깃발', straight: '얼음 별', onward: '따뜻한 등불',
+    },
+    did: {
+      shortest: '가장 짧은 길로 갔어!', own: '너만의 길을 찾았어!',
+      chain: '한 번 바꿔서 세 줄!', crowd: '펭귄이 이렇게 많은데 해냈어!',
+      double: '한 번에 두 줄!', pip: 'Pip이랑 함께 해냈어!',
+      straight: '한 번도 뒤로 가지 않았어!', onward: '끝까지 해냈어!',
+    },
+  },
+};
