@@ -51,7 +51,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons |
 | `input/SwipeInput.js` | `createSwipeInput(canvas, handlers)` → `SwipeInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
-| `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points |
+| `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Starfish |
 
