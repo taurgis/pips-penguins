@@ -1,8 +1,8 @@
 # BR: Name, icon and first picture
 
-**Status: waiting for the owner's choice of icon.** Everything else is done, with the recommended icon in place.
+**Status: done.** The owner chose this icon from three: Pip cheek to cheek with a penguin in a red bobble hat, on ice blue.
 
-The owner was shown three icons: a penguin standing on Pip's head on yellow (A), Pip cheek to cheek with a penguin on ice blue (B, recommended), and Pip in a penguin's bobble hat on raspberry (C). B is in the game. The same drawing is on the loading screen, the error screens and the map.
+The other two were a penguin standing on Pip's head on yellow, and Pip in a penguin's bobble hat on raspberry. The same drawing is on the loading screen, the error screens and the map.
 
 The name is "PIP'S PENGUINS" drawn as outlines, with a penguin for the I and the yellow line of the other games under it. The penguin is that of the board in her red bobble hat. Everything is in `tools/brand/` and `npm run images` draws it. The method is that of `tools/brand/` in Pip's Starfish, branch `main`, commit `7e6a4e3`.
 
@@ -10,7 +10,7 @@ The name is "PIP'S PENGUINS" drawn as outlines, with a penguin for the I and the
 
 | Line | How it was checked |
 | --- | --- |
-| The icon is clear at 48 px and in a round cut | All three looked at, at 48 px and as the maskable icon cut to a circle. In B both faces and the red hat still read |
+| The icon is clear at 48 px and in a round cut | All three were looked at, at 48 px and as the maskable icon cut to a circle. In the chosen one both faces and the red hat still read |
 | It cannot be mistaken for that of another Pip game | Beside the icons of the four other games: no other has ice blue or two faces side by side |
 | Launch pictures for iOS | 48 pictures of the loading screen, for 24 screen sizes upright and on their side, linked in `index.html`. They are not stored for offline play |
 | All pictures come out of one command | `npm run images`: five icons, `favicon.svg`, the launch pictures and the drawings and links in `index.html`. `tests/brand/art.test.js` fails when `index.html` no longer matches |
