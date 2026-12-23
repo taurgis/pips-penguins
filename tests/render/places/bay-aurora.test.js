@@ -9,7 +9,7 @@ import { WOBBLE } from '../../../src/render/places/anchors.js';
 import { ICE as AURORA_ICE } from '../../../src/render/places/aurora.js';
 import { ICE as BAY_ICE } from '../../../src/render/places/bay.js';
 import {
-  blowAt, createWhale, inSight, nextSpot, PERIOD, poseAt, RESTING, spotsFor,
+  blowAt, createWhale, foamOf, inSight, nextSpot, PERIOD, poseAt, RESTING, spotsFor,
 } from '../../../src/render/places/bay-whale.js';
 import { freeScenery, placeFor } from '../../../src/render/places/index.js';
 import { now, sway } from '../../../src/render/water/clock.js';
@@ -172,6 +172,15 @@ test('the whale never jumps from one picture to the next', () => {
       assert.ok(Math.abs(b[key] - a[key]) < 0.12, `${key} at ${t.toFixed(2)}: ${a[key]} to ${b[key]}`);
     }
   }
+});
+
+test('the foam and the flippers go with the back: nothing on the water where nothing is', () => {
+  for (let t = 0; t < PERIOD; t += 0.05) {
+    const p = poseAt(t);
+    if (p.pitch > -0.4 && p.y < -0.65) assert.equal(foamOf(p), 0, `at ${t.toFixed(2)}`);
+  }
+  assert.ok(foamOf(poseAt(2.6)) > 1);
+  assert.ok(foamOf(poseAt(15.5)) > 0.5, 'round the stock of the tail');
 });
 
 test('it takes turns between the spots that are on the screen', () => {

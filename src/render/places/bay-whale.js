@@ -60,6 +60,15 @@ const DIVE = [
 export const RESTING = Object.freeze({ y: -0.2, pitch: 0, bend: 0.04, along: 0, foam: 1.1, at: 0 });
 
 const ease = (k) => k * k * (3 - 2 * k);
+const clamp01 = (k) => Math.min(1, Math.max(0, k));
+
+/**
+ * How large the foam and the flippers are: nothing once the back has gone under,
+ * however far the keys of `DIVE` still are apart. In the deep dive the tail is out.
+ */
+export function foamOf({ y, pitch, foam }) {
+  return foam * Math.max(ease(clamp01((y + 0.6) / 0.24)), ease(clamp01((-pitch - 0.5) / 0.4)));
+}
 
 /** Where the whale is `t` seconds into a visit. */
 export function poseAt(t) {
@@ -204,11 +213,12 @@ export function createWhale(plan, preset) {
     turn.rotation.y = spot.yaw;
     tip.rotation.z = p.pitch;
     joint.rotation.z = p.bend;
-    foam.visible = p.foam > 0.02;
+    const size = foamOf(p);
+    foam.visible = size > 0.02;
     const at = p.along + p.at * SIZE;
     foam.position.set(spot.x + spot.fx * at, plan.water + 0.02, spot.z + spot.fz * at);
     foam.rotation.y = spot.yaw;
-    foam.scale.set(FOAM.long * SIZE * p.foam, 1, FOAM.wide * SIZE * p.foam);
+    foam.scale.set(FOAM.long * SIZE * size, 1, FOAM.wide * SIZE * size);
     const blow = t === null ? null : blowAt(t);
     cloud.visible = Boolean(blow) && blow.size > 0.02;
     if (blow) {
