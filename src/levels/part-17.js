@@ -15,12 +15,12 @@ export const LEVELS = [
     plan: [{ a: 16, b: 22 }, { a: 4, b: 5 }, { a: 2, b: 3 }],
   },
 
-  // A window of four panes: with snow to stop in, the floe tips to all sides.
+  // A snowflake with snow to stop in: every swap tips the floe to the front or the back.
   { id: 162, place: 'storm', role: 'use', dots: 1,
-    rows: ['gr.ry', 'g...y', '.....', 'g...g', 'rg.gy'],
-    floor: ['..~..', '.~...', '.....', '.....', '.....'],
+    rows: ['..r..', '.ybb.', 'br.yb', '.bbr.', '..y..'],
+    floor: ['.....', '.....', '.....', '~....', '.~...'],
     four: true,
-    plan: [{ a: 10, b: 15 }, { a: 19, b: 24 }, { a: 1, b: 6 }],
+    plan: [{ a: 9, b: 14 }, { a: 16, b: 21 }, { a: 2, b: 7 }],
   },
 
   // A diamond on one floe and a cross on the other, with the hat for everybody at its foot.
