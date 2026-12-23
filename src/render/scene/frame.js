@@ -19,6 +19,13 @@ const SHADE_FROM = 0.15;
 const DEEP = 1.4;
 
 /**
+ * What moves: the first moments while its plan is worked out, then the plan (`turning.js`).
+ * @typedef {{ done: boolean, update: (dt: number, clock: number) => unknown,
+ *             sample: (clock: number) => { poses: Map<number, Pose|null>, leans: { x: number, z: number }[], ice: number[] },
+ *             finish: () => void }} Moving
+ */
+
+/**
  * What the board is doing now, in one object that the board and this file share.
  * `carry`: the lean a finger showed when the turn took over. `gaze`: seconds everybody still looks
  * at Pip.
@@ -26,7 +33,7 @@ const DEEP = 1.4;
  *             stage: import('../swim/stage.js').Stage | null,
  *             swim: ReturnType<typeof import('../swim/pool.js').createSwim> | null,
  *             state: import('../../contracts.js').State | null,
- *             turning: ReturnType<typeof import('./turning.js').createTurning> | null,
+ *             turning: Moving | null,
  *             carry: { t: number, leans: { x: number, z: number }[] } | null,
  *             picture: Picture | null, clock: number, calm: boolean, gaze: number }} Now
  */

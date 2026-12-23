@@ -40,6 +40,8 @@ const REST_S = 1.2;
 const REST_CALM_S = 0.3;
 /** Seconds everybody looks at Pip after he shakes his head. */
 const GAZE_S = 3;
+/** A swimmer this little under water is up. */
+const UP = 0.05;
 
 /** @param {import('../../contracts.js').Engine} engine */
 export function createBoard(engine) {
@@ -57,6 +59,8 @@ export function createBoard(engine) {
   let preset = engine.preset;
   let stirring = 0;
   let resting = 0;
+  /** The level is won, and the swimmers leap as soon as they are all up. */
+  let partying = false;
   const turned = createWaiting();
   const arrived = createWaiting();
   const rested = createWaiting();
@@ -78,9 +82,10 @@ export function createBoard(engine) {
   const glide = createGlide();
   const targets = createTargets({ stage: () => now.stage, state: () => now.state, fit });
   const compose = createFrame(now, { hold, fingers, help, teach, targets, cast, things, host, water, front: () => scenery.front });
-  const { seat, swimmers, endTurn, show, play } = createMoves(now, {
+  const moves = createMoves(now, {
     hold, fingers, help, teach, targets, host, water, effects, glide, arrived, turned, guard, compose, stir,
   });
+  const { seat, swimmers, endTurn, show, play } = moves;
 
   function stir(seconds = 0.5) {
     stirring = Math.max(stirring, seconds);
@@ -91,6 +96,7 @@ export function createBoard(engine) {
     endTurn();
     arrived.done();
     rested.done();
+    partying = false;
     glide.stop();
     hold.drop();
     fingers.clear();
@@ -149,7 +155,7 @@ export function createBoard(engine) {
 
   function party() {
     if (!now.level) return;
-    now.swim.party(true);
+    partying = true;
     host.mood('cheer');
     const [half, deep] = now.stage.plan.half;
     safely('effects', () => effects.confetti(half, deep));
@@ -180,12 +186,19 @@ export function createBoard(engine) {
     return rested.wait();
   }
 
+  /** Whether everybody who swims has come up. */
+  function allUp() {
+    for (const pose of now.picture?.poses.values() ?? []) if (pose?.under > UP) return false;
+    return true;
+  }
+
   /* ---------------------------------------------------------------- every frame */
 
   /** @param {number} dt */
   function update(dt) {
     const { calm } = now;
-    now.clock += dt;
+    moves.work();
+    now.clock = Math.min(now.clock + dt, moves.until);
     stirring = Math.max(0, stirring - dt);
     now.gaze = Math.max(0, now.gaze - dt);
     fit.check();
@@ -207,6 +220,11 @@ export function createBoard(engine) {
       if (resting <= 0) rested.done();
     }
     safely('picture', compose);
+    // Whoever is still on the way under water would leap into the others (docs/progress/B1.md).
+    if (partying && allUp()) {
+      partying = false;
+      now.swim.party(true);
+    }
     cast.update(dt, calm);
     safely('host', () => host.update(dt));
     safely('effects', () => effects.update(dt));
@@ -217,7 +235,11 @@ export function createBoard(engine) {
   const board = {
     load,
     /** @param {State} state */
-    show: (state) => show(state),
+    show(state) {
+      partying = false;
+      now.swim?.party(false);
+      show(state);
+    },
     /** @param {Turn} turn @param {OnCue} [onCue] */
     play: (turn, onCue) => play(turn, onCue),
     finish,
@@ -312,7 +334,7 @@ export function createBoard(engine) {
     },
     update,
     get lively() {
-      return stirring > 0 || now.turning !== null || rested.open || glide.busy || hold.busy || fingers.busy
+      return stirring > 0 || now.turning !== null || partying || rested.open || glide.busy || hold.busy || fingers.busy
         || effects.busy || host.busy || fit.moving || water.busy || Boolean(cast.marks?.moving);
     },
     get calm() { return now.calm; },
