@@ -12,7 +12,6 @@
 
 import { Group } from 'three';
 import { createDrawing } from './penguins.js';
-import { createStandIns } from './stand-ins.js';
 
 export { createMarks } from './marks.js';
 export { penguinSteps } from './penguins.js';
@@ -27,14 +26,12 @@ export { penguinSteps } from './penguins.js';
 export function createPenguins(crew, options) {
   const object = new Group();
   const drawing = createDrawing(crew, options);
-  const standIns = createStandIns(crew);
-  object.add(drawing.object, standIns.object);
+  object.add(drawing.object);
   return {
     object,
     /** @param {number} id @param {Pose} pose */
     set(id, pose) {
       drawing.set(id, pose);
-      standIns.set(id, pose);
     },
     /** A penguin in a cube of ice holds still; the cube is the frozen idea's on the board.
      *  @param {number} id @param {boolean} frozen */
@@ -45,7 +42,6 @@ export function createPenguins(crew, options) {
     },
     dispose() {
       drawing.dispose();
-      standIns.dispose();
     },
   };
 }

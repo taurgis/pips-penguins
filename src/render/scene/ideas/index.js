@@ -3,10 +3,12 @@
  * else on the board knows an idea by name (docs/architecture.md section 3, "The idea on the board").
  */
 
+import { basket } from './basket.js';
 import { elephant } from './elephant.js';
 import { frozen } from './frozen.js';
 import { hole } from './hole.js';
 import { pip } from './pip.js';
+import { rainbow } from './rainbow.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {import('../../../contracts.js').State} State */
@@ -47,4 +49,4 @@ import { pip } from './pip.js';
  */
 
 /** @type {BoardIdea[]} */
-export const BOARD_IDEAS = [pip, frozen, elephant, hole];
+export const BOARD_IDEAS = [pip, frozen, elephant, hole, rainbow, basket];

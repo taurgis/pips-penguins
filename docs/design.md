@@ -69,8 +69,8 @@ Without ideas 200 levels grow alike ([research/level-variety.md](research/level-
 | Front and back | 61 | `four` | The floe also leans to the front and the back. The side with the larger difference counts; equal: it stays level | Two dashed lines, one across |
 | Sea elephant | 81 | `E` | Its side does not come up, like Pip's. It slides along, stops at a hole, cannot be swapped and does not have to go | Large, brown, lying down. Wobbles over the ice like a big caterpillar |
 | Hole | 91 | `o` | Who slides over it dives in and is gone. **In these levels one penguin has no two friends:** it has to go through the hole. Nobody can be swapped into it | A dark blue hole with a rim, a few bubbles |
-| Rainbow hat | 111 | `*` | Fits in every row. A row with it needs equal hats among the others | A white woollen hat with a pompon in all colours |
-| Fish basket | 131 | `F`, `goal` | Slides along like the sea elephant but weighs nothing and cannot be swapped. When all penguins are gone, it has to be on the side of `goal`, not in the middle | A woven basket with fish. The edge where it has to go has a fish sign and small arrows |
+| Rainbow hat | 111 | `*` | Fits in every row. A row with it needs equal hats among the others | A white woollen hat with a pompon in all colours. A striped band lights up under the row it helps |
+| Fish basket | 131 | `F`, `goal` | Slides along like the sea elephant but weighs nothing and cannot be swapped. When all penguins are gone, it has to be on the side of `goal`, not in the middle | A woven basket with fish. The edge where it has to go has a fish sign and small arrows, which grow and nudge outward when it ends up wrong |
 | Two floes | 151 | `floes: 2` | Each leans by itself, by who dives from it. Penguins can be swapped across the gap, and rows may cross it. Nobody slides across | A gap of water between them |
 
 - **With Pip and two floes,** he holds the outer side of the floe he stands at, and nothing of the other one.
@@ -221,6 +221,7 @@ A play-time limit never stops a level. A break is only a nudge.
 - The middle column is a little darker: there the floe stays level. With front and back there is a middle row too, on floes that have one.
 - Penguins are smaller than their spots, and the camera looks down steeply enough (about 56 degrees) that a hat never hides the penguin behind it.
 - Leaning is shown by the whole floe: the ice goes up on that side, water runs off, and only then the first one slides. It tips, and they slide, slowly enough for a child to follow ([research/pace.md](research/pace.md)).
+- **Two floes that both lean do it one after the other,** first the left one and a moment later the right one, so that a child sees two floes move and not one.
 - **Keeping their balance.** While the ice tips, everybody on it flaps, rocks and leans into the slope, each at its own beat. Who slides gives in and flops onto its belly.
 - **Now and then one falls.** Somebody who was going to stay flops flat, gets up again where it was, and stands there a moment with three little stars going round its head. Rarely: never on the first turn after the game is opened, never two turns in a row, at most one in a turn, and only where it touches nobody. It is funny, never sad: no sound of pain, nothing is lost, and the child did nothing wrong. It changes nothing in the rules, and a tap ends it like any movement.
 - **Every row in a chain sounds one step higher,** because the chain follows from the child's own swap. No fireworks that did not.

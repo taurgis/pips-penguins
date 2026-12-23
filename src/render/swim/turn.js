@@ -7,6 +7,7 @@
 import { leanOf } from '../../shared/floe.js';
 import { FALL_S, HOLD_S, planFall, staying, teetering } from './balance.js';
 import { planDive, sideFor } from './dive.js';
+import { cueTips, lagsOf, lagSlide } from './floes.js';
 import { drain, ease } from './pose.js';
 import { SHOVE_S, shoveLean } from './shove.js';
 import { planSlide } from './slide.js';
@@ -122,12 +123,16 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
       continue;
     }
     yield;
+    // planned as if both floes set off at once; the second one is put off below
     const slide = planSlide(stage, link, { calm, frozen: ice, wait: calm ? 0 : HOLD_S });
     yield;
     const tips = link.tips;
-    /** How a floe leans `t` seconds after the slide set off. */
-    const leaning = (/** @type {number} */ floe, /** @type {number} */ t) =>
+    const lags = lagsOf(tips);
+    /** How a floe leans `t` seconds after it set off. */
+    const alone = (/** @type {number} */ floe, /** @type {number} */ t) =>
       leanOf(tips[floe], ease(t / LEAN_S) * (1 - ease((t - slide.end) / LEVEL_S)), stage.plan.floes[floe].half);
+    /** The same, `t` seconds after the first floe set off. */
+    const leaning = (/** @type {number} */ floe, /** @type {number} */ t) => alone(floe, t - lags[floe]);
     // While the floe leans they fight for their balance, also who stays where it is.
     const stayers = calm ? [] : spots.flatMap((id, spot) => {
       const floe = stage.floeOf(spot);
@@ -139,32 +144,32 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
     if (!calm) {
       for (const [id, track] of slide.tracks) {
         if (stage.crew[id].kind !== 'penguin' || ice.includes(id)) continue;
-        track.pose = teetering(track.pose, track.start, id, (t) => leaning(track.floe, t));
+        track.pose = teetering(track.pose, track.start, id, (t) => alone(track.floe, t));
       }
       for (const { id, spot, floe } of stayers) {
-        slide.tracks.set(id, { floe, start: 0, pose: staying(stage.standing(spot), slide.end, id, (t) => leaning(floe, t)) });
+        slide.tracks.set(id, { floe, start: 0, pose: staying(stage.standing(spot), slide.end, id, (t) => alone(floe, t)) });
       }
     }
+    const moves = lagSlide(slide, link, lags);
     // whoever was in a cube and slides now is out of it first
     let go = Math.max(takeoff + TIP_AFTER, link.slides.some((s) => link.thaw.includes(s.id)) ? thawed : 0);
     // the floe rises again after the slide, so that counts too
-    while (go < wet && !(yield* line.fits(slide, go, flying, leaning, slide.end + LEVEL_S))) go += 0.08;
-    const tip = tips.find(Boolean) ?? null;
-    line.cue(go, 'tip', { tip });
+    while (go < wet && !(yield* line.fits(moves, go, flying, leaning, moves.end + LEVEL_S))) go += 0.08;
+    cueTips(line, go, tips, lags);
     line.cue(go + 0.05 + (calm ? 0 : HOLD_S), 'slide', { count: link.slides.length });
-    const down = go + slide.end;
+    const down = go + moves.end;
     stage.plan.floes.forEach((_, floe) => {
       if (!tips[floe]) return;
       line.lean(floe, go, down + LEVEL_S, (t) => leaning(floe, t - go));
     });
-    for (const [id, track] of slide.tracks) line.move(id, go, (t) => track.pose(t - go), track.floe);
+    for (const [id, track] of moves.tracks) line.move(id, go, (t) => track.pose(t - go), track.floe);
     for (const { id, spot, floe } of stayers) line.rest(id, down, stage.standing(spot), floe);
-    for (const { id, t } of slide.arrivals) {
+    for (const { id, t } of moves.arrivals) {
       line.cue(go + t, 'bump');
       const to = link.slides.find((s) => s.id === id)?.to ?? 0;
       line.rest(id, down, stage.standing(to), stage.floeOf(to));
     }
-    for (const { id, t, at } of slide.sunk) {
+    for (const { id, t, at } of moves.sunk) {
       line.cue(go + t - 0.2, 'hole');
       line.gone(id, go + t);
       swim.join(id, at, go + t);
@@ -173,7 +178,8 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
     const later = turn.links.slice(i + 1).flatMap((next) => [...next.out, ...next.slides].map((one) => one.id));
     if (tumble !== undefined && !fell) {
       const fall = yield* planFall({
-        stage, stayers: stayers.filter(({ id }) => !later.includes(id)), go, seed: tumble, lean: leaning,
+        // only on a floe that sets off at once: the fall is timed from then
+        stage, stayers: stayers.filter(({ id, floe }) => !later.includes(id) && !lags[floe]), go, seed: tumble, lean: leaning,
         tip: (floe) => tips[floe],
         others: (t, skip) => [...line.bodies(t, { skip }), stage.pipAt(pip)],
       });
