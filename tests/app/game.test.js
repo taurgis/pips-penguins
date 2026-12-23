@@ -46,7 +46,8 @@ function setUp({ solved = [], levels = [...LEVELS, WITH_PIP] } = {}) {
     rest: () => Promise.resolve(),
   });
   let callbacks;
-  const ui = recorder(calls, 'ui', { covers: () => null });
+  // As the play screen does: a tap on Pip goes to the coach, which asks the game for help.
+  const ui = recorder(calls, 'ui', { covers: () => null, askPip: () => callbacks.onHelp() });
   const done = [...solved];
   const game = createGame({
     root: /** @type {any} */ ({}),
@@ -224,6 +225,7 @@ test('a tap on Pip walks where he can, and asks for help where he cannot', () =>
   t.game.start(1);
   t.tap({ pip: null });
   assert.equal(t.of('board.walk').length, 0);
+  assert.equal(t.of('ui.askPip').length, 1, 'the coach hears of it');
   assert.equal(t.of('board.help').some(([help]) => help?.step === 1), true);
   t.game.start(WITH_PIP.id);
   const side = WITH_PIP.pip === 'left' ? 'right' : 'left';
@@ -246,7 +248,8 @@ function deadEnd(level) {
       while (!session.look(100));
       const lost = session.hopeless === true;
       session.undo();
-      if (lost) return { a, b };
+      // The penguin first: two taps start on somebody.
+      if (lost) return session.state.spots[a] === null ? { a: b, b: a } : { a, b };
     }
   }
   return null;
@@ -300,4 +303,30 @@ test('a tap ends the party', async () => {
   await t.rest();
   assert.equal(t.callbacks().skip(), true);
   assert.equal(t.callbacks().skip(), false);
+});
+
+test('help that only points leaves a picked penguin picked, help that swaps puts them down', () => {
+  const t = setUp();
+  t.game.start(1);
+  t.tap({ spot: LEVELS[0].plan[0].a });
+  const picks = t.of('board.pick').length;
+  t.callbacks().onHelp();
+  t.callbacks().onHelp();
+  assert.equal(t.of('board.pick').length, picks);
+  t.callbacks().onHelp();
+  assert.deepEqual(t.of('board.pick').at(-1), [null]);
+  assert.equal(t.of('board.play').length, 1);
+});
+
+test('another level is offered only when one is open besides the one on the screen', () => {
+  const t = setUp({ solved: [1], levels: [...LEVELS] });
+  t.game.start(2);
+  assert.equal(t.callbacks().canOther(), false, 'levels 1 to 4 open one at a time');
+  const later = setUp({ solved: [1, 2, 3, 4], levels: [...LEVELS] });
+  later.game.start(6);
+  assert.equal(later.callbacks().canOther(), true);
+  later.callbacks().onOther();
+  assert.equal(later.game.levelId, 7);
+  later.callbacks().onOther();
+  assert.notEqual(later.game.levelId, 7, 'never the level on the screen');
 });

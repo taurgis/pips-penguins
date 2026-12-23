@@ -56,7 +56,7 @@ function boot() {
       onMoreTime: (granted) => menus.moreTime(granted),
       onHome: () => leaveGame(),
       onMap: () => leaveGame('map'),
-      showPart: (parent, part, everyone) => menus.showPart(parent, part, everyone),
+      // No `showPart` until R1 draws the colony: the end of a part is the ordinary card.
     },
   });
 

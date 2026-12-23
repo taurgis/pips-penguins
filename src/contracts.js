@@ -211,8 +211,9 @@
  * sets everything from the time alone, so it can be stopped, skipped and replayed; only when it begins
  * something else does it go over from how it stood, in a fraction of a second. 'live': about its day.
  * 'act': what it does at a tap, ready at `long`, with its clock at 0 at the tap. 'arrive': out of the
- * sea on to the island, ready at `arrive.long`. It begins at `arrive.from`, beside its place and under
- * the ground: whoever draws the island puts water there that hides it. 'pass': by the start screen;
+ * sea on to the island, ready at `arrive.long`. It begins at `arrive.from`, beside its place: under
+ * the ground, where whoever draws the island puts water that hides it, or for some (the chicks) on the
+ * ice behind their place. 'pass': by the start screen;
  * not every kind has it. With `calm` it does not travel: it is simply there.
  */
 /** @typedef {{ object: any, long: number, sounds: [number, GuestSound][],

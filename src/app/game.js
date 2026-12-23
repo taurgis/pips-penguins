@@ -8,7 +8,7 @@
 
 import { createVisit } from '../core/feats.js';
 import { createSession } from '../core/session.js';
-import { isOpen, levelAt, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
+import { isOpen, levelAt, nextLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { createEnding } from './ending.js';
@@ -97,7 +97,8 @@ export function createGame({
     held: (peek) => ui.held(peek),
     pip(side) {
       if (!level.pip) {
-        help();
+        // Through the play screen, so that the coach knows and Pip says what he shows.
+        ui.askPip();
         return;
       }
       // His empty floe, or the other one when he himself is tapped.
@@ -113,7 +114,8 @@ export function createGame({
     skip: ending.skip,
     showPart,
     onNext: () => start(nextLevel(solved(), levels.length)),
-    onOther: () => start(otherLevel(solved(), levels.length) ?? nextLevel(solved(), levels.length)),
+    onOther: () => start(elsewhere() ?? nextLevel(solved(), levels.length)),
+    canOther: () => elsewhere() !== null,
     onAgain: () => start(level.id),
     onHome: () => onHome(),
     onMap: () => onMap(),
@@ -210,12 +212,15 @@ export function createGame({
 
   function help() {
     if (!ready()) return null;
-    touch.clear();
     const given = play.session.help();
     if ('step' in given) play.visit.helped(given.step);
     // At its second step Pip goes to the side from where it can be done.
-    if ('walk' in given && given.step === 2) walk(given.walk);
-    else if ('step' in given && given.step === 3 && 'move' in given) turn(given.move);
+    const walks = 'walk' in given && given.step === 2;
+    const swaps = 'step' in given && given.step === 3 && 'move' in given;
+    // Help that only points may come by itself: a penguin that was picked by a tap stays picked.
+    if (walks || swaps) touch.clear();
+    if (walks) walk(given.walk);
+    else if (swaps) turn(given.move);
     else guard(() => board.help(given));
     return given;
   }
@@ -242,6 +247,13 @@ export function createGame({
 
   /** What Next will open once this level is solved. */
   const comingUp = () => nextLevel([...solved(), level.id], levels.length);
+
+  /** Another unsolved level that is open, never the one on the screen: the next one up first. */
+  function elsewhere() {
+    const open = levels.map(({ id }) => id)
+      .filter((id) => id !== level.id && !solved().includes(id) && isOpen(id, solved()));
+    return open.find((id) => id > level.id) ?? open[0] ?? null;
+  }
 
   /** What the map can open: the first level of every part that is open. */
   const onTheMap = () => PARTS.map((_, part) => levelAt(part + 1, 1)).filter((id) => isOpen(id, solved()));
