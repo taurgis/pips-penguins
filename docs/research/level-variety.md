@@ -65,3 +65,17 @@ Solving costs nothing: the largest draft has 119 positions, the largest number o
 - That a child sees these differences. Ten features on paper are not a feeling.
 - That finished levels, drawn by hand, stay as different as these. `npm run levels check` compares every pair, but somebody has to look at each sheet too.
 - Whether ten ideas are too many.
+
+## 7. What the level check found later
+
+Added when `npm run levels check` was built. The check applies the rules of [level-plan.md](../level-plan.md) as written, which is stricter than the program that chose the drafts. `npm run levels show 31-40 --draft` shows them.
+
+| Fault | Drafts of 200 |
+| --- | --- |
+| Outside the range of *full* (the program rounded the penguins to threes). Every fault of role is this one; 14 of them miss by five points or less | 57 |
+| An idea does not count (rule 3): rainbow 20, frozen 9, Pip 7, snow 3, block 2, front and back, elephant and basket 1 each | 41 |
+| Pip does not have to walk | 14 |
+| Too alike, or a role that does not fit its place | 2 |
+
+The rainbow hat is the hardest idea to make count: in most drafts an ordinary hat in its place gives the same level. A draft stays a starting point for a drawing, never a level.
+

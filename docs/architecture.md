@@ -133,6 +133,8 @@ The names: `pip`, `snow`, `block`, `frozen`, `four`, `elephant`, `hole`, `rainbo
 
 The forms come with the code of Starfish (its `docs/architecture.md` section 3, "The idea on the board"). B1 adapts `BoardIdea` and writes it down here, ON the `CoachIdea`, T1 the `ToolIdea`. What stays the same: `name` and `uses(level)`, `steps` for what can be made ahead, `props` for things of its own, `dress` to change the picture on every frame out of the state, `turn` for its own moments in a turn. **A movement in `turn` ends when a finger does not wait. What it leaves behind has to come from the state.**
 
+**The idea in the level tools** (`ToolIdea`, in `tools/levels/ideas/index.js`). `part` is the part that brings it. `uses(level)`. `without(level)` gives the same level without it, for rule 3; more than one level when there are several ways to take it away, as for the rainbow hat. `seen` says where it is enough that the plan shows it. `put(board, R)` puts it on a board that the finder is making, at its `phase`. `draw(level, geo, state)` gives what a picture shows for it, under and over the penguins.
+
 Until its package is done, an idea is drawn by a plain stand-in, so that a level with it can be played and tested. Those of what lies on the floe (snow, block, hole) are made by the place kit, a mesh named `stand-in <idea>` on each floe; the package of the idea takes it out.
 
 ## 4. Folders and import rules

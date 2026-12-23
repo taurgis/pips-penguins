@@ -60,11 +60,11 @@ Part 1 has its own order ([onboarding.md](onboarding.md) section 2).
 | 9 | Peak | The hardest of the ten | 3-6 | 22-45%, later 12-35%; two moves ahead at least 50% | 55-77% | 60% | 3 |
 | 10 | Feast | Many penguins, a chain, everybody can do it | 2-5 | 60% or more | 65-77% | 45% | 1 |
 
-The ranges of the thinking places and the peak move evenly from part 2 to part 20. A level that falls just outside may stay when its sentence is good and the report says so, but never outside *dead*.
+The ranges of the thinking places and the peak move evenly from part 2 to part 20. A level that falls just outside may stay when its sentence is good and the report says so, but never outside *dead*. Such a level says why in `outside`, and the check then lets it through. Just outside is one swap, or five points of *wins* or *full*.
 
 ## 4. When a level is good enough
 
-`npm run levels check` refuses a level unless:
+`npm run levels check` refuses a level unless it meets rules 1 to 11 below. Rule 12 is measured by `npm run clip`. The check also refuses data that does not fit its place (place, role, dots) and an idea before the part that brings it. A part file exports its ten levels as `LEVELS`.
 
 1. **It stands still at the start:** no row of three.
 2. **Its plan wins** and is a shortest way. A plan names Pip's side only when it has to be that side.
@@ -86,7 +86,7 @@ The ranges of the thinking places and the peak move evenly from part 2 to part 2
 - Can you say in one sentence what is special? That sentence is the comment above the level. If a level nearby has the same one, take another board.
 - Lay the start pictures of ten levels side by side. Would a child see ten different ones?
 
-**Draw first, search second.** [`reference/level-variety/`](reference/level-variety/README.md) holds 200 drafts for these places. A program chose them. They meet the ranges and look like loose heaps, and in the two earlier games nearly every such draft was made again. What works: think of a shape and one sentence, draw the floe and where the penguins stand, then let the program deal out the hats: `levels around`. It keeps the drawing and changes the hats, two at a time, until the check has nothing to say. Shapes that read from above: a ring round a hole, a cross, a V of flying geese, a smile, a queue at the block, a waiting couple with an elephant between them, a chessboard, a snow path, a stair, one lonely hat in a corner.
+**Draw first, search second.** [`reference/level-variety/`](reference/level-variety/README.md) holds 200 drafts for these places. A program chose them. They meet the ranges of *wins* and swaps, many miss the range of *full* or rule 3 ([research/level-variety.md](research/level-variety.md) section 7), they look like loose heaps, and in the two earlier games nearly every such draft was made again. What works: think of a shape and one sentence, draw the floe and where the penguins stand, then let the program deal out the hats: `npm run levels around drawings.mjs`. It keeps the drawing and changes the hats, two at a time, until the check has nothing to say. The file is kept outside the repository and exports `DRAWINGS`, for example `[{ id: 27, rows: ['.?.??', '??.?.'], floor: ['.....', '..~..'], ideas: ['snow'] }]`: the rows of a level, with `?` for a penguin whose hat may be any. `npm run levels find 27` searches from nothing in the same way. Shapes that read from above: a ring round a hole, a cross, a V of flying geese, a smile, a queue at the block, a waiting couple with an elephant between them, a chessboard, a snow path, a stair, one lonely hat in a corner.
 
 **A level in the sketch and in `EXAMPLES` is not a first level.** The examples of [`reference/rules/levels.mjs`](reference/rules/levels.mjs) show an idea; most have a wrong first swap.
 
