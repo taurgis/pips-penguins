@@ -47,10 +47,12 @@ export function onCanvas(frame, x, y, z) {
  * The guest under a finger, the one in front first, or -1.
  * @param {ReturnType<typeof framing>} frame @param {number} count how many stand there
  * @param {number} x @param {number} y in the canvas
+ * @param {readonly { x: number, y: number, z: number, wide: number, tall: number }[]} [places] where
+ *   they stand, when that is not the slots themselves (colony-beside.js)
  */
-export function slotAt(frame, count, x, y) {
-  for (let i = Math.min(count, SLOTS.length) - 1; i >= 0; i--) {
-    const slot = SLOTS[i];
+export function slotAt(frame, count, x, y, places = SLOTS) {
+  for (let i = Math.min(count, places.length) - 1; i >= 0; i--) {
+    const slot = places[i];
     const middle = onCanvas(frame, slot.x, slot.y + slot.tall / 2, slot.z);
     // Never a smaller target than a finger needs.
     const half = { x: Math.max(30, (slot.wide * frame.unit) / 2), y: Math.max(30, (slot.tall * frame.unit) / 2) };

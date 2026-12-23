@@ -188,7 +188,9 @@ export function createMenus({
       const colony = everyone
         ? { guests: guestsFor(solved), treasures: [...feats] }
         : { guests: [guest.name], treasures: [], arriving: guest.name };
-      return home.picture(parent, (view) => view.showColony(colony), quality);
+      /** @param {import('../contracts.js').GuestSound} name */
+      const heard = (name) => sfx(`guest-${name}`);
+      return home.picture(parent, (view) => view.showColony(colony, heard), quality);
     },
     /** @param {'start'|'map'} [name] the map lies over the start screen */
     showHome(name = 'start') {

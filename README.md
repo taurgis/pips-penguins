@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Penguins with hats stand on an ice flo
 
 ![Holding a penguin halfway shows who will jump; then everybody slides](docs/pictures/hold.jpg)
 
-**Status:** being built. Levels 1 to 10 can be played online at <https://taurgis.github.io/pips-penguins/> and are ready to try with a child ([docs/playtest.md](docs/playtest.md)). The other 190 levels, the new ideas, the colony and fourteen languages are still being made. The picture is a sketch from before the game was built.
+**Status:** being built. Levels 1 to 10 can be played online at <https://taurgis.github.io/pips-penguins/> and are ready to try with a child ([docs/playtest.md](docs/playtest.md)). The other 190 levels, the new ideas and fourteen languages are still being made. The picture is a sketch from before the game was built.
 
 | Document | What it answers |
 | --- | --- |

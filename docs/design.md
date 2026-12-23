@@ -200,7 +200,7 @@ At most one of all these after a level. A level that was solved before never cou
 | Map | One winding way through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, a flag on a floe, and tapping it shows their levels. A finished part flies its flag |
 | Game | Top: Home and the level, and after three times stuck in one level a small "Another level". Bottom, from left to right: a small Again, Step back beside it, and the help button with Pip's face. A button that is not of use yet keeps its place. Left-handed turns this round; a phone or tablet on its side has them in a column, and Pip's words in the other column. Pip stands in front of the floe, or beside it where he can hold a side |
 | Solved | Low card at the edge. The swimmers stay in view |
-| End of a part | Calm. The guest climbs on to the island, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On we go" |
+| End of a part | Calm. The guest climbs on to the island, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On we go" (the map, after the last part that is live) |
 | End of the journey | The card of the last part to be finished: the whole colony, Pip cheers, and "Done for now" beside "Map". Nothing says that there is more |
 | Colony | The guests and treasures that were earned, on one island with a beach, stones and snow. Tapping one makes it do something and says what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games |

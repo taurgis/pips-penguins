@@ -64,12 +64,12 @@ export function createStage(canvas) {
       pip.setQuality(preset);
       pip.showPip(place, guests);
     },
-    showColony(shown) {
+    showColony(shown, sound) {
       colony ??= createColonyScene();
       content = colony;
       colony.setCalm(calm);
       colony.setQuality(preset);
-      colony.show(shown);
+      colony.show(shown, sound);
     },
     at(x, y) {
       const box = canvas.getBoundingClientRect();

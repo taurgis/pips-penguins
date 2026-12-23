@@ -106,7 +106,7 @@ test('leaving for a level takes every layer off', () => {
 });
 
 test('the colony has no button while there is no screen for it', () => {
-  const at = open({ solved: upTo(200), feats: ['shortest'] });
+  const at = open({ solved: upTo(200), feats: ['shortest'] }, { colony: null });
   at.home.open('start');
   assert.equal(at.find('colony'), null);
   at.home.open('colony');

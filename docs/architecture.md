@@ -49,6 +49,8 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. The same five files as in the other Pip games |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons |
+| `render/stage/colony.js` | `createColonyScene()`: Pip's island, or one guest climbing on to it, shown with `StageView.showColony({ guests, treasures, arriving }, sound)`. `colony-layout.js` places everybody, as plain numbers |
+| `ui/home/colony.js`, `ui/play/part-end.js` | The screen of the island; the cards of a finished part and of a treasure |
 | `input/SwipeInput.js` | `createSwipeInput(canvas, handlers)` → `SwipeInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
@@ -126,6 +128,10 @@ Somebody who lives in the colony is a kind in `render/guests/`: a file of its ow
 A penguin is made of a few numbers in its own file (`gentoo.js` shows all of it): `bird.js` builds it from how its species looks, `stance.js` gives it its day and its way out of the sea, and the file adds what only its species does at a tap, and what it has with it. Somebody who is not a penguin gives `rig.js` its own parts and moves (`seaElephant.js` shows one).
 
 `tests/render/guests/` holds every kind in `KINDS` to the same rules: the budget, no jump from one picture to the next, nothing into the ground or into its own body, still in calm motion. Look at it on `tools/guests.html`.
+
+### The island
+
+**Nobody stands in front of anybody.** Each guest has a box in `render/stage/colony-rooms.js`: the most it covers standing, at its own thing and on its way in. On the screen no two boxes overlap. `tests/render/stage/colony-room.test.js` measures the meshes and prints the line to change when a guest reaches further. A new guest needs a line there and a treasure a `foot` in `colony-treasures.js`, both a name in `ui/base/colony-messages.js`. What a guest has with it is set down once it has landed, so that it cannot leap through it.
 
 ## 3. An idea
 
@@ -224,7 +230,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 - **Penguins are the dearest thing here,** because there are up to 19, each drawn up to three times. One drawing for each kind of hat, or one for all of them, with a few numbers for each penguin: where, how it lies, flippers, blink. About 1,200 triangles a penguin on High, 700 on Balanced, 400 on Battery saver, hat and face included. No mesh for each penguin, and no new geometry while they move. Rounded boxes with few triangles look like pillows: use other shapes for Battery saver.
 - **The sea hides what is under it.** One sheet that you cannot see through. A swimmer below it is only a shadow and bubbles painted on the sheet. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
 - **Snow, mist and light bands** are painted on the sea and behind the floe. The camera of the board looks down so steeply that no sky is in view. No layer of flakes over the whole screen.
-- **One guest acts at a time** in the colony; the others stand in a pose that breathes.
+- **One guest acts at a time** in the colony; the others go about their day, on a full island half of them in each picture.
 
 **Quality "Auto"** as in Starfish: starts at Balanced on phones and tablets, steps down when two windows of 3 seconds stay under 26 frames a second, climbs only at a level load.
 

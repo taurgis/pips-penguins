@@ -15,6 +15,7 @@ import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
 import { createGuest, guestSteps } from '../guests/index.js';
 import { createPip, pipSteps } from '../pip/Pip.js';
+import { besidePip } from './colony-beside.js';
 import { framing, slotAt, SLOTS, TILT } from './layout.js';
 import { createScenery } from './scenery.js';
 import { createTraffic } from './traffic.js';
@@ -56,6 +57,8 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
   let canvas = { width: 300, height: 300 };
   /** @type {string[]} the guests that should be there, in the order of the slots */
   let wanted = [];
+  /** Where each of them stands; null for one without measured room. */
+  let places = [];
   let calm = false;
   let dirty = true;
   let time = 0;
@@ -167,6 +170,15 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
         shadow.position.set(0, 0.008, 0.05);
         continue;
       }
+      const place = places[wanted.indexOf(name)];
+      if (place) {
+        // Measured by itself, so that what it has with it does not make it small.
+        holder.scale.setScalar(place.fit * grow);
+        holder.position.set(place.spot.x, place.y, place.spot.z);
+        shadow.position.set(place.x, 0.008, place.z);
+        shadow.scale.set(place.wide * 0.55, 1, place.wide * 0.34);
+        continue;
+      }
       const slot = SLOTS[wanted.indexOf(name)];
       const fit = Math.min(1.6, slot.wide / figure.size.x, slot.tall / figure.size.y) * grow;
       holder.scale.setScalar(fit);
@@ -249,6 +261,7 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
     showPip(place = 'floe', guests = []) {
       scenery.look(place);
       wanted = guests.slice(0, SLOTS.length);
+      places = besidePip(wanted);
       acting.clear();
       jumping = 0;
       figures.get('pip')?.figure?.setPose(null);
@@ -258,7 +271,8 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
     },
     /** The guest under a finger. @param {number} x @param {number} y in the canvas */
     at(x, y) {
-      const name = wanted[slotAt(frame, wanted.length, x - corner.x, y - corner.y)];
+      const found = SLOTS.map((slot, i) => places[i] ?? slot);
+      const name = wanted[slotAt(frame, wanted.length, x - corner.x, y - corner.y, found)];
       const figure = figures.get(name);
       return figure?.since != null && !figure.unseen ? name : null;
     },
