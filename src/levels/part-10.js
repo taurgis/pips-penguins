@@ -24,8 +24,8 @@ export const LEVELS = [
     plan: [{ a: 6, b: 7 }, { a: 5, b: 6 }],
   },
 
-  // A gate with a hole and two heaps of snow: the first slide sends one down the hole, and the
-  // rest stay where the snow holds them.
+  // A gate with a hole and two heaps of snow: the first slide sends one down the hole, and two others
+  // stop in the snow.
   { id: 93, place: 'bay', role: 'twist', dots: 2,
     rows: ['..r.r', '..r.b', '..bbr'],
     floor: ['o..~.', '.~...', '.....'],

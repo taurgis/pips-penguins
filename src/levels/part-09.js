@@ -6,8 +6,8 @@
 
 /** @type {import('../contracts.js').Level[]} */
 export const LEVELS = [
-  // A bowl with a sleeper at its foot: the first row slides everybody past it, then two rows jump
-  // beside it and the floe does not stir.
+  // A bowl with a sleeper at its foot: the first jump slides everybody along, the sleeper too, then
+  // two rows jump on its side and the floe does not stir.
   { id: 81, place: 'bay', role: 'show', dots: 1,
     rows: ['...yb', '..yb.', '..b..', '..ry.', '.E.rr'],
     plan: [{ a: 17, b: 22 }, { a: 10, b: 11 }, { a: 10, b: 15 }],
@@ -28,7 +28,7 @@ export const LEVELS = [
     plan: [{ a: 7, b: 13 }, { a: 9, b: 15 }, { a: 3, b: 9 }],
   },
 
-  // A wide round floe where Pip and the sleeper both hold: he has to walk over, and back.
+  // A wide round floe where Pip and the sleeper both hold: after the first jump he has to walk over.
   { id: 84, place: 'bay', role: 'choice', dots: 2,
     rows: ['...y..', 'rryrr.', 'rgrg..', '.yg...', '...E..'],
     floor: ['x....x', '......', '......', '......', 'x....x'],
@@ -51,8 +51,8 @@ export const LEVELS = [
     plan: [{ a: 13, b: 18 }, { a: 3, b: 4 }, { a: 16, b: 17 }, { a: 11, b: 16 }],
   },
 
-  // A tall floe with a crowd: one jump slides everybody, then three rows leave one by one while the
-  // sleeper keeps the floe flat.
+  // A tall floe with a crowd: one jump slides them together, then three rows leave one by one while
+  // the sleeper keeps the floe flat.
   { id: 87, place: 'bay', role: 'think', dots: 2,
     rows: ['.rb.', '.ryb', '.ybr', 'byb.', '.bE.'],
     plan: [{ a: 5, b: 6 }, { a: 10, b: 11 }, { a: 11, b: 15 }],
