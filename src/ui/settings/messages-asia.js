@@ -129,7 +129,7 @@ export default {
   },
   ja: {
     title: 'せってい', back: 'もどる', language: 'ことば', chosen: 'えらんだ',
-    sound: '音と音楽', calm: 'おだやかなうごき', readAloud: '読み上げ音声', leftHanded: '左ききモード',
+    sound: '音と音楽', calm: 'おだやかな うごき', readAloud: '読み上げ音声', leftHanded: '左ききモード',
     on: 'オン', off: 'オフ', device: 'たんまつの設定',
 
     playTimeHelp: 'ピップが疲れるのはレベルが終わってからで、途中では止まりません。',
@@ -182,7 +182,7 @@ export default {
     licenses: 'ライセンス', loading: '読み込み中…', licensesFailed: 'ライセンスを読み込めませんでした。',
     storageSessionOnly: '現在このブラウザでは進行状況を保存できません。このタブを閉じる前に下のバックアップ文字列をコピーしてください。',
     importStorageFailed: 'バックアップは有効ですが、現在このブラウザに保存できませんでした。',
-    soundGroup: '音と声', comfortGroup: 'あそびやすく', volume: '音量', volumeTitle: 'どのくらいの大きさ？', vol_master: 'ぜんぶ',
+    soundGroup: '音と声', comfortGroup: 'あそびやすく', volume: '音量', volumeTitle: 'どのくらいの 大きさ？', vol_master: 'ぜんぶ',
     vol_music: '音楽', vol_sfx: '効果音', volMuted: 'いまは音がオフです。', volTurnOn: '音をオンにする', noVoice: 'このきかいには、このことばの声がないよ。',
     cornerHint: 'おうちの方へ：あそぶ時間、セーブ。',
     sections: 'セクション', time: 'プレイ時間', limit: '1日のプレイ時間', breakEvery: '休憩のお知らせ', minutes: '{count}分', game: 'ゲーム',

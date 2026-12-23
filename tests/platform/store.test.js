@@ -13,6 +13,8 @@ const OTHERS = {
   'pip-wind-ups.v1.backup': '{"version":1,"checksum":"580002d2","data":{"solved":[1,2,3]}}',
   'pip-fireflies.v1': '{"game":"pips-fireflies","version":1,"checksum":"x","data":{"solved":[1,2]}}',
   'pip-fireflies.v1.backup': '{"game":"pips-fireflies","version":1,"checksum":"x","data":{"solved":[1]}}',
+  'pip-starfish.v1': '{"game":"pips-starfish","version":1,"checksum":"x","data":{"solved":[1,2]}}',
+  'pip-starfish.v1.backup': '{"game":"pips-starfish","version":1,"checksum":"x","data":{"solved":[1]}}',
 };
 
 /** FNV-1a, the check that seals a copy of every Pip game. */
@@ -25,9 +27,9 @@ function fnv(text) {
 /** As Pip's Wind-Ups writes its copies: `{ version, checksum, data }`, no name of a game. */
 const windUpsCopy = (data) => JSON.stringify({ version: 1, checksum: fnv(JSON.stringify(data)), data });
 
-/** As Pip's Fireflies writes its copies: with its name, which is part of the check. */
-const firefliesCopy = (data) => JSON.stringify({
-  game: 'pips-fireflies', version: 1, checksum: fnv(`pips-fireflies:${JSON.stringify(data)}`), data,
+/** As Fireflies and Starfish write their copies: with the name, which is part of the check. */
+const namedCopy = (game, data) => JSON.stringify({
+  game, version: 1, checksum: fnv(`${game}:${JSON.stringify(data)}`), data,
 });
 
 /** An in-memory localStorage that records which keys are touched. */
@@ -298,12 +300,16 @@ test('a copy of another Pip game is refused, and a copy of this one is not their
   const storage = installStorage();
   assert.deepEqual(importSave(windUpsCopy({ solved: [1, 2, 3], crashReports: false })), { status: 'invalid' });
   assert.equal(storage.map.size, 0);
-  assert.deepEqual(importSave(firefliesCopy({ solved: [1, 2, 3] })), { status: 'invalid' });
+  for (const other of ['pips-fireflies', 'pips-starfish']) {
+    assert.deepEqual(importSave(namedCopy(other, { solved: [1, 2, 3] })), { status: 'invalid' }, other);
+  }
   assert.equal(storage.map.size, 0);
   const ours = JSON.parse(exportSave(withSolved([1])));
   assert.equal(ours.game, 'pips-penguins');
   assert.notEqual(ours.checksum, JSON.parse(windUpsCopy(ours.data)).checksum, 'their check of the seal fails on ours');
-  assert.notEqual(ours.checksum, JSON.parse(firefliesCopy(ours.data)).checksum);
+  for (const other of ['pips-fireflies', 'pips-starfish']) {
+    assert.notEqual(ours.checksum, JSON.parse(namedCopy(other, ours.data)).checksum, other);
+  }
 });
 
 test('an import never switches crash reports on', () => {
