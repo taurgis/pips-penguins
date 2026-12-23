@@ -15,16 +15,19 @@ export const ROW = 1.2;
 const GAP = 0.6;
 /** How high the sea stands. The top of the ice is at 0. */
 export const WATER = -0.35;
-/** Radians a floe leans to the side, and to the front or back. A finger that holds shows 0.42 of it. */
+/** Radians a floe leans to the side, and to the front or back. A finger that holds shows 0.42 of it.
+ *  A wide floe leans less, so that its outer spots stay out of the sea. */
 export const LEAN_SIDE = 0.17;
 export const LEAN_DEEP = 0.13;
 export const LEAN_HELD = 0.42;
+/** As far down as the outermost spot of a leaning floe goes. */
+const DIP = 0.32;
 
 /** Pip's small floes stand in front: their middle this far beyond the ice, and half their depth. */
 const SEAT_OFF = 1.1;
 const SEAT_DEEP = 0.6;
 /** Half the width of the one floe, and of each of the two where he can walk. */
-const SEAT_ONE = 1;
+const SEAT_ONE = 0.85;
 const SEAT_TWO = 0.8;
 
 const sizeOf = (/** @type {Level} */ level) => [level.rows[0].length, level.rows.length];
@@ -43,11 +46,13 @@ export function spotAt(level, spot) {
 /**
  * The turn of a floe that leans by `k` (0 to 1) the way of `tip`, about its middle: `rotation.x` and
  * `rotation.z` of its object, in Three's order XYZ.
- * @param {Tip} tip @param {number} [k] @returns {{ x: number, z: number }}
+ * @param {Tip} tip @param {number} [k] @param {number} [half] half the width of the floe
+ * @returns {{ x: number, z: number }}
  */
-export function leanOf(tip, k = 1) {
+export function leanOf(tip, k = 1, half = 0) {
+  const side = half > COLUMN ? Math.min(LEAN_SIDE, DIP / (half - COLUMN / 2)) : LEAN_SIDE;
   const x = tip === 'front' ? LEAN_DEEP : tip === 'back' ? -LEAN_DEEP : 0;
-  const z = tip === 'right' ? -LEAN_SIDE : tip === 'left' ? LEAN_SIDE : 0;
+  const z = tip === 'right' ? -side : tip === 'left' ? side : 0;
   return { x: x * k, z: z * k };
 }
 

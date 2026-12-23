@@ -1,57 +1,139 @@
 /**
- * @file The lane of the swimmers: one closed way round the floe and Pip with a
- * fixed number of places (contracts.js, `Lane`). Pure numbers. A stand-in from
- * package A0, an oval that nothing is measured against; package SW makes the
- * real one (docs/plan.md).
+ * @file The lane of the swimmers: one closed way round the floe and Pip with a fixed number of places
+ * (contracts.js, `Lane`). Everybody in it swims the same way at the same speed, each in a place of
+ * their own, so nobody swims into anybody. Pure numbers. A rounded rectangle that stays close to the
+ * ice at the sides, where a phone has no room, and passes in front of Pip's floes.
  */
 
 /** @typedef {import('../contracts.js').FloePlan} FloePlan */
 /** @typedef {import('../contracts.js').Lane} Lane */
+/** @typedef {import('../contracts.js').Tip} Tip */
 
-/** At least so far apart, so far off the ice, and so fast. */
+/** From the edge of the ice to the middle of the lane: at the sides and at the back. */
+const OFF_SIDE = 0.8;
+const OFF_BACK = 0.9;
+/** From Pip's floes to the middle of the lane. A swimmer is half a unit wide. */
+const OFF_PIP = 0.8;
+const CORNER = 1.2;
+/** Places are this far apart when there is room, and never closer than `NEAR`. */
 const APART = 1.55;
-const OFF = 1.6;
-const SPEED = 0.7;
+const NEAR = 1.45;
+export const SPEED = 0.7;
+/** Spare places beyond the number of penguins. */
+const SPARE = 2;
+/** Where a diver can come down on the side and at the back: points this far apart along the lane. */
+const BETWEEN = 0.45;
 
-/** @param {FloePlan} plan @returns {Lane} */
+/** @param {FloePlan} plan */
+function shape(plan) {
+  const [hx, hz] = plan.half;
+  const seatZ = Math.max(...Object.values(plan.seats).map(([, z]) => z));
+  const need = ((plan.swimmers ?? 0) + SPARE) * NEAR;
+  const left = -(hx + OFF_SIDE);
+  const front = seatZ + (plan.seat?.[1] ?? 0.6) + OFF_PIP;
+  let back = -(hz + OFF_BACK);
+  const round = (8 - 2 * Math.PI) * CORNER;
+  const length = () => 2 * (-2 * left) + 2 * (front - back) - round;
+  // More penguins than the lane holds: it swings out further at the back.
+  if (length() < need) back -= (need - length()) / 2;
+  return { left, right: -left, back, front, length: length() };
+}
+
+/** @param {FloePlan} plan */
 export function createLane(plan) {
-  const rx = plan.half[0] + OFF;
-  const rz = plan.half[1] + OFF;
-  // Ramanujan's length of an oval.
-  const length = Math.PI * (3 * (rx + rz) - Math.sqrt((3 * rx + rz) * (rx + 3 * rz)));
-  const places = Math.floor(length / APART);
-  const at = (place, t) => {
-    const angle = ((place / places) + (t * SPEED) / length) * Math.PI * 2;
-    return {
-      x: Math.cos(angle) * rx,
-      z: Math.sin(angle) * rz,
-      ahead: Math.atan2(-Math.sin(angle) * rx, Math.cos(angle) * rz),
+  const { left, right, back, front, length } = shape(plan);
+  const sx = right - left - 2 * CORNER;
+  const sz = front - back - 2 * CORNER;
+  const quarter = (CORNER * Math.PI) / 2;
+  const places = Math.max((plan.swimmers ?? 0) + SPARE, Math.floor(length / APART));
+
+  /** The point after `s` units, counted from the middle at the back, to the right. @returns {[number, number]} */
+  function along(s) {
+    let q = (((s + sx / 2) % length) + length) % length;
+    const turn = (cx, cz, a) => /** @type {[number, number]} */ ([cx + Math.sin(a) * CORNER, cz - Math.cos(a) * CORNER]);
+    if (q < sx) return [left + CORNER + q, back];
+    q -= sx;
+    if (q < quarter) return turn(right - CORNER, back + CORNER, q / CORNER);
+    q -= quarter;
+    if (q < sz) return [right, back + CORNER + q];
+    q -= sz;
+    if (q < quarter) return turn(right - CORNER, front - CORNER, q / CORNER + Math.PI / 2);
+    q -= quarter;
+    if (q < sx) return [right - CORNER - q, front];
+    q -= sx;
+    if (q < quarter) return turn(left + CORNER, front - CORNER, q / CORNER + Math.PI);
+    q -= quarter;
+    if (q < sz) return [left, front - CORNER - q];
+    return turn(left + CORNER, back + CORNER, (q - sz) / CORNER + Math.PI * 1.5);
+  }
+
+  /** How far along the lane a place is at time `t`. */
+  const arc = (/** @type {number} */ place, /** @type {number} */ t) => (place * length) / places + t * SPEED;
+
+  /** The place on the lane, and which way it goes there: `ahead` is an angle about the upright. */
+  function ride(/** @type {number} */ s) {
+    const [x, z] = along(s);
+    const [x0, z0] = along(s - 0.55);
+    const [x1, z1] = along(s + 0.55);
+    return { x, z, ahead: Math.atan2(x1 - x0, z1 - z0) };
+  }
+
+  const at = (/** @type {number} */ place, /** @type {number} */ t) => ride(arc(place, t));
+
+  /** The distance along the lane to the point of it nearest to (x, z). */
+  function nearest(/** @type {number} */ x, /** @type {number} */ z) {
+    let best = 0;
+    let near = Infinity;
+    for (let s = 0; s < length; s += 0.2) {
+      const [px, pz] = along(s);
+      const off = Math.hypot(px - x, pz - z);
+      if (off < near) [best, near] = [s, off];
+    }
+    return best;
+  }
+
+  /** @param {Tip} side the side where they come down @returns {[number, number][]} */
+  function landings(side) {
+    const [hx, hz] = plan.half;
+    const span = (/** @type {number} */ a, /** @type {number} */ b) => {
+      const n = Math.max(0, Math.floor((b - a) / BETWEEN));
+      return Array.from({ length: n + 1 }, (_, i) => a + (n ? ((b - a) * i) / n : (b - a) / 2));
     };
-  };
+    /** @type {[number, number][]} */
+    const found = [];
+    if (side === 'left' || side === null) for (const z of span(-hz, hz + 0.6)) found.push([left, z]);
+    if (side === 'right' || side === null) for (const z of span(-hz, hz + 0.6)) found.push([right, z]);
+    if (side === 'back') for (const x of span(-hx, hx)) found.push([x, -(hz + OFF_BACK)]);
+    if (side === 'front') {
+      // In the open water beside Pip's floes, never on them.
+      const free = (/** @type {number} */ x) => Object.values(plan.seats)
+        .every(([sx0]) => Math.abs(x - sx0) > (plan.seat?.[0] ?? 1) + 0.45);
+      for (const x of span(left, right)) if (free(x)) found.push([x, hz + 1]);
+      for (const z of span(hz + 0.6, front - CORNER)) found.push([left, z], [right, z]);
+    }
+    return found;
+  }
+
   return {
     length,
     places,
     at,
-    free(taken, from, t) {
+    along,
+    ride,
+    arc,
+    nearest,
+    landings,
+    /** The free place nearest to a point. @param {number[]} taken @param {[number, number]} from */
+    free(taken, from, /** @type {number} */ t) {
       let best = -1;
       let near = Infinity;
       for (let place = 0; place < places; place += 1) {
         if (taken.includes(place)) continue;
-        const { x, z } = at(place, t);
+        const [x, z] = along(arc(place, t));
         const off = Math.hypot(x - from[0], z - from[1]);
         if (off < near) [best, near] = [place, off];
       }
       return best;
-    },
-    landings(side) {
-      const [x, z] = plan.half;
-      const along = [-0.6, 0, 0.6];
-      if (side === 'left' || side === 'right') {
-        const out = (side === 'left' ? -1 : 1) * (x + OFF / 2);
-        return along.map((k) => /** @type {[number, number]} */ ([out, k * z]));
-      }
-      const out = (side === 'back' ? -1 : 1) * (z + OFF / 2);
-      return along.map((k) => /** @type {[number, number]} */ ([k * x, out]));
     },
   };
 }
