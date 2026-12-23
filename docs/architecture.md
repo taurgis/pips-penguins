@@ -117,7 +117,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 
 ### A guest
 
-Somebody who lives in the colony is a kind in `render/guests/`: a file of its own and one line in `KINDS` in `index.js`. `rig.js` glues its parts into one skinned mesh and its ink line, so a guest costs two calls and casts no shadow: whoever draws it puts a soft shade under it. Its pose follows from the time alone.
+Somebody who lives in the colony is a kind in `render/guests/`: a file of its own and one line in `KINDS` in `index.js`. `rig.js` glues its parts into one skinned mesh and its ink line, so a guest costs two calls (one on Battery saver) and casts no shadow: whoever draws it puts a soft shade under it. With its ink line it is at most 5,600 triangles on High, 3,600 on Balanced and 1,300 on Battery saver. `guestSteps` makes it in small steps. Its pose follows from the time alone.
 
 A penguin is made of a few numbers in its own file (`gentoo.js` shows all of it): `bird.js` builds it from how its species looks, `stance.js` gives it its day and its way out of the sea, and the file adds what only its species does at a tap, and what it has with it. Somebody who is not a penguin gives `rig.js` its own parts and moves.
 

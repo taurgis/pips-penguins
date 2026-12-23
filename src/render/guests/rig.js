@@ -6,7 +6,8 @@
  * somebody who stands on the ground.
  *
  * A kind of guest is `{ long, sounds, arrive, build(detail), moves(rig) }`:
- * - `build` gives the parts: `{ name, in?, pivot, shapes?, details?, blend? }`.
+ * - `build` gives a few functions that each make some of the parts, so that no
+ *   picture has to make them all: `{ name, in?, pivot, shapes?, details?, blend? }`.
  *   Shapes and pivots are in the guest's own coordinates, its feet on [0, 0, 0]
  *   and facing +z. `in` is the part it sits on, listed before it. `shapes` get
  *   the ink line, `details` do not. `blend: [other, from, to]`: between these
@@ -29,7 +30,7 @@ import { actorInk, plainMaterial } from '../engine/materials.js';
 /** @typedef {{ what: 'live'|'act'|'arrive', t: number, calm: boolean }} Moment */
 /** @typedef {(bone: Record<string, any>, moment: Moment) => void} Move */
 /** @typedef {{ long: number, sounds: Guest['sounds'], arrive: NonNullable<Guest['arrive']>,
- *              build(detail: any, preset: QualityPreset): Part[],
+ *              build(detail: any, preset: QualityPreset): (() => Part[])[],
  *              moves(rig: { bone: Record<string, any>,
  *                where(name: string, point: number[]): number[] }): Move }} Kind */
 
@@ -63,8 +64,8 @@ function follower(part, self, names) {
   return (y) => [self, bone, Math.max(0, Math.min(1, (y - from) / (to - from)))];
 }
 
-/** The parts as one solid shape, one ink line and the places of the bones. @param {Part[]} parts */
-export function glue(parts) {
+/** The bones of the parts, and what is drawn of them and what gets a line. @param {Part[]} parts */
+function sorted(parts) {
   const names = parts.map((part) => part.name);
   const bones = parts.map((part) => {
     const parent = part.in ? names.indexOf(part.in) : -1;
@@ -82,7 +83,31 @@ export function glue(parts) {
     }
     for (const geometry of part.details ?? []) solid.push(skin(geometry, pick));
   });
-  return { solid: merge(solid), line: merge(line).translate(0, -INK_REST, 0), bones };
+  return { bones, solid, line };
+}
+
+/** @typedef {{ solid: any, line: any, bones: { name: string, parent: number, at: number[] }[] }} Shape */
+
+/**
+ * The making of one shape in small steps: its parts, then the solid glued, then
+ * the ink line. `done` gets it when the last step has run.
+ * @param {Kind} kind @param {any} detail @param {QualityPreset} preset
+ * @param {(shape: Shape) => void} done
+ * @returns {(() => void)[]}
+ */
+export function shaping(kind, detail, preset, done) {
+  /** @type {Part[]} */
+  const parts = [];
+  let half;
+  let solid;
+  return [
+    ...kind.build(detail, preset).map((make) => () => { parts.push(...make()); }),
+    () => {
+      half = sorted(parts);
+      solid = merge(half.solid);
+    },
+    () => done({ solid, line: merge(half.line).translate(0, -INK_REST, 0), bones: half.bones }),
+  ];
 }
 
 const smooth = (k) => {
@@ -91,7 +116,7 @@ const smooth = (k) => {
 };
 
 /**
- * @param {Kind} kind @param {ReturnType<typeof glue>} shape
+ * @param {Kind} kind @param {Shape} shape
  * @returns {Guest}
  */
 export function createRigged(kind, shape) {

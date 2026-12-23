@@ -5,7 +5,7 @@
  * species does is in its own file, as more numbers on top of these.
  */
 
-import { birdParts } from './bird.js';
+import { birdLimbs, birdTrunk } from './bird.js';
 
 /** @typedef {import('./bird.js').Look} Look */
 /** @typedef {import('./rig.js').Kind} Kind */
@@ -24,7 +24,7 @@ export const REST = Object.freeze({
 });
 /** @typedef {{ -readonly [K in keyof typeof REST]: number }} Pose */
 
-const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+export const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const mix = (a, b, k) => a + (b - a) * k;
 /** 0 before `from`, 1 after `to`, smooth between. */
 export const ease = (from, to, x) => {
@@ -40,6 +40,18 @@ export const arch = (from, to, x) => Math.sin(Math.PI * clamp((x - from) / (to -
 export function both(p, what, value) {
   p[`${what}L`] = value;
   p[`${what}R`] = value;
+}
+
+/** A crouch, a leap with both feet together and a give at the knees, from `a` to `b` seconds. */
+export function hop(p, t, a, b, { from = [0, 0], to = from, high }) {
+  const k = clamp((t - a) / (b - a));
+  if (t >= a && t <= b) {
+    p.x = mix(from[0], to[0], k);
+    p.y = mix(from[1], to[1], k) + 4 * high * k * (1 - k);
+    both(p, 'sweep', 0.45 * arch(a, b, t));
+    both(p, 'spread', REST.spreadL + 0.7 * arch(a, b, t));
+  }
+  p.stretch += 0.08 * arch(a - 0.02, a + 0.3, t) - 0.11 * (arch(a - 0.28, a + 0.04, t) + arch(b - 0.04, b + 0.3, t));
 }
 
 /** Rocking from foot to foot, the tail sweeping along: how a penguin walks. */
@@ -133,10 +145,11 @@ export function live(p, t, calm, seed, doings) {
 
 /** Seconds of the way out of the sea on to the island. */
 export const ARRIVE_S = 3;
-const LEAP = [0.3, 1.4];
+const LEAP = [0.3, 1.55];
 
-/** Where the sea is for somebody who arrives: beside its place, a little to the front, and under. */
-export const seaBeside = (tall) => [-1.7 * tall, -1.15 * tall, 0.55 * tall];
+/** Where the sea is for somebody who arrives: beside its place, a little to the front, and deep
+ *  enough that no crest shows above water that stands a little below the ice. */
+export const seaBeside = (tall) => [-1.7 * tall, -1.2 * tall - 0.35, 0.55 * tall];
 
 /**
  * It leaps out of the sea, lands on its feet, shakes the water off and turns to
@@ -150,18 +163,18 @@ export function arrive(p, t, tall) {
   p.z = fz * (1 - k);
   // Out of the water and down on to the ice.
   p.y = fy * (1 - k) + 2.6 * k * (1 - k);
-  p.turn = Math.atan2(-fx, -fz) * (1 - ease(1.75, 2.35, t));
+  p.turn = Math.atan2(-fx, -fz) * (1 - ease(1.9, 2.5, t));
   p.tip = 0.95 * flying;
   both(p, 'sweep', 0.5 * flying);
-  both(p, 'spread', REST.spreadL + 0.7 * during(1, 1.9, t, 0.2));
+  both(p, 'spread', REST.spreadL + 0.7 * during(1.1, 2.05, t, 0.2));
   p.backL = 0.12 * flying;
   p.backR = p.backL;
   // Down it gives at the knees, then it shakes itself.
   p.stretch -= 0.13 * arch(LEAP[1] - 0.05, LEAP[1] + 0.35, t);
-  const shake = during(1.65, 2.55, t, 0.15);
-  p.yaw += Math.sin(t * 27) * 0.4 * shake;
-  p.tail += Math.sin(t * 27 + 1) * 0.6 * shake;
-  p.sway += Math.sin(t * 27) * 0.05 * shake;
+  const shake = during(1.8, 2.65, t, 0.15);
+  p.yaw += Math.sin(t * 22) * 0.38 * shake;
+  p.tail += Math.sin(t * 22 + 1) * 0.6 * shake;
+  p.sway += Math.sin(t * 22) * 0.05 * shake;
   p.eyes *= 1 - 0.85 * shake;
 }
 
@@ -217,9 +230,13 @@ export function penguinKind({ look, seed, long, sounds, doings, act, stance, pro
     arrive: {
       long: ARRIVE_S,
       from: seaBeside(look.tall),
-      sounds: [[LEAP[0], 'splash'], [LEAP[1], 'hop'], [1.75, 'splash']],
+      sounds: [[LEAP[0], 'splash'], [LEAP[1], 'hop'], [1.9, 'splash']],
     },
-    build: (detail, preset) => [...birdParts(look, detail, preset), ...(props?.(detail, preset) ?? [])],
+    build: (detail, preset) => [
+      () => birdTrunk(look, detail, preset),
+      () => birdLimbs(look, detail),
+      () => props?.(detail, preset) ?? [],
+    ],
     moves: (rig) => (bone, moment) => {
       const { what, t, calm } = moment;
       const p = { ...REST };

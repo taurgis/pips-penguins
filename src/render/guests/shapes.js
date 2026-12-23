@@ -67,9 +67,12 @@ export function surfaceOf(profile, tall, wide = 1) {
     };
   }
 
-  /** The whole body in one colour. @param {number} sides round about */
-  function body(sides, colour) {
-    const lathe = new LatheGeometry(points.map(([y, r]) => new Vector2(r, y)), sides);
+  /** The body in one colour, all of it or what lies between two heights. @param {number} sides round about */
+  function body(sides, colour, from = 0, to = 1) {
+    const end = (part) => (part <= 0 ? points[0] : part >= 1 ? points[points.length - 1] : [part * tall, radius(part * tall)]);
+    const [under, over] = [end(from), end(to)];
+    const between = points.filter(([y]) => y > under[0] + 1e-4 && y < over[0] - 1e-4);
+    const lathe = new LatheGeometry([under, ...between, over].map(([y, r]) => new Vector2(r, y)), sides);
     lathe.deleteAttribute('uv');
     lathe.deleteAttribute('normal');
     lathe.scale(1, 1, FLAT);
@@ -86,7 +89,9 @@ export function surfaceOf(profile, tall, wide = 1) {
    *           cols: number, rows: number, lift?: number }} where
    */
   function patch({ from, to, low, high, cols, rows, lift = 0.012 }, colour) {
-    return sheet(cols, rows, (u, v) => {
+    return sheet(cols, rows, (across, v) => {
+      // A mirrored marking has `to` before `from`: walked the other way, it still faces out.
+      const u = to < from ? 1 - across : across;
       const bottom = low(u) * tall;
       return at(from + (to - from) * u, bottom + (high(u) * tall - bottom) * v, lift * tall);
     }, colour);

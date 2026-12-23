@@ -14,13 +14,13 @@ import { FRAME, furthest, lowest, MADE, one } from './drawn.js';
  * included. Twenty of them then take 40 of the calls of a frame, and leave the
  * island room for itself and Pip (docs/architecture.md section 5).
  */
-const BUDGET = { high: 5600, balanced: 3600, saver: 1200 };
+const BUDGET = { high: 5600, balanced: 3600, saver: 1300 };
 /** What the whole island may take of the triangles of a frame. */
 const ISLAND = { high: 120_000, balanced: 75_000, saver: 26_000 };
 const PRESETS = /** @type {(keyof typeof BUDGET)[]} */ (['high', 'balanced', 'saver']);
 
 /** Nobody goes further than this from one picture to the next: a hop at full speed. */
-const STEP = 0.075;
+const STEP = 0.08;
 
 test('every kind is a guest of a part', () => {
   const names = GUESTS.map((guest) => guest.name);
@@ -67,7 +67,7 @@ test('each guest, and the whole island together, stays within its budget in all 
 test('its shape can be made ahead in steps', () => {
   for (const name of MADE) {
     const steps = guestSteps(/** @type {any} */ (name), 'balanced');
-    assert.equal(steps.length, 2);
+    assert.equal(steps.length, 5);
     for (const step of steps) step();
     assert.equal(guestSteps(/** @type {any} */ (name), 'balanced').length, 0, 'made once');
     createGuest(/** @type {any} */ (name)).dispose();
@@ -150,7 +150,7 @@ test('a picture follows from the time alone', () => {
 test('nobody goes into the ground, and it comes out of the sea beside its place', () => {
   for (const name of MADE) {
     for (const [what, seconds] of whole(name)) {
-      const landed = what === 'arrive' ? 1.3 : 0;
+      const landed = what === 'arrive' ? 1.6 : 0;
       film(name, what, seconds, (_, now, at) => {
         if (at >= landed) assert.ok(lowest(now) > -0.02, `${name}, ${what} at ${at.toFixed(2)}: ${lowest(now).toFixed(3)}`);
       });

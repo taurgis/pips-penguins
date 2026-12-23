@@ -32,3 +32,21 @@ test('bill, flippers and tail stay out of its own body, and the feet do not cros
     }
   }
 });
+
+test('the little penguin goes into its burrow without going through its walls', () => {
+  const look = lookOf('little');
+  const { guest, vertices, own } = one('little');
+  // The vault within, and how far back it goes, as parts of its height (little.js).
+  const [wide, high, front, back] = [0.58, 1.16, -0.46, -1.13].map((v) => v * look.tall);
+  let inside = 0;
+  for (let t = 0; t <= guest.long; t += FRAME * 3) {
+    guest.pose('act', t);
+    for (const [i, v] of vertices().entries()) {
+      if (!v || !own[i] || v.z > front) continue;
+      inside += 1;
+      assert.ok((v.x / wide) ** 2 + (v.y / high) ** 2 < 1, `through the side at ${t.toFixed(2)}`);
+      assert.ok(v.z > back, `through the back at ${t.toFixed(2)}`);
+    }
+  }
+  assert.ok(inside > 0, 'it goes in');
+});

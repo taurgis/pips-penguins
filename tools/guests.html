@@ -18,7 +18,8 @@
 <canvas id="scene"></canvas>
 <script type="module">
 // Run with `npm run dev` and open /tools/guests.html.
-// ?who=gentoo,king (all of them when left out)  &what=live|act|arrive  &q=high|balanced|saver
+// ?who=gentoo,king (all of them when left out)  &what=live|act|arrive|show  &q=high|balanced|saver
+// show: each on a floe of its own, out of the sea one after another, then two at a time do their thing
 // &grey  &calm  &bare (no links)  &t=seconds (stands still there)  &moments=0,1,2,3 (one guest,
 // four times side by side)  &record (only window.step(seconds) moves it on)  &front (no sea)
 import { BoxGeometry, CircleGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from 'three';
@@ -37,7 +38,7 @@ const still = query.has('t') ? Number(query.get('t')) : null;
 const preset = query.get('q') ?? 'high';
 document.body.classList.toggle('grey', query.has('grey'));
 document.body.classList.toggle('bare', query.has('bare'));
-for (const [label, search] of [['All', ''], ['All, grey', '?grey'], ['Calm', '?calm'], ['Tap', '?what=act'], ['Out of the sea', '?what=arrive'], ...made.map((name) => [name, `?who=${name}`]), ...made.map((name) => [`${name}: tap`, `?who=${name}&what=act`])]) {
+for (const [label, search] of [['All', ''], ['All, grey', '?grey'], ['Calm', '?calm'], ['Tap', '?what=act'], ['Out of the sea', '?what=arrive'], ['Show', '?what=show'], ...made.map((name) => [name, `?who=${name}`]), ...made.map((name) => [`${name}: tap`, `?who=${name}&what=act`])]) {
   document.querySelector('nav').append(Object.assign(document.createElement('a'), { href: search || '?', textContent: label }));
 }
 
@@ -45,20 +46,32 @@ const engine = createEngine(document.getElementById('scene'), { quality: preset 
 engine.setBackground(0xbfe4f7);
 
 const places = moments ? moments.map(() => who[0]) : who;
-const gap = 1.7;
-const perRow = moments ? places.length : Math.min(places.length, Math.max(1, Math.ceil(Math.sqrt(places.length * (innerWidth / innerHeight)))));
+const show = what === 'show';
+const gap = show ? 2.3 : 1.7;
+const perRow = show ? 3 : moments || innerWidth > innerHeight && places.length < 8 ? places.length : Math.max(2, Math.ceil(Math.sqrt(places.length * (innerWidth / innerHeight))));
 const rows = Math.ceil(places.length / perRow);
-const spot = (i) => [((i % perRow) - (Math.min(perRow, places.length) - 1) / 2) * gap, (Math.floor(i / perRow) - (rows - 1) / 2) * gap * 1.2];
+const spot = (i) => [((i % perRow) - (Math.min(perRow, places.length) - 1) / 2) * gap, (Math.floor(i / perRow) - (rows - 1) / 2) * gap * 1.8];
 
 /** The island: a slab of snow with its top at 0, and the sea in front of and around it. */
-const depth = rows * gap * 1.2 + 0.2;
+const depth = rows * gap * 1.8 + 0.2;
 const wide = perRow * gap + 0.6;
 const snow = new Mesh(new BoxGeometry(query.has('front') ? 60 : wide, 1.2, depth), new MeshStandardMaterial({ color: 0xeaf7fd, roughness: 1 }));
 snow.position.y = -0.6;
 snow.receiveShadow = true;
 const sea = new Mesh(new PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0x3f86bf }));
 sea.position.y = -0.3;
-engine.scene.add(sea, snow);
+engine.scene.add(sea);
+if (!show) engine.scene.add(snow);
+else {
+  const ice = new MeshStandardMaterial({ color: 0xeaf7fd, roughness: 1 });
+  places.forEach((_, i) => {
+    const floe = new Mesh(new BoxGeometry(1.65, 0.5, 1.5), ice);
+    const [x, z] = spot(i);
+    floe.position.set(x, -0.25, z - 0.15);
+    floe.receiveShadow = true;
+    engine.scene.add(floe);
+  });
+}
 
 const flat = new CircleGeometry(1, 32).rotateX(-Math.PI / 2);
 const shade = new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.16, depthWrite: false });
@@ -78,7 +91,7 @@ function look() {
   const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
   const down = 0.36;
   const across = Math.min(perRow, places.length) * gap + 0.4;
-  const distance = Math.max(across / (engine.width / engine.height), rows * 1.6 + 0.4) / (2 * tan);
+  const distance = Math.max(across / (engine.width / engine.height), rows * 2.2) / (2 * tan);
   engine.camera.position.set(0, 0.55 + Math.sin(down) * distance, Math.cos(down) * distance);
   engine.camera.lookAt(0, 0.45, 0);
 }
@@ -86,6 +99,15 @@ look();
 
 function draw(t) {
   guests.forEach(({ guest, shadow, x, z }, i) => {
+    if (show) {
+      const came = t - 0.45 * i;
+      const tapped = t - 5.4 - Math.floor(i / 2) * 5;
+      shadow.visible = came > 1.5;
+      if (came < guest.arrive.long) guest.pose('arrive', Math.max(0, came), calm);
+      else if (tapped >= 0 && tapped < guest.long) guest.pose('act', tapped, calm);
+      else guest.pose('live', t, calm);
+      return;
+    }
     const at = moments ? moments[i] : t;
     // A tap and an arrival go on into its day when they are done.
     const long = what === 'act' ? guest.long : what === 'arrive' ? guest.arrive.long : Infinity;

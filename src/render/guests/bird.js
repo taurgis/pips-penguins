@@ -20,13 +20,15 @@ import { FLAT, surfaceOf } from './shapes.js';
  * @property {number} neck the height the head turns about
  * @property {string} coat the colour of back and head
  * @property {string} [front] the colour of the belly
+ * @property {{ from: number, colour: string }} [hood] a head of another colour, from this height up
  * @property {{ half: number, low: number, high: number }} belly half its angle, and where it starts and ends
- * @property {{ y: number, phi: number, r: number, iris: string }} eye height, angle from the front, size and colour
+ * @property {{ y: number, phi: number, r: number, iris: string, ring?: string }} eye height, angle from the
+ *   front, size and colour, and the colour of a ring round it
  * @property {{ y: number, long: number, thick: number, colour: string, lower?: string, droop?: number }} bill its root and shape; `droop` bends its tip down
  * @property {{ colour: string, long?: number, wide?: number }} feet each of three toes
  * @property {{ colour?: string, long?: number, wide?: number }} [flipper] the coat's colour when left out
  * @property {{ long: number }} [tail] how far it sticks out
- * @property {(surface: Surface, detail: any, fine: number) => Partial<Record<'body'|'head'|'eyes'|'bill', { shapes?: any[], details?: any[] }>>} [marks]
+ * @property {(surface: Surface, detail: any, fine: number) => Partial<Record<'body'|'head'|'eyes', { shapes?: any[], details?: any[] }>>} [marks]
  *   what only this species wears, for the parts it sits on
  */
 
@@ -73,6 +75,7 @@ function eyes(look, j, detail) {
       c: [p[0] + n[0] * lift + dx, p[1] + n[1] * lift + dy, p[2] + n[2] * lift],
       r: [size, size * 1.08, size * 0.5], seg, rot: [0, look.eye.phi * side, 0],
     }, colour);
+    if (look.eye.ring) out.push(ball(r * 1.5, -r * 0.2, look.eye.ring));
     out.push(ball(r, 0, look.eye.iris));
     out.push(ball(r * 0.66, r * 0.3, INK, 0, 0, detail.small));
     out.push(ball(r * 0.25, r * 0.66, '#ffffff', r * 0.24, r * 0.34, detail.tiny));
@@ -133,12 +136,12 @@ function tail(look, j, detail) {
 }
 
 /**
- * The parts of one penguin. `root` carries everything, `tip` leans or lies down,
- * `body` rocks on the hips, and the rest are what the names say.
+ * What one penguin is built of first: `root` carries everything, `tip` leans or
+ * lies down, `body` rocks on the hips, then its head and eyes.
  * @param {Look} look @param {any} detail of `DETAIL` @param {QualityPreset} preset
  * @returns {Part[]}
  */
-export function birdParts(look, detail, preset) {
+export function birdTrunk(look, detail, preset) {
   const j = joints(look);
   const { surface, tall } = j;
   const fine = FINE[preset];
@@ -155,13 +158,29 @@ export function birdParts(look, detail, preset) {
     cols: count(12, fine), rows: count(10, fine),
   }, soft(look.front ?? '#fbfdff'));
 
+  const { hood } = look;
+  const trunk = hood
+    ? [surface.body(SIDES[preset], soft(look.coat), 0, hood.from), surface.body(SIDES[preset], soft(hood.colour), hood.from, 1)]
+    : [surface.body(SIDES[preset], soft(look.coat))];
+
   return [
     { name: 'root', pivot: [0, 0, 0] },
     { name: 'tip', in: 'root', pivot: j.tip },
-    { name: 'body', in: 'tip', pivot: j.hips, blend: neck, ...own('body', [surface.body(SIDES[preset], soft(look.coat))], [front]) },
+    { name: 'body', in: 'tip', pivot: j.hips, blend: neck, ...own('body', trunk, [front]) },
     { name: 'head', in: 'body', pivot: j.neck, ...own('head') },
     { name: 'eyes', in: 'head', pivot: [0, look.eye.y * tall, 0], ...own('eyes', [], eyes(look, j, detail)) },
-    { name: 'bill', in: 'head', pivot: j.billRoot, ...own('bill', [billHalf(look, j, detail, true)]) },
+  ];
+}
+
+/**
+ * The rest of it, which comes after its trunk: bill, flippers, tail and feet.
+ * @param {Look} look @param {any} detail
+ * @returns {Part[]}
+ */
+export function birdLimbs(look, detail) {
+  const j = joints(look);
+  return [
+    { name: 'bill', in: 'head', pivot: j.billRoot, shapes: [billHalf(look, j, detail, true)] },
     { name: 'jaw', in: 'head', pivot: j.billRoot, details: [billHalf(look, j, detail, false)] },
     ...[-1, 1].map((side) => ({
       name: side < 0 ? 'flipL' : 'flipR', in: 'body',
