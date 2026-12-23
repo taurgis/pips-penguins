@@ -7,16 +7,16 @@
  *
  * The penguin is the one of the board (`render/figures`). All leaning of its
  * body is in the pose (contracts.js, `Pose`): flat on the water, head first,
- * nose up as it leaves and down as it comes back. Each hat is made during
- * the quiet before its first turn and drawn once far off the canvas, so that
- * nothing is built when it appears.
+ * nose up as it leaves and down as it comes back. The shapes are made one step a
+ * frame (`penguinSteps`) and each hat during the quiet before its first turn,
+ * then drawn once far off the canvas, so that nothing is built when it appears.
  *
  * Places here are places on the screen, in Pip's units: `u` to the right of him,
  * `v` up from the middle of the room he stands in. `z` only says what hides what.
  */
 
 import { Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
-import { createPenguins } from '../figures/index.js';
+import { createPenguins, penguinSteps } from '../figures/index.js';
 import { TILT, WATER } from './layout.js';
 
 /**
@@ -96,6 +96,8 @@ export function createTraffic(scene, { random = Math.random, penguins: make = cr
   let view = null;
   let preset = /** @type {'balanced'|'saver'} */ ('balanced');
   let calm = false;
+  /** The shapes of this quality that are not made yet. */
+  let shapes = penguinSteps(preset);
   /** Seconds until the next one may come. */
   let wait = FIRST_S;
   /** Who was made, by hat. */
@@ -268,6 +270,7 @@ export function createTraffic(scene, { random = Math.random, penguins: make = cr
       if (wanted === preset) return;
       empty();
       preset = wanted;
+      shapes = penguinSteps(preset);
     },
     setCalm(value) {
       calm = Boolean(value);
@@ -290,6 +293,11 @@ export function createTraffic(scene, { random = Math.random, penguins: make = cr
         return true;
       }
       wait -= dt;
+      // One step a frame: a whole penguin at once would be a long one on an old iPad.
+      if (shapes.length) {
+        shapes.shift()();
+        return rippled;
+      }
       if (!next) next = HATS[Math.floor(random() * HATS.length)];
       if (!made.has(next)) {
         build(next);

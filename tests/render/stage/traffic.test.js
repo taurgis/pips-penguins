@@ -23,12 +23,12 @@ function dice(seed = 1) {
 }
 
 /** A penguin that writes down how it was placed. */
-function figures(log = { made: [], poses: [] }) {
+function figures(log = { made: [], poses: [], updates: 0 }) {
   const make = (crew) => {
     log.made.push(crew[0].hat);
     const object = new Group();
     object.add(new Mesh(new BoxGeometry(), new MeshBasicMaterial()));
-    return { object, set: (_id, pose) => log.poses.push(pose), update() {}, dispose() {} };
+    return { object, set: (_id, pose) => log.poses.push(pose), update() { log.updates += 1; }, dispose() {} };
   };
   return { make, log };
 }
@@ -115,13 +115,27 @@ test('one penguin at a time, from both sides, with quiet between, and it leaves'
 
 test('each hat is made once, before it first swims, off the canvas', () => {
   const { scene, traffic, log } = setup(3);
+  // The shapes come first, one step a frame, then the penguin.
   traffic.update(DT, watcher());
+  assert.equal(log.made.length, 0);
+  run(traffic, watcher(), 0.5);
   assert.equal(log.made.length, 1);
   assert.equal(traffic.passing, null);
   assert.ok(scene.children.some((node) => node.name.startsWith('passer') && node.position.x < -100));
   run(traffic, watcher(), 600);
   assert.equal(new Set(log.made).size, log.made.length);
   assert.ok(log.made.length <= 4);
+});
+
+test('its flippers move: the passer is brought up to date in every frame', () => {
+  const { traffic, log } = setup(5);
+  let frames = 0;
+  let before = 0;
+  run(traffic, watcher(), 40, (passer) => {
+    if (passer && passer.how && log.updates === before + 1) frames += 1;
+    before = log.updates;
+  });
+  assert.ok(frames > 60, `${frames} frames`);
 });
 
 test('Pip follows it with his eyes and looks away when it is gone', () => {
