@@ -81,17 +81,26 @@ const ABOVE = 0.6;
 const BACK = 0.55;
 const MOST = 0.8;
 
+/** @type {WeakMap<Balls, Balls[]>} */
+const tipped = new WeakMap();
+
 /**
  * The balls of a figure as it holds itself in a pose.
  * @param {Balls} balls @param {Pose['how']} how @param {number} pitch @returns {Balls}
  */
 export function posture(balls, how, pitch) {
   if (!HEADS.has(balls) || pitch <= 0 || (how !== 'belly' && how !== 'swim' && how !== 'leap')) return balls;
-  const angle = Math.min(MOST, BACK * pitch);
-  const [c, s] = [Math.cos(angle), Math.sin(angle)];
-  return balls.map((ball) => {
-    const [x, y, z, r] = ball;
-    if (y <= ABOVE) return ball;
-    return [x, NECK + (y - NECK) * c + z * s, z * c - (y - NECK) * s, r];
-  });
+  // asked very often: the head is kept for every thousandth of a turn
+  const step = Math.round(Math.min(MOST, BACK * pitch) * 1000);
+  let kept = tipped.get(balls);
+  if (!kept) tipped.set(balls, (kept = []));
+  if (!kept[step]) {
+    const [c, s] = [Math.cos(step / 1000), Math.sin(step / 1000)];
+    kept[step] = balls.map((ball) => {
+      const [x, y, z, r] = ball;
+      if (y <= ABOVE) return ball;
+      return [x, NECK + (y - NECK) * c + z * s, z * c - (y - NECK) * s, r];
+    });
+  }
+  return kept[step];
 }

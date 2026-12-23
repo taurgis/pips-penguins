@@ -1,30 +1,11 @@
 /**
- * @file Who swims in which place of the lane. Numbers only: no Three.js and no
- * DOM. A stand-in from package A0 that gives each swimmer a free place; package
- * SW adds diving, ducking and climbing out, and measures that nobody passes
- * through anybody (docs/plan.md).
+ * @file Every place and time of a dive, a slide and a swimmer. Numbers only: no Three.js and no DOM.
+ * The board draws what these say (docs/architecture.md section 2).
  */
 
-/** @param {import('../../contracts.js').Lane} lane */
-export function createSwim(lane) {
-  /** @type {Map<number, number>} the number of a figure to its place */
-  const places = new Map();
-  return {
-    /** @param {number} id @param {[number, number]} from where it came down @param {number} t */
-    join(id, from, t) {
-      if (!places.has(id)) places.set(id, lane.free([...places.values()], from, t));
-    },
-    /** @param {number} id */
-    leave(id) {
-      places.delete(id);
-    },
-    /** @param {number} id @param {number} t @returns {{ x: number, z: number, ahead: number } | null} */
-    at(id, t) {
-      const place = places.get(id);
-      return place === undefined ? null : lane.at(place, t);
-    },
-    clear() {
-      places.clear();
-    },
-  };
-}
+export { ballsOf, BLOCK, PIP } from './body.js';
+export { planGlide } from './glide.js';
+export { createSwim } from './pool.js';
+export { stageOf } from './stage.js';
+export { planSwap } from './swap.js';
+export { planTurn } from './turn.js';

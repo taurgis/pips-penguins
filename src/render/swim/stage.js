@@ -1,0 +1,74 @@
+/**
+ * @file What of a level stands still while the figures move: where the spots are, the floes of ice,
+ * the blocks, Pip on his floe, and the balls of everybody. The planners and the gap test read it.
+ */
+
+import { crewOf, readLevel } from '../../core/board.js';
+import { planOf, spotAt } from '../../shared/floe.js';
+import { createLane } from '../../shared/lane.js';
+import { BLOCK, PIP, ballsOf } from './body.js';
+import { bodyOf } from './gap.js';
+import { stand } from './pose.js';
+
+/** @typedef {import('../../contracts.js').Level} Level */
+/** @typedef {import('../../contracts.js').State} State */
+/** @typedef {import('./gap.js').Box} Box */
+
+/** @param {Level} level */
+export function stageOf(level) {
+  const plan = planOf(level);
+  const floe = readLevel(level);
+  const crew = crewOf(level);
+  const [hx, hz] = plan.half;
+  /** @type {Box[]} */
+  const ice = plan.floes.map(({ middle, half }, i) => ({
+    name: `floe${i}`, x0: middle - (level.floes ? half : hx), x1: middle + (level.floes ? half : hx), z0: -hz, z1: hz, top: 0,
+  }));
+  const [sw, sd] = plan.seat ?? [1, 0.6];
+  const seats = Object.values(plan.seats).map(([x, z]) => ({ name: 'seat', x0: x - sw, x1: x + sw, z0: z - sd, z1: z + sd, top: 0 }));
+  const blocks = [...floe.floor].flatMap((ground, spot) => {
+    if (ground !== '#') return [];
+    const [x, z] = spotAt(level, spot);
+    return [{ spot, body: /** @type {import('./gap.js').Body} */ (bodyOf(BLOCK, stand({ x, y: 0, z }), -1)) }];
+  });
+
+  const holes = [...floe.floor].flatMap((ground, spot) => (ground === 'o' ? [spotAt(level, spot)] : []));
+
+  /** Pip where he is for this side; he hops between his floes as I1 makes him. */
+  const pipAt = (/** @type {string|null|undefined} */ side) => {
+    const seat = plan.seats[side ?? 'middle'] ?? plan.seats.middle ?? plan.seats.left ?? [0, hz + 1];
+    return /** @type {import('./gap.js').Body} */ (bodyOf(PIP, stand({ x: seat[0], y: 0, z: seat[1] }), -1));
+  };
+
+  return {
+    level,
+    plan,
+    floe,
+    crew,
+    lane: createLane(plan),
+    ice,
+    seats,
+    blocks,
+    holes,
+    pipAt,
+    /** The middle of a spot with its floe flat. */
+    ground: (/** @type {number} */ spot) => spotAt(level, spot),
+    /** Which floe a spot is on. */
+    floeOf: (/** @type {number} */ spot) => (level.floes && spot % floe.width >= floe.width / 2 ? 1 : 0),
+    balls: (/** @type {number} */ id, frozen = false) => ballsOf(crew[id], frozen),
+    /** Somebody who stands still on a spot. */
+    standing(/** @type {number} */ spot) {
+      const [x, z] = spotAt(level, spot);
+      return stand({ x, y: 0, z });
+    },
+    /** @param {State} state @returns {Map<number, number>} the number of a figure to its spot */
+    spotsOf(state) {
+      /** @type {Map<number, number>} */
+      const found = new Map();
+      state.spots.forEach((id, spot) => { if (id !== null) found.set(id, spot); });
+      return found;
+    },
+  };
+}
+
+/** @typedef {ReturnType<typeof stageOf>} Stage */
