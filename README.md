@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Penguins with hats stand on an ice flo
 
 ![Holding a penguin halfway shows who will jump; then everybody slides](docs/pictures/hold.jpg)
 
-**Status:** planned, not built yet. The rules are tested, the first ten levels and the tunes are ready. The picture is a sketch.
+**Status:** being built. The game starts and three levels can be played, on stand-ins: boxes with letters for penguins, plain ice and plain screens. The picture is a sketch of what it will look like.
 
 | Document | What it answers |
 | --- | --- |
@@ -20,6 +20,10 @@ A 3D puzzle game for children of about 7. Penguins with hats stand on an ice flo
 | [docs/reference/](docs/reference/) | Tested rules, level drafts, tunes and the first sketch |
 
 ```bash
+npm ci
+npm run dev                             # the game, on this computer and the local network
+npm run verify                          # lint, types, dead code, tests, build, licences
+npm run e2e                             # the built game in a real browser
 node docs/reference/rules/check.mjs     # the rules, the first ten levels and 400 drafts
 ```
 

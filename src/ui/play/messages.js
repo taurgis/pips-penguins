@@ -1,0 +1,33 @@
+/** The texts of the stand-in play screen: Dutch and English. Package U1 adds the other languages. */
+export default {
+  nl: {
+    home: 'Naar het begin',
+    again: 'Opnieuw',
+    undo: 'Stap terug',
+    help: 'Help',
+    level: 'Level {level}',
+    solved: 'Iedereen zwemt!',
+    next: 'Volgende',
+    other: 'Een ander level',
+    replay: 'Nog een keer',
+    map: 'Kaart',
+    hopeless: 'Zo lukt het niet meer. Doe een stap terug.',
+    lastOne: 'Dit is de laatste voor vandaag.',
+    rest: 'Genoeg voor nu. Tot straks!',
+  },
+  en: {
+    home: 'Back to the start',
+    again: 'Again',
+    undo: 'Step back',
+    help: 'Help',
+    level: 'Level {level}',
+    solved: 'Everybody swims!',
+    next: 'Next',
+    other: 'Another level',
+    replay: 'Once more',
+    map: 'Map',
+    hopeless: 'It will not work from here. Take a step back.',
+    lastOne: 'This is the last one for today.',
+    rest: 'Enough for now. See you later!',
+  },
+};

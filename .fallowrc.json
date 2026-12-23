@@ -18,7 +18,6 @@
     "unused-class-members": "warn",
     "unlisted-dependencies": "warn",
     "unlisted-binaries": "off",
-    "duplicate-exports": "warn",
-    "unused-dependencies": "warn"
+    "duplicate-exports": "warn"
   }
 }

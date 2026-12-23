@@ -40,6 +40,7 @@ const JS_BANS = [
   [/\.(symmetricDifference|isSubsetOf|isSupersetOf|isDisjointFrom)\s*\(/, 'new Set methods'],
   [/\bIterator\.from\s*\(/, 'iterator helpers'],
   [/\bRegExp\.escape\s*\(/, 'RegExp.escape'],
+  [/\(\?<[=!]/, 'regex lookbehind (Safari 16.4)'],
 ];
 
 const CSS_BANS = [
