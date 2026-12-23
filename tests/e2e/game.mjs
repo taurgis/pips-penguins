@@ -8,6 +8,7 @@ import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { createSession } from '../../src/core/session.js';
 import { exportSave } from '../../src/platform/store.js';
 
 const SHOTS = process.env.PIP_SHOTS;
@@ -98,12 +99,39 @@ export async function swipeSwap(page, { a, b }) {
   await finger.detach();
 }
 
+/** A move as a child makes it: from a penguin to the other spot. A plan may name the empty spot first.
+ * @param {import('../../src/contracts.js').Session} session */
+export function fromPenguin(session, { a, b }) {
+  return session.state.spots[a] === null ? { a: b, b: a } : { a, b };
+}
+
+/** The first swap, penguin first, after which the level cannot be won any more.
+ * @param {import('../../src/contracts.js').Level} level */
+export function deadEnd(level) {
+  const session = createSession(level);
+  const width = level.rows[0].length;
+  for (let a = 0; a < session.state.spots.length; a += 1) {
+    for (const b of [a + 1, a + width]) {
+      if (b >= session.state.spots.length || !session.peek(a, b).ok) continue;
+      const move = fromPenguin(session, { a, b });
+      session.play({ a, b });
+      while (!session.look(1000));
+      const lost = session.hopeless === true;
+      session.undo();
+      if (lost) return move;
+    }
+  }
+  return null;
+}
+
 /** Play the shortest way of a level.
  * @param {import('playwright').Page} page @param {import('../../src/contracts.js').Level} level
  * @param {typeof tapSwap} [how] */
 export async function solve(page, level, how = tapSwap) {
+  const session = createSession(level);
   for (const move of level.plan) {
     await arrived(page, level.id);
-    await how(page, move);
+    await how(page, fromPenguin(session, move));
+    session.play(move);
   }
 }

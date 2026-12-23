@@ -1,0 +1,80 @@
+/**
+ * The first ten levels from the first tap to the last card, with everything a child does on the way:
+ * getting stuck and stepping back, holding a penguin and letting go, starting again, leaving through
+ * Home and coming back after a reload. Run upright and on its side.
+ */
+import assert from 'node:assert/strict';
+import { LEVELS } from '../../src/levels/index.js';
+import { arrived, deadEnd, fromPenguin, key, shot, solve, solved, swipeSwap } from './game.mjs';
+import { createSession } from '../../src/core/session.js';
+
+/** A finger that pushes a penguin less than half the way and lets go.
+ * @param {import('playwright').Page} page @param {{ a: number, b: number }} move */
+async function holdAndLetGo(page, { a, b }) {
+  const [from, to] = await page.evaluate((spots) => spots.map((spot) => window.__pip.screenOf({ spot })), [a, b]);
+  const finger = await page.context().newCDPSession(page);
+  const send = (type, point) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+  await send('touchStart', from);
+  for (const k of [0.2, 0.4]) {
+    await send('touchMove', { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k });
+    await page.waitForTimeout(60);
+  }
+  await send('touchEnd');
+  await finger.detach();
+}
+
+/** The card is up; its large button leads on. */
+async function onFromCard(page, id) {
+  await page.waitForSelector('.play-card:not([hidden])');
+  assert.deepEqual((await solved(page)).sort((x, y) => x - y), Array.from({ length: id }, (_, n) => n + 1));
+  await page.click(key(id === LEVELS.length ? 'map' : 'next'));
+}
+
+/** Ten levels by swiping.
+ * @param {Awaited<ReturnType<ReturnType<typeof import('./game.mjs').serveGame>['open']>>} device */
+export async function journey({ page, problems }, name) {
+  await page.click(key('play'));
+  for (const level of LEVELS) {
+    await arrived(page, level.id);
+    const first = fromPenguin(createSession(level), level.plan[0]);
+
+    if (level.id === 3) {
+      // Held less than half the way and let go: nothing is played.
+      await holdAndLetGo(page, first);
+      await arrived(page, 3);
+      assert.equal(await page.isVisible(key('undo')) && await page.isEnabled(key('undo')), false);
+    }
+    if (level.id === 4) {
+      // Stuck, and one step back.
+      await swipeSwap(page, deadEnd(level));
+      await page.waitForSelector(`${key('undo')}.is-glowing`);
+      await shot(page, `stuck-${name}`);
+      await page.click(key('undo'));
+      await arrived(page, 4);
+    }
+    if (level.id === 5) {
+      // Start again after one swap.
+      await swipeSwap(page, first);
+      await arrived(page, 5);
+      await page.click(key('restart'));
+      await arrived(page, 5);
+    }
+    if (level.id === 6) {
+      // Home after one swap, a reload, and on where it was left: the level starts afresh.
+      await swipeSwap(page, first);
+      await arrived(page, 6);
+      await page.click(key('home'));
+      await page.waitForSelector(key('play'));
+      await page.reload();
+      await page.waitForFunction(() => window.__pip);
+      await page.click(key('play'));
+      await arrived(page, 6);
+    }
+
+    await solve(page, level, swipeSwap);
+    if (level.id === 4 || level.id === 10) await shot(page, `solved-${level.id}-${name}`);
+    await onFromCard(page, level.id);
+  }
+  await page.waitForSelector(key('part-1'));
+  assert.deepEqual(problems, []);
+}
