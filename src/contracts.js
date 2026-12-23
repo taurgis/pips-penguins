@@ -182,6 +182,11 @@
  * within it) only move flippers, feet, head and eyes: 'stand', 'held' (lifted by a finger), 'belly', 'dive',
  * 'swim' or 'leap'. Nothing sticks out of the balls of `render/swim/body.js` (give or take 0.03), because
  * the gap test measures those. `under`: how deep it is under water, already part of `y`.
+ *
+ * `k`: 'held' how far it is lifted; 'belly' 0 flops down, pushes with its feet, 1 is up again; 'dive'
+ * 0 peers over the edge, 1 is streamlined; 'leap' the bow; not used by 'stand' and 'swim'. `look`: the
+ * point [x, z] it turns its head to. Call `update` once a frame: a standing penguin does small things by
+ * itself, waddles when its place moves, and a change of `how` is blended over a moment.
  */
 /** A figure as a string of balls `[x, y, z, radius]`, the feet at 0, looking along +z. */
 /** @typedef {[number, number, number, number][]} Balls */
@@ -189,6 +194,16 @@
  *              k: number, tilt?: [number, number], under?: number, look?: [number, number] }} Pose */
 /** @typedef {{ object: any, set(id: number, pose: Pose): void, update(dt: number, calm: boolean): void,
  *              dispose(): void }} Penguins */
+
+/**
+ * The signs on a floe (`render/figures/marks.js`), in world units: `createMarks({ preset })`. `set` shows
+ * exactly what it is given. `rings` lie on the ice at `y` (0): who would jump, who is picked ('pick'),
+ * what help points at ('help'). `arrow` hangs above a head. `hand` shows a swipe from `from` to `to`,
+ * or a tap without `to`; each is [x, z]. `show` sets only the rings. Call `update` once a frame.
+ */
+/** @typedef {{ rings?: { x: number, z: number, y?: number, kind?: 'jump'|'pick'|'help' }[],
+ *              arrow?: { x: number, z: number, y?: number } | null,
+ *              hand?: { from: [number, number], to?: [number, number] } | null }} Marks */
 
 /** @typedef {'step'|'hop'|'call'|'splash'|'grunt'|'chick'} GuestSound */
 /**
