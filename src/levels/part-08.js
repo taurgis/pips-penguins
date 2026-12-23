@@ -15,11 +15,11 @@ export const LEVELS = [
     plan: [{ a: 13, b: 18 }, { a: 12, b: 13 }],
   },
 
-  // Two pairs of towers with a cube in each: one melts at the first jump, the other at the second.
+  // A ladder with two cubes, one above the other: each melts at its own jump.
   { id: 72, place: 'crystal', role: 'use', dots: 1,
-    rows: ['by.yb', 'By.yB', 'yb.by', '.....'],
+    rows: ['.yb.', '.By.', '.bY.', '.gg.', 'g...'],
     four: true,
-    plan: [{ a: 10, b: 11 }, { a: 18, b: 19 }, { a: 10, b: 15 }],
+    plan: [{ a: 12, b: 16 }, { a: 1, b: 2 }],
   },
 
   // A tunnel: Pip holds at the first jump, and after it the floe rocks to the front and back.
@@ -38,11 +38,11 @@ export const LEVELS = [
     plan: [{ a: 2, b: 7 }, { a: 20, b: 21 }, { a: 10, b: 11 }],
   },
 
-  // A butterfly with a cube in each wing: a rest, and one wing melts after the other.
+  // A ribbon across the grotto with two cubes on a slant: a rest.
   { id: 75, place: 'crystal', role: 'breather', dots: 1,
-    rows: ['yb.br', 'yR.Rb', '.....', 'yr.rr'],
+    rows: ['yybr.', '.B.r.', '.b.R.', '.ggyg', '.....'],
     four: true,
-    plan: [{ a: 10, b: 15 }, { a: 4, b: 9 }],
+    plan: [{ a: 18, b: 19 }, { a: 2, b: 3 }, { a: 22, b: 23 }],
   },
 
   // Two arches side by side: twice the floe stays level, and only then does Pip move over.
