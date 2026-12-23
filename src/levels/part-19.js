@@ -6,7 +6,7 @@
 
 /** @type {import('../contracts.js').Level[]} */
 export const LEVELS = [
-  // Fireworks: a burst of friends, and the floe tips to every side as it goes off.
+  // Fireworks: a burst of friends, and the floe tips to the front, the right and the back.
   { id: 181, place: 'party', role: 'show', dots: 1,
     rows: ['r...y', 'ry.*b', '..br.', '.r.y.', 'r...r'],
     four: true,
@@ -70,7 +70,7 @@ export const LEVELS = [
     plan: [{ a: 9, b: 14 }, { a: 10, b: 15 }, { a: 12, b: 17 }],
   },
 
-  // A garland with one frozen friend in it, and Pip to hold it at both ends.
+  // A garland with one frozen friend in it, and Pip who goes from one end to the other and back.
   { id: 190, place: 'party', role: 'feast', dots: 1,
     rows: ['r.y.r', 'ybyrb', '.b.G.', 'bggbb'],
     floor: ['.~...', '.....', '.....', '.....'],

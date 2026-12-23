@@ -21,7 +21,7 @@ export const LEVELS = [
     plan: [{ a: 6, b: 11 }, { a: 19, b: 24 }],
   },
 
-  // A snowflake: it falls apart to every side of the floe.
+  // A snowflake: it falls apart to the front, to the back and to the left.
   { id: 193, place: 'party', role: 'twist', dots: 2,
     rows: ['b.b.b', '.byy.', 'yr.bb', '.y.y.', 'r.r.y'],
     floor: ['.~...', '.....', '..~..', '.....', '.....'],

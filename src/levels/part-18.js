@@ -42,7 +42,7 @@ export const LEVELS = [
     plan: [{ a: 2, b: 6 }],
   },
 
-  // A ring of dancers round the sleeping guest: the floe tips to all four sides.
+  // A ring of dancers round the sleeping guest: the floe tips to the front, the right and the back.
   { id: 176, place: 'party', role: 'think', dots: 2,
     rows: ['.y.b.', 'rryrr', 'r.E.g', 'ygbgb', '..r..'],
     four: true,
@@ -57,7 +57,7 @@ export const LEVELS = [
     plan: [{ a: 8, b: 9 }, { a: 14, b: 15 }, { a: 0, b: 4 }],
   },
 
-  // Two streamers on two floes, which lean apart and then together.
+  // Two streamers on two floes, which lean one at a time, together and apart.
   { id: 178, place: 'party', role: 'think', dots: 2,
     rows: ['ryyb..', '.rb.yr', '..rb.r', '..yyry'],
     floes: 2,
