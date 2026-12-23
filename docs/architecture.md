@@ -246,7 +246,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 - **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used. Without a voice the switch says something else.
 - **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` as it is.
 - **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
-- **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards. The ink of figures keeps above the ground; a penguin on its belly and one in the water are below that line, so give `rig.js` their own rest.
+- **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards. The ink of figures keeps what starts above 0 from going under it; a penguin on its belly and one in the water have to, so `render/figures/penguins.js` stores its shapes far under and lets the bones put them back.
 - **A floe that leans takes everybody on it along.** Positions on the floe are in its own coordinates. Who dives or is lifted by a finger is in those of the world. Change over without a jump.
 - **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu: a finger that holds still is part of this game.
 - **A swipe from the edge** of an iPhone is the browser's own "back". Keep the floe at least 16 px from the sides.

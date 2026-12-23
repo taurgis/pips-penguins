@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure gallery</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2f6ea5; font: 13px system-ui, sans-serif; color: #173f45; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  body.grey canvas { filter: grayscale(1); }
+  nav { position: fixed; top: 6px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  nav a { padding: 3px 7px; border: 2px solid #173f45; border-radius: 8px; background: #fffbf1; color: inherit; text-decoration: none; }
+  body.bare nav { display: none; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="?view=states">Hats</a>
+  <a href="?view=states&grey">Hats, grey</a>
+  <a href="?view=life">Standing about</a>
+  <a href="?view=play">Playing</a>
+  <a href="?view=play&calm">Playing, calm</a>
+  <a href="?view=signs">Signs</a>
+  <a href="?view=life&q=saver">Saver</a>
+</nav>
+<canvas id="scene"></canvas>
+<script type="module">
+// Run with `npm run dev` and open /tools/gallery.html.
+// ?view=states|life|play|signs  &q=high|balanced|saver  &grey  &calm  &bare (no links)
+// &t=seconds (stands still there)  &record (only window.step(seconds) moves it on)
+import {
+  BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry,
+} from 'three';
+import { createEngine } from '../src/render/engine/Engine.js';
+import { createMarks, createPenguins } from '../src/render/figures/index.js';
+import { play } from './gallery-play.js';
+
+const query = new URLSearchParams(location.search);
+const view = query.get('view') ?? 'states';
+const calm = query.has('calm');
+const still = query.has('t') ? Number(query.get('t')) : null;
+const record = query.has('record');
+document.body.classList.toggle('grey', query.has('grey'));
+document.body.classList.toggle('bare', query.has('bare'));
+
+const engine = createEngine(document.getElementById('scene'), { quality: query.get('q') ?? 'high' });
+engine.setBackground(0x2f6ea5);
+
+const WATER = -0.35;
+const sea = new Mesh(new PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0x2f7fb6 }));
+sea.position.y = WATER;
+engine.scene.add(sea);
+
+/** A slab of ice with its top at 0. */
+function ice(width, depth, x = 0, z = 0) {
+  const slab = new Mesh(new BoxGeometry(width, 0.6, depth), new MeshStandardMaterial({ color: 0xe4f5fd, roughness: 1 }));
+  slab.position.set(x, -0.3, z);
+  slab.receiveShadow = true;
+  engine.scene.add(slab);
+  return slab;
+}
+
+/** The camera looks down at 56 degrees, so wide that `width` by `depth` fits. */
+function look(width, depth, x = 0, z = 0) {
+  const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
+  const down = (56 * Math.PI) / 180;
+  const aspect = engine.width / engine.height;
+  const distance = Math.max(width / aspect, depth * 0.9) / (2 * tan);
+  engine.camera.position.set(x, Math.sin(down) * distance, z + Math.cos(down) * distance);
+  engine.camera.lookAt(x, 0.3, z);
+}
+
+const HATS = ['bobble', 'party', 'muffs', 'top', 'rainbow'];
+const penguin = (hat) => ({ kind: 'penguin', hat, at: 0 });
+const marks = createMarks({ preset: engine.preset });
+engine.scene.add(marks.object);
+
+let penguins;
+function cast(hats) {
+  penguins = createPenguins(hats.map(penguin), { preset: engine.preset });
+  engine.scene.add(penguins.object);
+}
+
+const stand = (x, z, more = {}) => ({ x, y: 0, z, turn: 0, how: 'stand', k: 0, ...more });
+/** Where the feet are of a figure whose middle is at [x, y, z], turned and leaning so. */
+const byMiddle = (x, y, z, turn, pitch, how, k) => ({
+  x: x - Math.sin(turn) * Math.sin(pitch) * 0.45, y: y - Math.cos(pitch) * 0.45, z: z - Math.cos(turn) * Math.sin(pitch) * 0.45,
+  turn, tilt: [pitch, 0], how, k,
+});
+
+/** Each hat standing, on its belly and swimming, at the size of a narrow phone. */
+function states() {
+  cast([...HATS, ...HATS, ...HATS, ...HATS]);
+  ice(6.6, 3.9, 0, -1.2);
+  const x = (i) => (i - 2) * 1.15;
+  look(6.2, 7.2, 0, 0.2);
+  return (t) => HATS.forEach((_, i) => {
+    penguins.set(i, stand(x(i), -2.5));
+    penguins.set(i + 5, byMiddle(x(i), 0.28, -0.6, 0.45, 1.5, 'belly', 0.5));
+    penguins.set(i + 10, byMiddle(x(i), WATER - 0.02, 1.6, -0.45, 1.4, 'swim', 0));
+    penguins.set(i + 15, stand(x(i), 3.2, { y: 0.5, how: 'held', k: 1 }));
+  });
+}
+
+/** A full floe of penguins that stand about, and two that swim by. */
+function life() {
+  const rows = ['rybg.', 'gbyr*', '.rgby', 'ybr.g'];
+  const hats = { r: 'bobble', y: 'party', b: 'muffs', g: 'top', '*': 'rainbow' };
+  const spots = rows.flatMap((row, r) => [...row].map((c, i) => [hats[c], i - 2, (r - 1.5) * 1.2])).filter(([hat]) => hat);
+  cast([...spots.map(([hat]) => hat), 'bobble', 'party']);
+  ice(5.2, 4.9);
+  look(5.4, 8, 0, 0.3);
+  return (t) => {
+    spots.forEach(([, x, z], i) => penguins.set(i, stand(x, z)));
+    [0, 1].forEach((n) => {
+      const x = ((t * 0.7 + n * 3.1) % 8) - 4;
+      penguins.set(spots.length + n, byMiddle(x, WATER - 0.02 + Math.sin(t * 2 + n) * 0.02, 3.4, Math.PI / 2, 1.4, 'swim', 0));
+    });
+  };
+}
+
+/** The rings, the hand that swipes and the signs of help. */
+function signs() {
+  cast(['bobble', 'party', 'bobble', 'bobble', 'muffs', 'top']);
+  ice(4.2, 3.8);
+  look(5, 6);
+  return (t) => {
+    [[-1, -0.6], [0, -0.6], [1, -0.6], [0, 0.6], [-1, 0.6], [1, 0.6]].forEach(([x, z], i) => penguins.set(i, stand(x, z)));
+    const phase = t % 6;
+    marks.set({
+      rings: [{ x: -1, z: -0.6 }, { x: 0, z: -0.6 }, { x: 1, z: -0.6 }, { x: -1, z: 0.6, kind: 'pick' }, { x: 1, z: 0.6, kind: 'help' }],
+      arrow: phase < 6 ? { x: 1, z: 0.6 } : null,
+      hand: { from: [0, 0.6], to: [0, -0.6] },
+    });
+  };
+}
+
+const views = { states, life, signs, play: () => play({ engine, cast, ice, look, marks, water: WATER, stand, byMiddle, get penguins() { return penguins; } }) };
+const draw = views[view]();
+
+let t = 0;
+function step(dt, seen = true) {
+  t += dt;
+  draw(t);
+  penguins.update(dt, calm);
+  marks.update(dt, calm);
+  if (seen) engine.render(true);
+}
+window.addEventListener('resize', () => engine.resize());
+if (record) {
+  window.step = step;
+  step(0);
+} else if (still !== null) {
+  draw(0);
+  for (let i = 0; i < still * 60; i += 1) step(1 / 60, false);
+  step(0);
+} else {
+  let before = performance.now();
+  const loop = (now) => {
+    step(Math.min(0.05, (now - before) / 1000));
+    before = now;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+window.ready = true;
+</script>
+</body>
+</html>
