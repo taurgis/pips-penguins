@@ -8,6 +8,9 @@ import { LEVELS } from '../../src/levels/index.js';
 import { arrived, deadEnd, fromPenguin, key, shot, solve, solved, swipeSwap } from './game.mjs';
 import { createSession } from '../../src/core/session.js';
 
+/** Part 1: what these journeys are about. Later parts are played by parts.mjs. */
+export const FIRST_TEN = LEVELS.slice(0, 10);
+
 /** A finger that pushes a penguin less than half the way and lets go.
  * @param {import('playwright').Page} page @param {{ a: number, b: number }} move */
 async function holdAndLetGo(page, { a, b }) {
@@ -23,18 +26,23 @@ async function holdAndLetGo(page, { a, b }) {
   await finger.detach();
 }
 
-/** The card is up; its large button leads on. */
+/** The card is up; its large button leads on. After the tenth, the card of the part leads home. */
 async function onFromCard(page, id) {
   await page.waitForSelector('.play-card:not([hidden])');
   assert.deepEqual((await solved(page)).sort((x, y) => x - y), Array.from({ length: id }, (_, n) => n + 1));
-  await page.click(key(id === LEVELS.length ? 'map' : 'next'));
+  if (id < FIRST_TEN.length) {
+    await page.click(key('next'));
+    return;
+  }
+  await page.click(`.play-card--part ${key('home')}`);
+  await page.click(key('map'));
 }
 
 /** Ten levels by swiping.
  * @param {Awaited<ReturnType<ReturnType<typeof import('./game.mjs').serveGame>['open']>>} device */
 export async function journey({ page, problems }, name) {
   await page.click(key('play'));
-  for (const level of LEVELS) {
+  for (const level of FIRST_TEN) {
     await arrived(page, level.id);
     const first = fromPenguin(createSession(level), level.plan[0]);
 

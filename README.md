@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Penguins with hats stand on an ice flo
 
 ![Holding a penguin halfway shows who will jump; then everybody slides](docs/pictures/hold.jpg)
 
-**Status:** being built. Levels 1 to 10 can be played online at <https://taurgis.github.io/pips-penguins/> and are ready to try with a child ([docs/playtest.md](docs/playtest.md)). The other 190 levels, the new ideas and fourteen languages are still being made. The picture is a sketch from before the game was built.
+**Status:** being built. Levels 1 to 50, on the sunny floe and the snow slide, can be played online at <https://taurgis.github.io/pips-penguins/>. The first ten are ready to try with a child ([docs/playtest.md](docs/playtest.md)). The other 150 levels and fourteen languages are still being made. The picture is a sketch from before the game was built.
 
 | Document | What it answers |
 | --- | --- |
@@ -25,6 +25,7 @@ npm ci
 npm run dev                             # the game, on this computer and the local network
 npm run verify                          # lint, types, dead code, tests, build, licences
 npm run e2e                             # the built game in a real browser
+node --import ./tests/helpers/register.mjs --test tests/e2e/every-level.hand.mjs   # every live level in a browser, after a build
 npm run images                          # icons, launch pictures and the drawn name, from tools/brand/
 node docs/reference/rules/check.mjs     # the rules, the first ten levels and 400 drafts
 ```

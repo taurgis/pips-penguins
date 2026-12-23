@@ -4,9 +4,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS } from '../../src/levels/index.js';
 import { createSession } from '../../src/core/session.js';
 import { arrived, deadEnd, fromPenguin, key, LANDSCAPE, serveGame, solved } from './game.mjs';
+import { FIRST_TEN } from './journey.mjs';
 
 const game = serveGame();
 
@@ -41,7 +41,7 @@ test('the first ten levels with a keyboard', { timeout: 300_000 }, async () => {
   const { context, page, problems } = await game.open(LANDSCAPE);
   await page.waitForSelector(key('play'));
   await page.keyboard.press('Enter');
-  for (const level of LEVELS) {
+  for (const level of FIRST_TEN) {
     await arrived(page, level.id);
     if (level.id === 4) {
       await keySwap(page, level, deadEnd(level));
@@ -60,7 +60,8 @@ test('the first ten levels with a keyboard', { timeout: 300_000 }, async () => {
     // The large button of the card has the focus.
     await page.keyboard.press('Enter');
   }
-  await page.waitForSelector(key('part-1'));
+  // On the card of the finished part the focus was on the way on: the keyboard is in part 2 now.
+  await arrived(page, FIRST_TEN.length + 1);
   assert.deepEqual(problems, []);
   await context.close();
 });

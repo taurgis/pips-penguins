@@ -9,7 +9,9 @@ import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { EXAMPLES } from '../../docs/reference/rules/levels.mjs';
 
-/** A level with Pip on a side, for the walking. */
+/** The ten levels these tests are about: later parts must not move them. */
+const FIRST_TEN = LEVELS.slice(0, 10);
+/** A level with Pip on a side, for the walking. Its number is free above the ten. */
 const WITH_PIP = EXAMPLES.find((level) => level.pip);
 
 /** Lets the promises of the pictures resolve. */
@@ -29,7 +31,7 @@ function recorder(calls, name, answers = {}) {
  * The floe here is ten pixels a spot. A finger touches what `point` says, and the
  * picture of a turn ends only when the test says so.
  */
-function setUp({ solved = [], levels = [...LEVELS, WITH_PIP] } = {}) {
+function setUp({ solved = [], levels = [...FIRST_TEN, WITH_PIP] } = {}) {
   const calls = [];
   let target = null;
   let level = levels[0];
