@@ -7,7 +7,7 @@
 import { WATER } from '../../shared/floe.js';
 import { clear, planDive, sideFor } from './dive.js';
 import { between, bodyOf } from './gap.js';
-import { clamp, ease, mix, stand, turnTo } from './pose.js';
+import { clamp, drain, ease, mix, stand, turnTo } from './pose.js';
 import { SWIM_PITCH } from './pool.js';
 import { timeline } from './timeline.js';
 
@@ -32,7 +32,14 @@ const CLIMB_LEAD = [0.12, 0];
  * @param {State} to
  * @param {{ swim: Swim, t0?: number, calm?: boolean }} options
  */
-export function planGlide(stage, from, to, { swim, t0 = 0, calm = false }) {
+export function planGlide(stage, from, to, options) {
+  return drain(glideSteps(stage, from, to, options));
+}
+
+/** The same in small steps, as `turnSteps` of turn.js. @param {Stage} stage @param {State} from
+ * @param {State} to @param {Parameters<typeof planGlide>[3]} options
+ * @yields {void} between two pieces of work */
+export function* glideSteps(stage, from, to, { swim, t0 = 0, calm = false }) {
   const line = timeline(stage, from, swim);
   const before = stage.spotsOf(from);
   const after = stage.spotsOf(to);
@@ -42,9 +49,9 @@ export function planGlide(stage, from, to, { swim, t0 = 0, calm = false }) {
   for (const id of from.ice) if (!to.ice.includes(id)) line.thaw(id, t0);
 
   const leaving = [...before.keys()].filter((id) => !after.has(id));
-  leaving.forEach((id, order) => {
+  for (const [order, id] of leaving.entries()) {
     const spot = /** @type {number} */ (before.get(id));
-    const dive = planDive({
+    const dive = yield* planDive({
       stage, spot, side: sideFor(stage, spot, null, order), balls: stage.balls(id), earliest: t0 + order * 0.08,
       taken: swim.landings, pip,
       others: (t, landing, near) => line.bodies(t, { skip: id, landing, standing: leaving.slice(order + 1), near }),
@@ -56,7 +63,7 @@ export function planGlide(stage, from, to, { swim, t0 = 0, calm = false }) {
     line.cue(dive.start, 'dive', { spot });
     line.cue(dive.landing.t, 'splash');
     now = Math.max(now, dive.end);
-  });
+  }
 
   // across the ice
   const movers = [...after.keys()].filter((id) => before.has(id) && before.get(id) !== after.get(id));
@@ -90,7 +97,15 @@ export function planGlide(stage, from, to, { swim, t0 = 0, calm = false }) {
       }
       return true;
     };
-    const pose = LEVELS.map(way).find(fits) ?? way(LEVELS[LEVELS.length - 1]);
+    let pose = way(LEVELS[LEVELS.length - 1]);
+    for (const high of LEVELS) {
+      const tried = way(high);
+      if (fits(tried)) {
+        pose = tried;
+        break;
+      }
+      yield;
+    }
     placed.push((t) => bodyOf(balls, pose(t)));
     line.move(id, start, pose);
     line.rest(id, start + long, stage.standing(/** @type {number} */ (after.get(id))), stage.floeOf(/** @type {number} */ (after.get(id))));
@@ -108,7 +123,7 @@ export function planGlide(stage, from, to, { swim, t0 = 0, calm = false }) {
   }).sort((a, b) => b.far - a.far);
   let last = now;
   const landed = new Set();
-  flights.forEach(({ id, spot, x, z }) => {
+  for (const { id, spot, x, z } of flights) {
     const balls = stage.balls(id);
     let found = null;
     for (let wait = 0; wait < 90 && !found; wait += 1) {
@@ -125,6 +140,7 @@ export function planGlide(stage, from, to, { swim, t0 = 0, calm = false }) {
           found = { t, took, pose };
           break;
         }
+        yield;
       }
     }
     if (!found) {
@@ -142,7 +158,7 @@ export function planGlide(stage, from, to, { swim, t0 = 0, calm = false }) {
     landed.add(id);
     now = Math.max(now, t + took);
     last = t + 0.06;
-  });
+  }
   for (const id of to.ice) if (!from.ice.includes(id)) line.freeze(id, now);
   return line.finish(now);
 }

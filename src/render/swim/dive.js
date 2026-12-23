@@ -104,7 +104,8 @@ export function clear({ pose, balls, from, to, others, stage, pip }) {
 }
 
 /**
- * Where and when one diver goes. `earliest`: not before this. `taken`: the splashes so far.
+ * Where and when one diver goes. `earliest`: not before this. `taken`: the splashes so far. It stops
+ * after every way that was not clear, so that a slow tablet can spread the search over pictures.
  * @param {object} what
  * @param {Stage} what.stage @param {number} what.spot @param {Tip} what.side the side they leave from
  * @param {import('../../contracts.js').Balls} what.balls
@@ -113,7 +114,7 @@ export function clear({ pose, balls, from, to, others, stage, pip }) {
  * @param {(t: number, landing: { x: number, z: number, t: number }, near: Pose) => Body[]} what.others
  * @param {string|null|undefined} what.pip
  */
-export function planDive({ stage, spot, side, balls, earliest, taken, others, pip }) {
+export function* planDive({ stage, spot, side, balls, earliest, taken, others, pip }) {
   const [sx, sz] = stage.ground(spot);
   const points = stage.lane.landings(side)
     .sort((a, b) => Math.hypot(a[0] - sx, a[1] - sz) - Math.hypot(b[0] - sx, b[1] - sz));
@@ -134,6 +135,7 @@ export function planDive({ stage, spot, side, balls, earliest, taken, others, pi
         fallback ??= { ...found, tight: true };
         if (taken.some((old) => Math.abs(old.t - landing.t) < APART_S && Math.hypot(old.x - lx, old.z - lz) < APART)) continue;
         if (clear({ pose, balls, from: start, to: start + long * 0.999, others: (t, near) => others(t, landing, near), stage, pip })) return found;
+        yield;
       }
     }
   }

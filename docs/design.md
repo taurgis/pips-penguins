@@ -148,7 +148,7 @@ Pip travels from the sunny sea to the big penguin party.
 ![Eighteen penguins swim one behind the other round the empty floe and round Pip](pictures/swimming.jpg)
 
 - **One lane.** All swimmers go round the floe and Pip in one closed lane, in the same direction. Each has a place of its own in it, and there are always at least two places more than penguins.
-- **Who comes in** takes a free place near to where it landed and swims to it along the lane, never across.
+- **Who comes in** takes a free place near to where it landed and swims to it along the lane under water, never across.
 - **Who dives** lands where nobody else lands at that moment. A swimmer who is there ducks under for a moment.
 - **On the ice too.** Sliders start from the front, keep a hat's distance and lie still before the next one touches them. Two that change places go over and under each other.
 - **It is measured, not believed.** Every figure is a string of balls. The smallest gap between two that can be seen has to stay above 0, in every level, also with other orders of swaps, a finger that does not wait, and steps back ([architecture.md](architecture.md) section 2).

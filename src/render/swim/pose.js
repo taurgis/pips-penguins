@@ -10,6 +10,13 @@ export const clamp = (/** @type {number} */ k) => Math.min(1, Math.max(0, k));
 export const ease = (/** @type {number} */ k) => { const q = clamp(k); return q * q * (3 - 2 * q); };
 export const mix = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ k) => a + (b - a) * k;
 
+/** A plan made in steps, all at once. @template T @param {Generator<void, T, void>} steps @returns {T} */
+export function drain(steps) {
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
 /** From one angle to another the short way round. */
 export function turnTo(/** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ k) {
   const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));

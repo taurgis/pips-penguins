@@ -6,7 +6,7 @@
 
 import { leanOf } from '../../shared/floe.js';
 import { planDive, sideFor } from './dive.js';
-import { ease } from './pose.js';
+import { drain, ease } from './pose.js';
 import { planSlide } from './slide.js';
 import { planSwap, SWAP_CALM_S, SWAP_S } from './swap.js';
 import { timeline } from './timeline.js';
@@ -30,7 +30,19 @@ const LEVEL_PAUSE = 0.25;
  * @param {{ swim: Swim, t0?: number, calm?: boolean, picked?: number, held?: number }} options
  *   `held`: how far the finger had already taken the swap, 0 to 1
  */
-export function planTurn(stage, turn, { swim, t0 = 0, calm = false, picked, held = 0 }) {
+export function planTurn(stage, turn, options) {
+  return drain(turnSteps(stage, turn, options));
+}
+
+/**
+ * The same in small steps: call `next()` as often as there is time for, until it is `done`; its value
+ * is the plan. The swimmers are booked on the way, so finish one before the next, or `settle` them.
+ * @param {Stage} stage
+ * @param {Turn} turn
+ * @param {Parameters<typeof planTurn>[2]} options
+ * @yields {void} between two pieces of work
+ */
+export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, held = 0 }) {
   const line = timeline(stage, turn.before, swim);
   const { a, b } = turn.move;
   const swap = planSwap(stage, turn.before, a, b, picked);
@@ -52,7 +64,8 @@ export function planTurn(stage, turn, { swim, t0 = 0, calm = false, picked, held
     line.rest(id, now - 0.01, stage.standing(to), stage.floeOf(to));
   }
 
-  turn.links.forEach((link, i) => {
+  for (const [i, link] of turn.links.entries()) {
+    yield;
     line.cue(now, 'row', { row: i + 1, count: link.out.length });
     if (link.thaw.length) line.cue(now + 0.1, 'thaw');
     const thawed = now + THAW_S;
@@ -61,10 +74,10 @@ export function planTurn(stage, turn, { swim, t0 = 0, calm = false, picked, held
     let takeoff = now;
     let wet = now;
     let splashed = now;
-    link.out.forEach((diver, order) => {
+    for (const [order, diver] of link.out.entries()) {
       const side = sideFor(stage, diver.spot, link.tips[diver.floe], order);
       const waiting = link.out.slice(order + 1).map((o) => o.id);
-      const dive = planDive({
+      const dive = yield* planDive({
         stage, spot: diver.spot, side, balls: stage.balls(diver.id), earliest: order ? last + NEXT : now,
         taken: swim.landings, pip,
         others: (t, landing, near) => line.bodies(t, { skip: diver.id, landing, standing: waiting, near }),
@@ -82,16 +95,18 @@ export function planTurn(stage, turn, { swim, t0 = 0, calm = false, picked, held
       line.cue(dive.landing.t, 'splash', { row: i + 1 });
       line.tight(dive.tight);
       spots[diver.spot] = null;
-    });
+    }
     ice = ice.filter((id) => !link.thaw.includes(id));
 
     // The floe leans and everybody slides while the last divers are still coming down, when there is room.
     if (!link.slides.length) {
       line.cue(takeoff + TIP_AFTER, 'level', { tip: null });
       now = wet + LEVEL_PAUSE;
-      return;
+      continue;
     }
+    yield;
     const slide = planSlide(stage, link, { calm, frozen: ice });
+    yield;
     const tips = link.tips;
     /** How a floe leans `t` seconds after the slide set off. */
     const leaning = (/** @type {number} */ floe, /** @type {number} */ t) =>
@@ -99,7 +114,7 @@ export function planTurn(stage, turn, { swim, t0 = 0, calm = false, picked, held
     // whoever was in a cube and slides now is out of it first
     let go = Math.max(takeoff + TIP_AFTER, link.slides.some((s) => link.thaw.includes(s.id)) ? thawed : 0);
     // the floe rises again after the slide, so that counts too
-    while (go < wet && !line.fits(slide, go, flying, leaning, slide.end + LEVEL_S)) go += 0.08;
+    while (go < wet && !(yield* line.fits(slide, go, flying, leaning, slide.end + LEVEL_S))) go += 0.08;
     const tip = tips.find(Boolean) ?? null;
     line.cue(go, 'tip', { tip });
     line.cue(go + 0.05, 'slide', { count: link.slides.length });
@@ -124,7 +139,7 @@ export function planTurn(stage, turn, { swim, t0 = 0, calm = false, picked, held
     // the next row dives from a level floe, as soon as the last splash is there to see
     now = Math.max(splashed, down + LEVEL_S);
     if (i === turn.links.length - 1) now = Math.max(now, wet);
-  });
+  }
 
   return line.finish(now);
 }

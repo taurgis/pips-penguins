@@ -4,8 +4,9 @@
  */
 
 export { ballsOf, BLOCK, PIP } from './body.js';
-export { planGlide } from './glide.js';
+export { glideSteps, planGlide } from './glide.js';
 export { createSwim } from './pool.js';
 export { stageOf } from './stage.js';
 export { planSwap } from './swap.js';
-export { planTurn } from './turn.js';
+export { onFloe } from './pose.js';
+export { planTurn, turnSteps } from './turn.js';

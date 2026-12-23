@@ -119,8 +119,9 @@ export function timeline(stage, state, swim) {
      * @param {ReturnType<typeof import('./slide.js').planSlide>} slide
      * @param {(floe: number, t: number) => { x: number, z: number }} leaning how the floes will lean, from `go`
      */
-    fits(slide, /** @type {number} */ go, /** @type {Set<number>} */ flying, leaning, until = slide.end) {
-      for (let t = 0; t <= until; t += AIRBORNE) {
+    *fits(slide, /** @type {number} */ go, /** @type {Set<number>} */ flying, leaning, until = slide.end) {
+      for (let t = 0, n = 0; t <= until; t += AIRBORNE, n += 1) {
+        if (n % 12 === 11) yield;
         const riding = [...moves.keys()].flatMap((id) => {
           const track = slide.tracks.get(id);
           const seg = segment(id, go);

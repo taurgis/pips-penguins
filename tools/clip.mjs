@@ -1,7 +1,8 @@
 /**
  * Does anybody go through anybody? The gap test of docs/architecture.md section 2, over every level.
  *
- *   npm run clip            every level, the reference, fifty boards of every size, and only swimming
+ *   npm run clip            every level and the reference, also in calm motion, fifty boards of every
+ *                           size, and only swimming
  *   npm run clip 11-20      these levels of src/levels/
  *
  * Runs in as many processes as there are processors. It fails when anything comes to 0 or less.
@@ -12,7 +13,7 @@ import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { LEVELS } from '../src/levels/index.js';
 import { start } from '../src/core/rules.js';
 import { SIZES, REFERENCE, crowd, sized, sizeName } from './clip/boards.mjs';
-import { createReport } from './clip/measure.mjs';
+
 import { checkLevel, game } from './clip/ways.mjs';
 
 /** Minutes of nothing but swimming for every size. */
@@ -47,6 +48,7 @@ if (!isMainThread) {
     : [
       ...LEVELS.map((level) => ({ name: `level ${level.id}`, level })),
       ...REFERENCE.map((level) => ({ name: `reference ${level.id}`, level })),
+      ...[...LEVELS, ...REFERENCE].map((level) => ({ name: `calm ${level.id}`, level, options: { calm: true } })),
       ...sized().map((level) => ({ name: `board ${level.id}`, level, options: { party: 2 } })),
       ...SIZES.map((swim, index) => ({ swim, index })),
     ];
