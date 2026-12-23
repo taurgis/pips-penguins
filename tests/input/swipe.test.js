@@ -94,3 +94,50 @@ test('the keyboard shows where it is, taps there, and has Pip walk and a step ba
   key('Escape', /** @type {any} */ ({ tagName: 'BUTTON' }));
   assert.deepEqual(heard, [['down', 200, 200], ['up', 200, 200, false], ['walk'], ['back']]);
 });
+
+test('Enter picks and then an arrow swaps with the neighbour there', () => {
+  const { heard, key } = setUp();
+  key('ArrowRight');
+  key('Enter');
+  key('ArrowRight');
+  assert.deepEqual(heard.splice(0), [['down', 100, 100], ['up', 100, 100, false], ['down', 200, 100], ['up', 200, 100, false]]);
+  key('ArrowRight');
+  assert.deepEqual(heard, [], 'after the swap the arrows walk again');
+});
+
+test('Enter once more or Escape puts down, and at the edge the arrows walk on', () => {
+  const { heard, mark, key } = setUp();
+  key('ArrowRight');
+  key('Enter');
+  key('Enter');
+  key('ArrowRight');
+  assert.equal(heard.splice(0).length, 4, 'two taps on the same spot');
+  assert.equal(mark.style.left, '200px');
+  key('Enter');
+  key('Escape');
+  assert.deepEqual(heard.splice(0).filter((one) => one[0] === 'back'), []);
+  key('Escape');
+  assert.deepEqual(heard.splice(0), [['back']]);
+  key('Enter');
+  heard.length = 0;
+  key('ArrowUp');
+  assert.deepEqual(heard, [], 'no neighbour above the first row');
+});
+
+test('a finger or a level that leaves forgets what the keyboard picked', () => {
+  const { heard, input, finger, key } = setUp();
+  key('ArrowRight');
+  key('Enter');
+  finger('pointerdown', 1, 10, 10);
+  finger('pointerup', 1, 10, 10);
+  heard.length = 0;
+  key('ArrowRight');
+  key('ArrowRight');
+  assert.deepEqual(heard, []);
+  key('Enter');
+  input.setEnabled(false);
+  input.setEnabled(true);
+  heard.length = 0;
+  key('ArrowRight');
+  assert.deepEqual(heard, []);
+});

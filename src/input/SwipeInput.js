@@ -1,7 +1,8 @@
 /**
  * @file One finger on the board, and the keyboard through the same calls (contracts.js,
  * `SwipeHandlers`). A second finger changes nothing. The arrows move a ring to the next spot that
- * way. A first version from package A0: B1 makes the arrows swap after a pick (docs/plan.md).
+ * way. Enter picks there, and then an arrow swaps with the neighbour it points at; Enter once more,
+ * or Escape, puts down what was picked.
  */
 
 import './input.css';
@@ -39,6 +40,15 @@ export function nextStop(stops, at, [dx, dy]) {
   return best ?? back ?? at;
 }
 
+/**
+ * The stop beside this one that the arrow points at, or null at the edge.
+ * @param {ScreenPoint[]} stops @param {ScreenPoint} at @param {number[]} way
+ */
+function beside(stops, at, way) {
+  const next = nextStop(stops, at, way);
+  return (next.x - at.x) * way[0] + (next.y - at.y) * way[1] > 0.5 ? next : null;
+}
+
 /** The stop the ring stands on, or the nearest: a camera may have moved. @param {ScreenPoint[]} stops @param {ScreenPoint} at */
 function nearest(stops, at) {
   const off = (/** @type {ScreenPoint} */ stop) => Math.hypot(stop.x - at.x, stop.y - at.y);
@@ -57,6 +67,8 @@ export function createSwipeInput(canvas, handlers) {
   let frame = 0;
   /** Where the keyboard's ring stands. @type {ScreenPoint|null} */
   let ring = null;
+  /** Enter was pressed there: the next arrow swaps. */
+  let armed = false;
   const mark = canvas.ownerDocument.createElement('div');
   mark.className = 'tap-mark';
   mark.hidden = true;
@@ -73,6 +85,7 @@ export function createSwipeInput(canvas, handlers) {
     // Only the first finger, and of a mouse only the first button.
     if (!enabled || finger || event.button > 0) return;
     mark.hidden = true;
+    armed = false;
     finger = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event, moved: false };
     canvas.setPointerCapture?.(event.pointerId);
     handlers.onDown(event.clientX, event.clientY);
@@ -110,22 +123,46 @@ export function createSwipeInput(canvas, handlers) {
     mark.hidden = false;
   }
 
+  /** A tap by the keyboard. @param {ScreenPoint} stop */
+  function tap({ x, y }) {
+    place({ x, y });
+    handlers.onDown(x, y);
+    handlers.onUp(x, y, false);
+  }
+
+  /** An arrow: the ring goes that way, or what was picked swaps with the neighbour there.
+   *  @param {ScreenPoint[]} stops @param {number[]} way */
+  function arrow(stops, way) {
+    if (mark.hidden || !ring) {
+      place(nearest(stops, ring ?? stops[0]));
+      return;
+    }
+    const at = nearest(stops, ring);
+    const next = armed ? beside(stops, at, way) : null;
+    armed = false;
+    if (next) tap(next);
+    else place(nextStop(stops, at, way));
+  }
+
   function onKey(event) {
     // Buttons and fields keep their own keys.
     const free = event.target === canvas.ownerDocument.body || event.target === canvas;
     if (!enabled || event.defaultPrevented || !free) return;
-    const stops = event.key === 'Escape' ? [] : handlers.stops();
+    const stops = handlers.stops();
+    const marked = !mark.hidden && ring && stops.length ? nearest(stops, ring) : null;
     if (event.key in ARROWS && stops.length) {
-      place(mark.hidden || !ring ? nearest(stops, ring ?? stops[0]) : nextStop(stops, nearest(stops, ring), ARROWS[event.key]));
-    } else if ((event.key === 'Enter' || event.key === ' ') && !mark.hidden && ring && stops.length) {
-      const { x, y } = nearest(stops, ring);
-      place({ x, y });
-      handlers.onDown(x, y);
-      handlers.onUp(x, y, false);
+      arrow(stops, ARROWS[event.key]);
+    } else if ((event.key === 'Enter' || event.key === ' ') && marked) {
+      armed = !armed;
+      tap(marked);
     } else if (event.key === 'w' || event.key === 'W') {
+      armed = false;
       handlers.onWalk();
     } else if (event.key === 'Escape') {
-      handlers.onBack();
+      // What was picked is put down first; the next press is a step back.
+      if (armed && marked) tap(marked);
+      else handlers.onBack();
+      armed = false;
     } else return;
     event.preventDefault();
   }
@@ -143,6 +180,7 @@ export function createSwipeInput(canvas, handlers) {
       if (next) return;
       release();
       mark.hidden = true;
+      armed = false;
     },
     release,
     dispose() {

@@ -1,312 +1,334 @@
 /**
- * @file The board of a level. A stand-in from package A0 with the whole interface
- * of contracts.js, so that the game can be played before the real one is there:
- * it draws where everybody is after each step of a turn and nothing between.
- * Package B1 makes the board (docs/plan.md).
+ * @file The board (contracts.js, `Board`). It only connects its parts: each frame the picture of the
+ * state is painted, or that of the moment of what moves (`moves.js`), and the figures are set from it
+ * (docs/architecture.md, "The board"). Where everybody is while something moves comes from
+ * `render/swim/`, on one clock that runs here.
  */
 
 import { Group } from 'three';
-import { crewOf } from '../../core/board.js';
-import { planOf, spotAt } from '../../shared/floe.js';
-import { createLane } from '../../shared/lane.js';
-import { createMarks, createPenguins } from '../figures/index.js';
-import { freeScenery } from '../places/index.js';
-import { createPip } from '../pip/Pip.js';
-import { createSwim } from '../swim/index.js';
+import { createSwim, stageOf } from '../swim/index.js';
 import { createWater } from '../water/index.js';
-import { AIM, createView } from './view.js';
+import { createCast } from './cast.js';
+import { createEffects } from './effects.js';
+import { createFingers } from './fingers.js';
+import { createFit } from './fit.js';
+import { createFrame } from './frame.js';
+import { ARRIVE_S, createGlide } from './glide.js';
+import { createGuard } from './guard.js';
+import { createHelp } from './help.js';
+import { createHold } from './hold.js';
+import { createHost } from './host.js';
+import { createMoves } from './moves.js';
+import { aheadSteps, prepareSteps } from './prepare.js';
+import { rehearseSteps } from './rehearse.js';
+import { createScenery } from './scenery.js';
+import { createTargets } from './targets.js';
+import { createTeach } from './teach.js';
+import { createThings } from './things.js';
+import { createWaiting } from './waiting.js';
 
-/** Seconds for one step of a turn, and in calm motion. */
-const STEP_S = 0.5;
-const CALM_STEP_S = 0.2;
-/** How far a floe leans, in radians: to the side, to the front or back. */
-const LEAN = 0.17;
-const LEAN_DEEP = 0.13;
-const LEANS = { left: [0, LEAN], right: [0, -LEAN], back: [-LEAN_DEEP, 0], front: [LEAN_DEEP, 0] };
-
-/** @typedef {import('../../contracts.js').Board} Board */
+/** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').State} State */
+/** @typedef {import('../../contracts.js').Turn} Turn */
+/** @typedef {import('../../contracts.js').Target} Target */
+/** @typedef {import('../../contracts.js').Place} Place */
+/** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
+/** @typedef {import('./moves.js').OnCue} OnCue */
 
-/** @param {import('../../contracts.js').Engine} engine @returns {Board} */
+/** Seconds the end of a finished part takes, and in calm motion. */
+const REST_S = 1.2;
+const REST_CALM_S = 0.3;
+/** Seconds everybody looks at Pip after he shakes his head. */
+const GAZE_S = 3;
+
+/** @param {import('../../contracts.js').Engine} engine */
 export function createBoard(engine) {
   const root = new Group();
+  /** Who rises out of the sea with the floe of a new level: the penguins and Pip. */
+  const raft = new Group();
   engine.scene.add(root);
-  const water = createWater(engine.preset);
-  const marks = createMarks();
-  const pip = createPip({ preset: engine.preset });
-  root.add(water.object, marks.object, pip.group);
-  const view = createView(engine);
 
-  /** What a level is made of on the screen. */
-  let made = null;
-  /** @type {State|null} */
-  let state = null;
-  /** The steps of a turn that is still shown. */
-  let queue = [];
-  let wait = 0;
-  let done = null;
-  /** @type {NonNullable<Parameters<Board['play']>[1]>} */
-  let onCue = () => {};
-  let time = 0;
-  let stirred = 1;
-  let calm = false;
-  let picked = null;
-  let pointed = [];
-  let held = null;
+  /** @type {import('./frame.js').Now} */
+  const now = {
+    level: null, stage: null, swim: null, state: null, turning: null, carry: null, picture: null, clock: 0, calm: false, gaze: 0,
+  };
+  /** The place of the level, and the quality that everything was made in. */
+  let place = /** @type {Place|null} */ (null);
+  let preset = engine.preset;
+  let stirring = 0;
+  let resting = 0;
+  const turned = createWaiting();
+  const arrived = createWaiting();
+  const rested = createWaiting();
+  const guard = createGuard();
+  const { safely } = guard;
 
-  const stir = (seconds = 0.5) => { stirred = Math.max(stirred, seconds); };
+  const water = createWater(preset);
+  const effects = createEffects();
+  const fit = createFit(engine);
+  const scenery = createScenery(root);
+  const cast = createCast(raft);
+  const host = createHost(raft);
+  const things = createThings(raft, guard);
+  root.add(water.object, raft, effects.object);
+  const hold = createHold();
+  const fingers = createFingers();
+  const help = createHelp();
+  const teach = createTeach();
+  const glide = createGlide();
+  const targets = createTargets({ stage: () => now.stage, state: () => now.state, fit });
+  const compose = createFrame(now, { hold, fingers, help, teach, targets, cast, things, host, water, front: () => scenery.front });
+  const { seat, swimmers, endTurn, show, play } = createMoves(now, {
+    hold, fingers, help, teach, targets, host, water, effects, glide, arrived, turned, guard, compose, stir,
+  });
 
-  function drop() {
-    if (!made) return;
-    root.remove(made.scenery, made.front.object, made.penguins.object);
-    freeScenery(made.scenery);
-    freeScenery(made.front.object);
-    made.penguins.dispose();
-    made = null;
+  function stir(seconds = 0.5) {
+    stirring = Math.max(stirring, seconds);
   }
 
-  /** Where Pip sits in this state. */
-  const seatOf = (side) => made.plan.seats[side ?? state.pip ?? 'middle'] ?? made.plan.seats.middle ?? made.plan.seats.left;
-
-  /** Everybody where the state says they are. */
-  function paint() {
-    const { level, penguins, swim, front, plan } = made;
-    const standing = new Map();
-    state.spots.forEach((id, spot) => {
-      if (id !== null) standing.set(id, spot);
-    });
-    made.crew.forEach((figure, id) => {
-      const spot = standing.get(id);
-      penguins.freeze(id, state.ice.includes(id));
-      if (spot === undefined) {
-        swim.join(id, spotAt(level, figure.at), time);
-        const { x, z, ahead } = swim.at(id, time);
-        penguins.set(id, { x, y: plan.water - 0.2, z, turn: ahead, how: 'swim', k: 0 });
-        return;
-      }
-      swim.leave(id);
-      let [x, z] = spotAt(level, spot);
-      let y = 0;
-      if (held && held.a === spot) {
-        const [bx, bz] = spotAt(level, held.b);
-        x += (bx - x) * held.k;
-        z += (bz - z) * held.k;
-        y = 0.5;
-      }
-      penguins.set(id, { x, y, z, turn: 0, how: 'stand', k: 0 });
-    });
-    const seat = seatOf();
-    pip.group.position.set(seat[0], 0, seat[1]);
-    const rings = [...pointed];
-    if (picked !== null) rings.push(spotAt(level, picked));
-    if (held && held.k >= 1 / 3 && held.peek.ok) rings.push(...held.peek.out.map((spot) => spotAt(level, spot)));
-    marks.show(rings);
-    front.floes.forEach((floe) => floe.rotation.set(0, 0, 0));
+  /** Forget everything that lies over the picture. */
+  function clear() {
+    endTurn();
+    arrived.done();
+    rested.done();
+    glide.stop();
+    hold.drop();
+    fingers.clear();
+    effects.clear();
+    help.show(null);
+    teach.hand(null);
+    now.gaze = 0;
   }
 
-  /** Lean the floes as a finger or a step of a turn says. */
-  function lean(tips, amount) {
-    made.front.floes.forEach((floe, i) => {
-      const [x, z] = LEANS[tips[i]] ?? [0, 0];
-      floe.rotation.set(x * amount, 0, z * amount);
-    });
+  /* ---------------------------------------------------------------- loading */
+
+  /** Everything of the level that is made in one quality. */
+  function dress() {
+    scenery.load(place, now.level, preset);
+    cast.load(now.level, preset, raft);
+    host.ready(preset);
+    host.sit(seat());
+    things.load(now.level, preset);
   }
 
-  function step() {
-    const link = queue.shift();
-    state = link.state;
-    onCue('row', { row: link.row, count: link.out.length });
-    onCue('splash', { count: link.out.length });
-    if (link.tips.some(Boolean)) {
-      onCue('tip', { tip: link.tips.find(Boolean) });
-      onCue('slide', { count: link.slides.length });
-    } else onCue('level');
-    paint();
-    lean(link.tips, 1);
-    wait = calm ? CALM_STEP_S : STEP_S;
-    stir(wait);
+  /** @param {Level} level @param {State} state @param {Place} where */
+  function load(level, state, where) {
+    clear();
+    guard.reset();
+    engine.nextLevel();
+    preset = engine.preset;
+    place = where;
+    now.level = level;
+    now.state = state;
+    now.stage = stageOf(level);
+    now.swim = createSwim(now.stage.lane, { calm: now.calm });
+    now.swim.settle(swimmers(), now.clock);
+    hold.clear(now.stage.plan.floes.length);
+    teach.load(level);
+    raft.position.y = 0;
+    dress();
+    water.look(where, now.stage.plan.water);
+    engine.setBackground(where.sea.deep);
+    fit.frame(now.stage.plan);
+    compose();
+    stir(0.3);
   }
 
+  /** Everything where the state says, at once. */
   function finish() {
-    held = null;
-    if (queue.length) state = queue[queue.length - 1].state;
-    queue = [];
-    wait = 0;
-    if (made) paint();
-    const resolve = done;
-    done = null;
-    resolve?.();
-    stir();
+    arrived.done();
+    glide.stop();
+    raft.position.y = 0;
+    scenery.front?.object.position.setY(0);
+    endTurn();
+    compose();
+    stir(0.1);
   }
 
-  function load(level, next, place) {
-    finish();
-    drop();
-    const plan = planOf(level);
-    const crew = crewOf(level);
-    const scenery = place.build(engine.preset);
-    const front = place.front(level, plan, engine.preset);
-    const penguins = createPenguins(crew, { preset: engine.preset });
-    root.add(scenery, front.object, penguins.object);
-    made = { level, place, plan, crew, scenery, front, penguins, swim: createSwim(createLane(plan)) };
-    state = next;
-    picked = null;
-    pointed = [];
-    water.look(place, plan.water);
-    engine.setBackground(place.sea.deep);
-    view.frame(plan);
-    paint();
-    stir(1);
+  /* ---------------------------------------------------------------- the end of a level */
+
+  function party() {
+    if (!now.level) return;
+    now.swim.party(true);
+    host.mood('cheer');
+    const [half, deep] = now.stage.plan.half;
+    safely('effects', () => effects.confetti(half, deep));
+    stir(3.5);
   }
 
-  return {
+  function arrive() {
+    arrived.done();
+    host.mood(null);
+    if (now.calm || !now.level) return Promise.resolve();
+    glide.arrive();
+    sink();
+    stir(ARRIVE_S);
+    return arrived.wait();
+  }
+
+  /** The floe and everybody on it, as far under as the arrival says. */
+  function sink() {
+    const { depth } = glide;
+    raft.position.y = depth;
+    scenery.front?.object.position.setY(depth);
+  }
+
+  function rest() {
+    host.mood('wave');
+    resting = now.calm ? REST_CALM_S : REST_S;
+    stir(resting);
+    return rested.wait();
+  }
+
+  /* ---------------------------------------------------------------- every frame */
+
+  /** @param {number} dt */
+  function update(dt) {
+    const { calm } = now;
+    now.clock += dt;
+    stirring = Math.max(0, stirring - dt);
+    now.gaze = Math.max(0, now.gaze - dt);
+    fit.check();
+    fit.update(dt);
+    water.update(dt, calm);
+    if (!now.level) return;
+    glide.update(dt);
+    sink();
+    hold.update(now.stage, dt, calm);
+    fingers.update(dt, calm);
+    if (now.turning) {
+      safely('turning', () => now.turning.update(dt, now.clock));
+      if (guard.broken('turning')) endTurn();
+      else if (now.turning.done) endTurn(false);
+    }
+    if (arrived.open && !glide.busy) arrived.done();
+    if (rested.open) {
+      resting -= dt;
+      if (resting <= 0) rested.done();
+    }
+    safely('picture', compose);
+    cast.update(dt, calm);
+    safely('host', () => host.update(dt));
+    safely('effects', () => effects.update(dt));
+    if (things.update(now.picture, now.state, dt, calm)) stir(0.1);
+    safely('teach', () => { if (teach.update(dt, calm)) stir(0.1); });
+  }
+
+  const board = {
     load,
-    show(next) {
-      queue = [];
-      finish();
-      state = next;
-      paint();
-      stir();
-    },
-    play(turn, cues = () => {}) {
-      finish();
-      onCue = cues;
-      picked = null;
-      pointed = [];
-      cues('swap');
-      queue = turn.links.map((link, i) => ({ ...link, row: i + 1 }));
-      const promise = new Promise((resolve) => { done = () => resolve(undefined); });
-      if (queue.length) step();
-      else finish();
-      return promise;
-    },
+    /** @param {State} state */
+    show: (state) => show(state),
+    /** @param {Turn} turn @param {OnCue} [onCue] */
+    play: (turn, onCue) => play(turn, onCue),
     finish,
+    /** @param {number|null} spot */
     pick(spot) {
-      picked = spot;
-      paint();
-      stir();
+      fingers.pick(spot);
+      stir(0.3);
     },
     hold(a, b, k, peek) {
-      held = { a, b, k, peek };
-      paint();
-      if (k >= 1 / 3 && peek.ok) lean(peek.tips, 0.42);
-      stir();
+      if (!now.level) return;
+      hold.hold(now.stage, now.state, a, b, k, peek);
+      stir(0.3);
     },
     let() {
-      held = null;
-      paint();
-      stir();
+      hold.let();
+      stir(0.4);
     },
-    refuse() {
-      stir();
+    refuse(what) {
+      if (!now.level) return;
+      endTurn();
+      const taken = hold.take(what.a, what.b ?? what.a);
+      fingers.refuse(now.stage, now.state, what, taken?.k ?? 0);
+      things.refuse(what);
+      stir(0.7);
     },
+    /** @param {import('../../contracts.js').Side} side */
     walk(side) {
-      // The state is changed by the session: only the picture follows.
-      state = { ...state, pip: side };
-      paint();
-      stir();
-      return Promise.resolve();
+      if (!now.level) return Promise.resolve();
+      // The session has made the move already: only the picture follows.
+      endTurn();
+      now.state = { ...now.state, pip: side };
+      stir(0.7);
+      return host.walk(seat());
     },
-    at(x, y) {
-      if (!made) return null;
-      const point = view.toFloe(x, y);
-      if (!point) return null;
-      const { seats } = made.plan;
-      for (const [side, seat] of Object.entries(seats)) {
-        if (Math.hypot(point[0] - seat[0], point[1] - seat[1]) < 0.7) {
-          return { pip: side === 'middle' ? null : /** @type {import('../../contracts.js').Side} */ (side) };
-        }
+    at: targets.at,
+    /** @param {import('../../contracts.js').Help|null} next */
+    help(next) {
+      help.show(next);
+      stir(0.3);
+    },
+    /** @param {import('./teach.js').Shown|null} what */
+    hand(what) {
+      safely('teach', () => teach.hand(what));
+      stir(0.3);
+    },
+    party,
+    arrive,
+    rest,
+    screenOf: targets.screenOf,
+    get step() { return fit.step; },
+    /** @param {Level} level @param {Place} where */
+    prepare: (level, where) => prepareSteps({ engine, guard, host, scenery, cast, ideas: things, root }, level, where, preset),
+    /** @param {Place} where @param {Level} [level] */
+    ahead: (where, level) => aheadSteps({ engine, guard, scenery, cast, ideas: things }, where, level, engine.preset),
+    rehearse: (level, state, where) => rehearseSteps(engine, root, () => {
+      load(level, state, where);
+      cast.marks.prepare();
+    }),
+    /** @param {boolean} calm */
+    setCalm(calm) {
+      if (calm !== now.calm && now.level) {
+        endTurn();
+        now.swim = createSwim(now.stage.lane, { calm });
+        now.swim.settle(swimmers(), now.clock);
       }
-      let best = null;
-      // Within 0.62 of a step counts.
-      let near = 0.62;
-      for (let spot = 0; spot < state.spots.length; spot += 1) {
-        const [sx, sz] = spotAt(made.level, spot);
-        const off = Math.hypot(point[0] - sx, (point[1] - sz) / 1.2);
-        if (off < near && made.level.floor?.join('')[spot] !== 'x') [best, near] = [spot, off];
+      now.calm = calm;
+      host.setCalm(calm);
+      effects.setCalm(calm);
+      stir(0.2);
+    },
+    /** @param {QualityPreset} next */
+    setQuality(next) {
+      engine.setQuality(next);
+      if (engine.preset !== preset && now.level) {
+        preset = engine.preset;
+        dress();
+        compose();
       }
-      return best === null ? null : { spot: best };
+      preset = engine.preset;
+      stir(0.3);
     },
-    help(help) {
-      pointed = [];
-      if (help && made) {
-        const spots = 'spots' in help ? help.spots : 'spot' in help ? [help.spot] : [];
-        pointed = spots.map((spot) => spotAt(made.level, spot));
-        if ('walk' in help) pointed.push(made.plan.seats[help.walk]);
-      }
-      if (made) paint();
-      stir();
-    },
-    hand() {},
-    party() {
-      pip.setPose('cheer');
-      stir(3);
-    },
-    arrive() {
-      stir();
-      return Promise.resolve();
-    },
-    rest: () => Promise.resolve(),
-    screenOf(what) {
-      if (!made) return { x: 0, y: 0 };
-      const [x, z] = 'spot' in what ? spotAt(made.level, what.spot) : seatOf(what.pip);
-      return view.toScreen(x, AIM, z);
-    },
-    get step() {
-      return made ? view.toScreen(1, 0, 0).x - view.toScreen(0, 0, 0).x : 0;
-    },
-    prepare: () => [],
-    ahead: () => [],
-    /** Each mesh of the level drawn once, seen by nobody (engine/warm.js).
-     * @yields {() => unknown} */
-    *rehearse(level, next, place) {
-      yield () => load(level, next, place);
-      for (const mesh of engine.scene.getObjectsByProperty('isMesh', true)) yield () => engine.warm?.(mesh);
-    },
-    setCalm(next) {
-      calm = next;
-      pip.setCalm(next);
-      stir();
-    },
-    setQuality(preset) {
-      engine.setQuality(preset);
-      stir();
-    },
+    /** @param {import('../../contracts.js').Insets} insets */
     setInsets(insets) {
-      view.setInsets(insets);
-      stir();
+      fit.setInsets(insets);
+      stir(0.1);
     },
+    /** @param {import('../../contracts.js').PipMood} mood */
     pipMood(mood) {
-      pip.setPose(mood);
-      stir();
+      host.mood(mood);
+      if (mood === 'shake') now.gaze = GAZE_S;
+      stir(1);
     },
-    update(dt) {
-      time += dt;
-      stirred = Math.max(0, stirred - dt);
-      view.check();
-      water.update(dt);
-      pip.update(dt);
-      if (!made) return;
-      if (wait > 0) {
-        wait -= dt;
-        if (wait <= 0) {
-          if (queue.length) step();
-          else finish();
-        }
-        return;
-      }
-      // Somebody always swims.
-      if (!calm && !held) paint();
+    update,
+    get lively() {
+      return stirring > 0 || now.turning !== null || rested.open || glide.busy || hold.busy || fingers.busy
+        || effects.busy || host.busy || fit.moving || water.busy || Boolean(cast.marks?.moving);
     },
-    get lively() { return queue.length > 0 || wait > 0 || stirred > 0 || pip.busy; },
-    get calm() { return calm; },
+    get calm() { return now.calm; },
     stir,
     dispose() {
-      drop();
-      marks.dispose();
+      clear();
+      things.clear();
+      cast.dispose();
+      host.dispose();
+      scenery.dispose();
+      effects.dispose();
       water.dispose();
-      pip.dispose();
       engine.scene.remove(root);
     },
+    /** For tests: what was painted last. */
+    get picture() { return now.picture; },
   };
+  return board;
 }

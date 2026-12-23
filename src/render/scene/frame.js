@@ -1,0 +1,125 @@
+/**
+ * @file One frame: the picture of the state, or of the moment of what moves, with what a finger holds
+ * laid over it, the eyes of everybody on what happens, and the signs round them.
+ */
+
+import { onFloe } from '../swim/pose.js';
+import { FLAT, onLean, paint } from './picture.js';
+import { clamp01 } from './motion.js';
+
+/** @typedef {import('./picture.js').Picture} Picture */
+/** @typedef {import('../../contracts.js').Pose} Pose */
+
+/** Seconds in which the lean that a finger showed goes over into that of the turn. */
+const CARRY_S = 0.15;
+/** A swimmer's middle is this far ahead of its feet when it lies flat (`render/swim/pool.js`). */
+const MIDDLE = 0.6;
+/** Under this much nobody sees the shadow of a swimmer: they are on top of the water. */
+const SHADE_FROM = 0.15;
+const DEEP = 1.4;
+
+/**
+ * What the board is doing now, in one object that the board and this file share.
+ * `carry`: the lean a finger showed when the turn took over. `gaze`: seconds everybody still looks
+ * at Pip.
+ * @typedef {{ level: import('../../contracts.js').Level | null,
+ *             stage: import('../swim/stage.js').Stage | null,
+ *             swim: ReturnType<typeof import('../swim/pool.js').createSwim> | null,
+ *             state: import('../../contracts.js').State | null,
+ *             turning: ReturnType<typeof import('./turning.js').createTurning> | null,
+ *             carry: { t: number, leans: { x: number, z: number }[] } | null,
+ *             picture: Picture | null, clock: number, calm: boolean, gaze: number }} Now
+ */
+
+/** @param {Now} now @param {any} parts */
+export function createFrame(now, { hold, fingers, help, teach, targets, cast, things, host, water, front }) {
+  /** Who is under water, for the shadows on the sea, filled anew each time. */
+  const under = [];
+
+  /** The picture of the moment of what moves, with the lean a finger showed fading out of it. */
+  function moving() {
+    const { stage, turning, carry, clock } = now;
+    const sample = turning.sample(clock);
+    const poses = new Map(sample.poses);
+    const leans = sample.leans.map((lean) => ({ x: lean.x, z: lean.z }));
+    const fade = carry ? 1 - clamp01((clock - carry.t) / CARRY_S) : 0;
+    if (fade > 0) {
+      const more = carry.leans.map((lean) => ({ x: lean.x * fade, z: lean.z * fade }));
+      leans.forEach((lean, floe) => { lean.x += more[floe].x; lean.z += more[floe].z; });
+      const two = stage.plan.floes.length > 1;
+      for (const [id, pose] of poses) {
+        // swimmers say how deep they are; everybody else stands on a floe or has just left it
+        if (!pose || pose.under !== undefined || pose.how === 'dive') continue;
+        const floe = two && pose.x > 0 ? 1 : 0;
+        poses.set(id, onFloe(pose, more[floe] ?? FLAT, stage.plan.floes[floe].middle));
+      }
+    }
+    return { poses, leans, ice: sample.ice };
+  }
+
+  /** Where a spot is now, on its floe. */
+  const at = (/** @type {number} */ spot) => {
+    const { stage, picture } = now;
+    const { x, y, z } = onLean(stage, stage.standing(spot), stage.floeOf(spot), picture.leans);
+    return { x, y, z };
+  };
+
+  /** The point of the ice that everybody looks at, or null. @returns {[number, number]|null} */
+  function watched() {
+    const { stage, turning, picture, gaze } = now;
+    if (gaze > 0) return targets.spot({ pip: null });
+    const held = hold.at(stage) ?? (fingers.picked === null ? null : stage.ground(fingers.picked));
+    if (held || !turning) return held;
+    for (const pose of picture.poses.values()) if (pose && (pose.how === 'dive' || pose.how === 'belly')) return [pose.x, pose.z];
+    return null;
+  }
+
+  function attend() {
+    const { picture } = now;
+    const eyes = watched();
+    host.look(eyes && [eyes[0], 0.5, eyes[1]]);
+    if (!eyes) return;
+    for (const [id, pose] of picture.poses) {
+      if (!pose || pose.how !== 'stand' || Math.hypot(pose.x - eyes[0], pose.z - eyes[1]) < 0.3) continue;
+      picture.poses.set(id, { ...pose, look: eyes });
+    }
+  }
+
+  function signs() {
+    const { stage, state, calm, turning } = now;
+    const helped = turning ? { rings: [], arrow: null } : help.signs(stage, at);
+    const rings = [...helped.rings];
+    for (const spot of hold.out) rings.push({ ...at(spot), kind: 'jump' });
+    for (const spot of [fingers.picked, fingers.flash(calm)]) {
+      if (spot !== null && state.spots[spot] !== null) rings.push({ ...at(spot), kind: 'pick' });
+    }
+    return { rings, arrow: helped.arrow, ...teach.signs(targets.spot) };
+  }
+
+  function shadows() {
+    under.length = 0;
+    for (const pose of now.picture.poses.values()) {
+      if (!pose || !(pose.under > SHADE_FROM)) continue;
+      const ahead = MIDDLE * Math.sin(pose.tilt?.[0] ?? 0);
+      under.push({ x: pose.x + Math.sin(pose.turn) * ahead, z: pose.z + Math.cos(pose.turn) * ahead, turn: pose.turn, k: Math.min(1, pose.under / DEEP) });
+    }
+    water.under(under);
+  }
+
+  return function compose() {
+    const { level, stage, swim, state, turning, calm, clock } = now;
+    if (!level || !stage || !state) return;
+    if (turning) now.picture = moving();
+    else {
+      now.picture = paint(stage, state, swim, clock, hold.leans);
+      hold.apply(stage, now.picture);
+      fingers.apply(stage, state, now.picture, calm);
+    }
+    attend();
+    things.dress(now.picture, state, level);
+    cast.write(now.picture);
+    front()?.floes.forEach((floe, i) => floe.rotation.set(now.picture.leans[i]?.x ?? 0, 0, now.picture.leans[i]?.z ?? 0));
+    cast.marks?.set(signs());
+    shadows();
+  };
+}
