@@ -196,7 +196,11 @@ const POSES = {
     const push = ease(0.16, 0.28, k) * (1 - ease(0.68, 0.8, k));
     const wave = Math.sin(k * 24 + seed) * push;
     step(s, wave, 0.085);
-    both(s, 'sweep', s.sweepL + Math.sin(k * 12 + seed) * 0.25 * push);
+    // the flippers paddle hard, one forward while the other goes back
+    const row = Math.sin(k * 15 + seed) * 0.3 * push;
+    s.sweepL = s.sweepL * (1 - 0.4 * push) + row;
+    s.sweepR = s.sweepR * (1 - 0.4 * push) - row;
+    s.tail = Math.sin(k * 20 + seed) * 0.6 * push;
     s.sway = wave * 0.03;
     // It flaps once to get back on its feet.
     both(s, 'sweep', s.sweepL - arch(0.8, 1, k) * STROKE);

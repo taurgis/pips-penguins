@@ -1,4 +1,4 @@
-/** Keeping one's balance, and falling, in a turn (`render/swim/balance.js`). */
+/** Keeping one's balance, and slipping, in a turn (`render/swim/balance.js`, `slip.js`). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, start } from '../../../src/core/rules.js';
@@ -40,15 +40,16 @@ test('while a floe leans, those on it flap and lean into the slope, and are stil
   assert.ok(flapped > 50, `${flapped}`);
 });
 
-test('now and then somebody who stays falls flat and stands up again where it was', () => {
+test('now and then somebody who slides slips onto its back, and stands up where it was going', () => {
   let falls = 0;
   for (const { level, stage, turn, plan } of turns({ tumble: 1 })) {
     if (!plan.fell) continue;
     falls += 1;
     const { id, at, until } = plan.fell;
+    assert.ok(turn.links.some((link) => link.slides.some((slide) => slide.id === id)), `level ${level.id}: ${id} slides`);
     const spot = turn.state.spots.indexOf(id);
-    assert.ok(spot >= 0 && until <= plan.end && at < until, `level ${level.id}: ${id}`);
-    assert.ok(plan.sample(at).poses.get(id).how === 'belly', `level ${level.id}: ${id} lies`);
+    assert.ok(spot >= 0 && until <= plan.end + 1e-6 && at < until, `level ${level.id}: ${id}`);
+    assert.ok(plan.sample(at).poses.get(id).tilt[0] < -0.8, `level ${level.id}: ${id} is on its back`);
     const [x, z] = stage.ground(spot);
     const up = plan.sample(plan.end).poses.get(id);
     assert.ok(up.how === 'stand' && Math.hypot(up.x - x, up.y, up.z - z) < 0.01, `level ${level.id}: ${id} is up`);
@@ -70,7 +71,7 @@ test('a turn takes hardly longer for it', (t) => {
   const fallen = [...turns({ tumble: 1 })].map(({ plan }) => plan.end);
   const most = Math.max(...fallen.map((end, i) => end - plain[i]));
   t.diagnostic(`a fall adds ${most.toFixed(2)} s at most`);
-  assert.ok(most < 0.6, `${most}`);
+  assert.ok(most < 1.2, `${most}`);
 });
 
 test('a splash is not forgotten while a long turn is still to be played', () => {

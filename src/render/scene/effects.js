@@ -1,11 +1,15 @@
 /**
- * @file Small things that come and go: drops where somebody comes down, and confetti for a feast.
+ * @file Small things that come and go: drops where somebody comes down, snow that sliders kick up,
+ * and confetti for a feast.
  * One draw call of small flat squares that face the camera. Calm motion has none of them.
  */
 
 import { Color, DynamicDrawUsage, Euler, InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
 
 const MOST = 96;
+/** Somebody who goes faster than this over the ice kicks up snow, this often, and no more than this. */
+const SKIDS = 0.6;
+const EVERY_S = 0.035;
 const PAPER = ['#ff6f61', '#19b8d0', '#ffc531', '#a27be8', '#5fbf4d'];
 /** The camera looks down at 56 degrees. */
 const FACING = -(56 * Math.PI) / 180;
@@ -31,6 +35,8 @@ export function createEffects() {
    *           long: number, t: number, r: number, spin: number, flat: number, floor: number, colour: string }[]} */
   let parts = [];
   let calm = false;
+  /** Where the sliders were, and how long since their last puff. @type {Map<number, { x: number, z: number, t: number }>} */
+  const slid = new Map();
 
   const between = (/** @type {number} */ a, /** @type {number} */ b) => a + Math.random() * (b - a);
 
@@ -75,6 +81,33 @@ export function createEffects() {
         add({
           x, y: y + 0.05, z, vx: Math.cos(way) * far, vy: between(1.8, 3.2), vz: Math.sin(way) * far * 0.8, pull: -11,
           long: between(0.4, 0.6), r: between(0.04, 0.08), floor: y, colour: i % 3 ? '#ffffff' : '#d8f4ff',
+        });
+      }
+    },
+    /**
+     * Snow behind everybody who slides, on its belly or its back, so that it is seen to go fast.
+     * @param {Map<number, import('../../contracts.js').Pose|null>} poses @param {number} dt
+     */
+    skid(poses, dt) {
+      for (const [id, pose] of poses) {
+        const low = pose && (pose.how === 'belly' || (pose.how === 'held' && (pose.tilt?.[0] ?? 0) < -0.8)) && pose.under === undefined;
+        const was = slid.get(id);
+        if (!pose || !low) {
+          slid.delete(id);
+          continue;
+        }
+        const now = { x: pose.x, z: pose.z, t: (was?.t ?? EVERY_S) + dt };
+        slid.set(id, now);
+        if (calm || !was || dt <= 0) continue;
+        const [vx, vz] = [(pose.x - was.x) / dt, (pose.z - was.z) / dt];
+        const speed = Math.hypot(vx, vz);
+        if (speed < SKIDS || now.t < EVERY_S) continue;
+        now.t = 0;
+        const side = between(-1, 1);
+        add({
+          x: pose.x + (vz / speed) * side * 0.25, y: pose.y + 0.1, z: pose.z - (vx / speed) * side * 0.25,
+          vx: -vx * 0.15 + (vz / speed) * side * 0.8, vy: between(0.7, 1.5), vz: -vz * 0.15 - (vx / speed) * side * 0.8, pull: -6,
+          long: between(0.3, 0.5), r: between(0.05, 0.09), floor: pose.y, colour: Math.random() < 0.5 ? '#a9dcf2' : '#d8f4ff',
         });
       }
     },

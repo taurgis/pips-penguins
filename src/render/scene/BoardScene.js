@@ -234,7 +234,10 @@ export function createBoard(engine, { random } = {}) {
     }
     cast.update(dt, calm);
     safely('host', () => host.update(dt));
-    safely('effects', () => effects.update(dt));
+    safely('effects', () => {
+      if (now.picture) effects.skid(now.picture.poses, dt);
+      effects.update(dt);
+    });
     if (things.update(now.picture, now.state, dt, calm)) stir(0.1);
     safely('teach', () => { if (teach.update(dt, calm)) stir(0.1); });
   }

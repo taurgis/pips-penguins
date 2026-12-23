@@ -9,4 +9,4 @@ Looked up on 2026-12-23, after the child's side asked for slower tipping, slidin
 - Cause and effect are seen as one only when the effect follows at once: for grown-ups a pause of half a second at the point of contact breaks it ([Schlottmann and others, 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3708160)).
 
 ## What the game does with it
-The movements themselves are slower, and no pauses were put between cause and effect: the penguins start to flap the moment the floe starts to tip. A floe takes 0.6 s to tip and 0.4 s to come level, a slide of one spot about 0.7 s, a fall with getting up 1.75 s, Pip's shove 1.1 s. A tap still ends a turn at once. Whether this is right for a child is for the child test.
+The movements themselves are slower, and no pauses were put between cause and effect: the penguins start to flap the moment the floe starts to tip. A floe takes 0.6 s to tip and 0.4 s to come level, a slide of one spot about 0.7 s, a slip is over a second after the slider arrives, Pip's shove 1.1 s. A tap still ends a turn at once. Whether this is right for a child is for the child test.

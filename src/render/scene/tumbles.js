@@ -1,5 +1,5 @@
 /**
- * @file Now and then somebody falls over while a floe leans (`render/swim/balance.js`). Here is how
+ * @file Now and then somebody who slides slips and falls (`render/swim/slip.js`). Here is how
  * rarely that may be, and what is seen of it afterwards: a dazed face and three stars going round
  * over its head. One draw call, and only while there are stars.
  */
@@ -94,7 +94,7 @@ export function createTumbles({ random = Math.random } = {}) {
       const age = fallen ? clock - fallen.at : -1;
       const pose = fallen && age >= 0 && age < STARS_S ? picture.poses.get(fallen.id) : null;
       // it has something else to do now: a row, or a swim
-      const here = pose && (pose.how === 'stand' || pose.how === 'belly') && pose.under === undefined;
+      const here = pose && (pose.how === 'stand' || pose.how === 'belly' || pose.how === 'held') && pose.under === undefined;
       object.visible = Boolean(here);
       if (!pose || !here || !fallen) {
         if (fallen && age >= 0) fallen = null;

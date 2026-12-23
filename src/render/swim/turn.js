@@ -5,12 +5,13 @@
  */
 
 import { leanOf } from '../../shared/floe.js';
-import { FALL_S, HOLD_S, planFall, staying, teetering } from './balance.js';
+import { HOLD_S, staying, teetering } from './balance.js';
 import { planDive, sideFor } from './dive.js';
 import { cueTips, lagsOf, lagSlide } from './floes.js';
 import { drain, ease } from './pose.js';
 import { SHOVE_S, shoveLean } from './shove.js';
 import { planSlide } from './slide.js';
+import { slipInto } from './slip.js';
 import { planSwap, SWAP_CALM_S, SWAP_S } from './swap.js';
 import { timeline } from './timeline.js';
 
@@ -174,22 +175,8 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
       line.gone(id, go + t);
       swim.join(id, at, go + t);
     }
-    // Now and then somebody who stays falls. Never one who has more to do in this turn.
-    const later = turn.links.slice(i + 1).flatMap((next) => [...next.out, ...next.slides].map((one) => one.id));
-    if (tumble !== undefined && !fell) {
-      const fall = yield* planFall({
-        // only on a floe that sets off at once: the fall is timed from then
-        stage, stayers: stayers.filter(({ id, floe }) => !later.includes(id) && !lags[floe]), go, seed: tumble, lean: leaning,
-        tip: (floe) => tips[floe],
-        others: (t, skip) => [...line.bodies(t, { skip }), stage.pipAt(pip)],
-      });
-      if (fall) {
-        fell = { id: fall.id, at: go + fall.thud, until: go + FALL_S };
-        line.move(fall.id, go, (t) => fall.pose(t - go), fall.floe);
-        line.rest(fall.id, fell.until, stage.standing(fall.spot), fall.floe);
-        line.cue(fell.at, 'bump');
-      }
-    }
+    // now and then somebody who slides slips, at most once in a turn
+    fell ??= yield* slipInto(line, { stage, turn, i, moves, lags, stiff: [...ice, ...link.thaw], go, seed: calm ? undefined : tumble, lean: leaning });
     for (const s of link.slides) spots[s.from] = null;
     for (const s of link.slides) if (!s.gone) spots[s.to] = s.id;
     // the next row dives from a level floe, as soon as the last splash is there to see
