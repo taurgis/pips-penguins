@@ -34,7 +34,8 @@
  * (the level is just being won). `known(idea)` says how often an idea went well without help, 0 to 9
  * (from 2 on it is known), and `onKnown` stores it. `onHand` shows a swipe or a place to tap.
  * `onRestart` puts the level back to its start, `onAgain` plays a solved one again. `onOther`: another
- * open level, offered on the card and after being stuck three times. `skip` is asked first at a tap on
+ * open level, offered on the card and after being stuck three times; `canOther` says whether that would
+ * be another level than the one on the screen. `skip` is asked first at a tap on
  * Pip or the bubble: true when the tap ended the party, and then it does nothing else.
  * `showPart`: the picture on the card at the end of a part, its guest climbing on to the island, put
  * into `parent`; the answer takes it away again. `everyone`: the last level of the journey is solved,
@@ -47,7 +48,7 @@
  *   known(idea: string): number, onKnown(idea: string, times: number): void,
  *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean,
  *   leftHanded(): boolean, locate(what: Target): ScreenPoint,
- *   onPipSay(text: string, mood: PipMood): void, skip(): boolean,
+ *   onPipSay(text: string, mood: PipMood): void, skip(): boolean, canOther?(): boolean,
  *   showPart?(parent: HTMLElement, part: number, everyone?: boolean): () => void
  * }} PlayCallbacks */
 
@@ -58,7 +59,8 @@
  *  `refused`: a swap that is not possible, and why. `hopeless`: it cannot be won from here, and which
  *  idea has its own words for that. `partying`: everybody swims, the buttons make room. `covers`: what
  *  a card takes of the screen that the board must stay clear of. In `solved`, `last`: nothing comes
- *  after this level. `more`: but the journey goes on in a later version. `other`: another open level. */
+ *  after this level. `more`: but the journey goes on in a later version. `other`: another open level.
+ *  `askPip`: a tap on Pip where he cannot walk, which is the help button with his words. */
 /** @typedef {{
  *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
  *   sync(state: { canUndo: boolean, pip: Side|null, left: number }): void,
@@ -67,7 +69,7 @@
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null, more?: boolean }): void,
  *   pipSays(key: string, mood?: PipMood): void, pipSaysAfter(key: string, mood?: PipMood): void,
  *   pipAt(point: ScreenPoint): void, hold(held: boolean): void, covers(): Partial<Insets> | null,
- *   update(dt: number): void, close(): void
+ *   update(dt: number): void, close(): void, askPip?(): void
  * }} PlayUi */
 
 /** Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'map'|'colony')`.
