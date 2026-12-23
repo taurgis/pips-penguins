@@ -114,7 +114,7 @@ test('Pip is made after the screen is up, one mesh a step, and then the guests s
 test('a guest whose package is not done yet holds nothing up', () => {
   const content = createStageScene({ random: () => 0.5 });
   content.resize(343, 260);
-  content.showPip('floe', ['gentoo']);
+  content.showPip('floe', ['nobody']);
   settle(content);
   content.scene.updateMatrixWorld(true);
   for (const mesh of drawn(content.scene)) {

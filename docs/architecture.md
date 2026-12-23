@@ -115,6 +115,14 @@ Key `pip-penguins.v1`, with `pip-penguins.v1.backup`.
 ### Only what moves is drawn
 While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, because somebody always swims, and in calm motion only when something changed (`shared/pace.js`). Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second.
 
+### A guest
+
+Somebody who lives in the colony is a kind in `render/guests/`: a file of its own and one line in `KINDS` in `index.js`. `rig.js` glues its parts into one skinned mesh and its ink line, so a guest costs two calls and casts no shadow: whoever draws it puts a soft shade under it. Its pose follows from the time alone.
+
+A penguin is made of a few numbers in its own file (`gentoo.js` shows all of it): `bird.js` builds it from how its species looks, `stance.js` gives it its day and its way out of the sea, and the file adds what only its species does at a tap, and what it has with it. Somebody who is not a penguin gives `rig.js` its own parts and moves.
+
+`tests/render/guests/` holds every kind in `KINDS` to the same rules: the budget, no jump from one picture to the next, nothing into the ground or into its own body, still in calm motion. Look at it on `tools/guests.html`.
+
 ## 3. An idea
 
 **The rules of all ten ideas are in `core/` from the first version,** because leaning, sliding and rows have to know them, and the reference has them tested. A level without the field behaves as if they were not there.
