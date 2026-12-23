@@ -45,7 +45,7 @@ const chance = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.545
 
 /** Everything that moves it, at rest. */
 const rest = () => ({
-  breath: 0, hump: 0, chest: 0, lift: 0, stretch: 0, neck: 0, pitch: 0, yaw: 0, roll: 0, jaw: 0, shut: 0, nose: 0, tail: 0,
+  up: 1, breath: 0, hump: 0, chest: 0, lift: 0, stretch: 0, neck: 0, pitch: 0, yaw: 0, roll: 0, jaw: 0, shut: 0, nose: 0, tail: 0,
   flipL: 0, flipR: 0, sweepL: 0, sweepR: 0, hind: 0,
 });
 
@@ -137,8 +137,8 @@ function apply(bone, p, way, rests) {
   bone.chest.position.z += p.stretch;
   bone.chest.scale.set(1 + p.breath * 0.7, 1 + p.breath, 1);
   // it holds its head up off the ice, and level: the face is what a child looks for
-  bone.neck.rotation.x = -HELD_UP - p.neck;
-  bone.head.rotation.set(HELD_UP * 0.85 + p.pitch + p.chest * 0.6, p.yaw, p.roll, 'YXZ');
+  bone.neck.rotation.x = -HELD_UP * p.up - p.neck;
+  bone.head.rotation.set(HELD_UP * 0.85 * p.up + p.pitch + p.chest * 0.6, p.yaw, p.roll, 'YXZ');
   const open = 1 - p.shut;
   bone.eyes.scale.set(1, Math.max(0.04, open), Math.max(0.3, open));
   bone.lids.scale.setScalar(p.shut > 0.5 ? 1 : 0.001);
@@ -229,6 +229,8 @@ export function createElephant({ preset = 'balanced', seed = 0 } = {}) {
       p.yaw *= 1 - going;
       p.neck *= 1 - going;
       p.pitch *= 1 - going;
+      // the head comes down as it goes: held high, the skin of the nape would fold
+      p.up = 1 - 0.75 * going;
       crawl(p, phase % 1, going);
     }
     // its eyes, and a little its head, go to where something happens
