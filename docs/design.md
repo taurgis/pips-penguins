@@ -175,7 +175,7 @@ Pip guides and cheers, in a scarf. He is a playing piece only where he can hold 
 | 9 | Sea elephant | 19 | A huddle of chicks |
 | 10 | Humboldt penguin | 20 | Emperor penguin with a chick on its feet |
 
-Each guest differs in more than its markings: it has something to do that this species really does. A rockhopper hops from stone to stone, a gentoo brings a pebble, a little penguin comes home at dusk. **The list started from general knowledge.** The guest packages look every species up first and correct it where it is wrong: parts 1 to 13 are looked up and were right ([progress/K1.md](progress/K1.md), [progress/K2.md](progress/K2.md)). The order may change until part 1 is live with its guest.
+Each guest differs in more than its markings: it has something to do that this species really does. A rockhopper hops from stone to stone, a gentoo brings a pebble, a little penguin comes home at dusk. **The list started from general knowledge.** The guest packages look every species up first and correct it where it is wrong: all twenty are looked up and were right ([progress/K1.md](progress/K1.md), [progress/K2.md](progress/K2.md), [progress/K3.md](progress/K3.md)). The order may change until part 1 is live with its guest.
 
 - **Treasures.** Eight clever moments bring something for the island, the first time only, the rarest first. On the card stands what the child did.
 
