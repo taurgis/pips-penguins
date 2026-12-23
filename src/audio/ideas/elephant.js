@@ -8,7 +8,7 @@ import { note, noise, glide, whoosh } from '../steps.js';
 export default {
   // Up and slowly down again, hollow with breath, two soft smacks of the lips, and a low note.
   heavy: {
-    trim: 1.3, target: -24, limits: [1.4, 0.04, 0.5],
+    trim: 1.1, target: -25.5, limits: [1.4, 0.04, 0.5],
     plan: (k, rng) => {
       const pitch = 150 * (0.95 + rng() * 0.1);
       return [
