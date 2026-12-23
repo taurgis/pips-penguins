@@ -11,8 +11,12 @@ import { LEVELS as PART_05 } from './part-05.js';
 import { LEVELS as PART_06 } from './part-06.js';
 import { LEVELS as PART_07 } from './part-07.js';
 import { LEVELS as PART_08 } from './part-08.js';
+import { LEVELS as PART_09 } from './part-09.js';
+import { LEVELS as PART_10 } from './part-10.js';
+import { LEVELS as PART_11 } from './part-11.js';
 
 /** @type {readonly import('../contracts.js').Level[]} */
 export const LEVELS = [
   ...PART_01, ...PART_02, ...PART_03, ...PART_04, ...PART_05, ...PART_06, ...PART_07, ...PART_08,
+  ...PART_09, ...PART_10, ...PART_11,
 ];
