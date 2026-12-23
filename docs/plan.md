@@ -286,8 +286,7 @@ The page is built like that of Wind-Ups, from what the build really does. It nee
 
 | When | What |
 | --- | --- |
-| Done on 2026-12-23 | GitHub Pages is on and `develop` may publish to it. The game plan, the ten ideas and the music have been approved |
-| After A2 | Listen to the effects on `tools/sounds.html` |
+| Done on 2026-12-23 | GitHub Pages is on and `develop` may publish to it. The game plan, the ten ideas, the music and the sound effects have been approved |
 | After D1 | Play levels 1 to 10 on a real phone or tablet, then the child test |
 | During BR | Choose the icon |
 | After Z1 | X1: the privacy page, and only then, if wanted, an address for crash reports as repository variable `VITE_SENTRY_DSN`. Then when `main` takes over |
