@@ -133,6 +133,18 @@ function blink(s, t, seed) {
   s.eyes *= 1 - 0.9 * closed;
 }
 
+/**
+ * In a cube of ice: flippers tight, not a feather moves. Only its eyes still blink, and in calm
+ * motion not even those.
+ * @param {Shape} s @param {number} t @param {number} seed @param {boolean} calm
+ */
+export function inIce(s, t, seed, calm) {
+  Object.assign(s, REST);
+  both(s, 'spread', 0.06);
+  if (!calm) blink(s, t, seed);
+  return s;
+}
+
 /** How far the head tips back at most while the body leans forward. */
 const HEAD_UP = 0.8;
 /** It looks where it goes: the further its body leans, the further its head tips back. */

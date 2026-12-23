@@ -35,7 +35,9 @@
  * }} CoachIdea
  */
 
+import { four } from './four.js';
+import { frozen } from './frozen.js';
 import { pip } from './pip.js';
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
-export const IDEAS = [pip];
+export const IDEAS = [pip, frozen, four];

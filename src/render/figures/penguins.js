@@ -14,7 +14,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
-import { ease, KEYS, NEUTRAL, shapeOf } from './motion.js';
+import { ease, inIce, KEYS, NEUTRAL, shapeOf } from './motion.js';
 import { penguinBase, penguinShape } from './penguin-shape.js';
 import { bend, createJoints, JOINTS, REST, PARENT } from './skeleton.js';
 
@@ -128,6 +128,7 @@ export function createDrawing(crew, { preset = 'balanced' } = {}) {
     stride: 0,
     look: 0,
     lookYaw: 0,
+    ice: false,
     last: /** @type {[number, number]|null} */ (null),
   }]));
   let time = 0;
@@ -151,10 +152,13 @@ export function createDrawing(crew, { preset = 'balanced' } = {}) {
 
   function apply(p) {
     const { pose, shown, from } = p;
-    shapeOf(target, pose.how, pose.k, time + p.seed, p.seed, calm, pose.tilt?.[0] ?? 0, pose);
-    if (pose.how === 'stand') waddle(target, p);
-    if (p.look > 0.01) target.headYaw = target.headYaw * (1 - p.look) + p.lookYaw * p.look;
-    target.headYaw *= p.turns;
+    if (p.ice) inIce(target, time + p.seed, p.seed, calm);
+    else {
+      shapeOf(target, pose.how, pose.k, time + p.seed, p.seed, calm, pose.tilt?.[0] ?? 0, pose);
+      if (pose.how === 'stand') waddle(target, p);
+      if (p.look > 0.01) target.headYaw = target.headYaw * (1 - p.look) + p.lookYaw * p.look;
+      target.headYaw *= p.turns;
+    }
     const mix = ease(0, 1, p.blend);
     for (const key of KEYS) shown[key] = from[key] + (target[key] - from[key]) * mix;
 
@@ -194,6 +198,17 @@ export function createDrawing(crew, { preset = 'balanced' } = {}) {
         p.lookYaw = yaw ?? 0;
       }
       apply(p);
+    },
+    /** It is in a cube of ice, or out of it: it holds still until it is free.
+     * @param {number} id @param {boolean} frozen */
+    freeze(id, frozen) {
+      const p = byId.get(id);
+      if (!p || p.ice === frozen) return;
+      p.ice = frozen;
+      if (ticking && p.pose) {
+        Object.assign(p.from, p.shown);
+        p.blend = 0;
+      }
     },
     /** @param {number} dt seconds @param {boolean} still calm motion */
     update(dt, still) {

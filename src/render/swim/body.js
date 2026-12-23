@@ -46,8 +46,12 @@ const ELEPHANT = [
 /** The basket with fish. @type {Balls} */
 const BASKET = [[0, 0.25, 0, 0.33], [0, 0.45, 0, 0.26], [0, 0.6, 0, 0.14]];
 
-/** A frozen penguin in its cube of 0.84 wide, 1.02 high and 0.78 deep. @type {Balls} */
-const CUBE = [[0, 0.3, 0, 0.42], [0, 0.66, 0, 0.42]];
+/** A frozen penguin in its cube of 0.82 wide, 1.08 high and 0.78 deep, its edges rounded by 0.16:
+ *  its middle, and a ball at every height in each of its four corners. @type {Balls} */
+const CUBE = [
+  [0, 0.3, 0, 0.42], [0, 0.66, 0, 0.42],
+  ...[-0.25, 0.25].flatMap((x) => [-0.23, 0.23].flatMap((z) => [0.16, 0.54, 0.92].map((y) => /** @type {Ball} */ ([x, y, z, 0.16])))),
+];
 
 /** An ice block that stays. @type {Balls} */
 export const BLOCK = [[0, 0.22, 0, 0.42], [0, 0.55, 0, 0.36], [-0.14, 0.8, -0.06, 0.18]];

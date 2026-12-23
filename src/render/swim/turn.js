@@ -118,7 +118,9 @@ export function* turnSteps(stage, turn, { swim, t0 = 0, calm = false, picked, he
     // While the floe leans they fight for their balance, also who stays where it is.
     const stayers = calm ? [] : spots.flatMap((id, spot) => {
       const floe = stage.floeOf(spot);
-      const fights = id !== null && tips[floe] && !slide.tracks.has(id) && !ice.includes(id) && stage.crew[id].kind === 'penguin';
+      // who has just melted out of its cube is too stiff for it, and may still be seen inside
+      const stiff = id !== null && (ice.includes(id) || link.thaw.includes(id));
+      const fights = id !== null && tips[floe] && !slide.tracks.has(id) && !stiff && stage.crew[id].kind === 'penguin';
       return fights ? [{ id, spot, floe }] : [];
     });
     if (!calm) {

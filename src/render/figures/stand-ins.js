@@ -1,7 +1,7 @@
 /**
  * @file Plain things for what a package of an idea makes later, so that its
  * levels can be played: a box with a letter for a sea elephant and a fish
- * basket, and a cube of ice round who is frozen.
+ * basket.
  */
 
 import {
@@ -35,13 +35,9 @@ function face(letter, color) {
 export function createStandIns(crew) {
   const object = new Group();
   const box = new BoxGeometry(0.62, 0.72, 0.62);
-  const ice = new BoxGeometry(0.82, 1.02, 0.78);
-  const iceLook = new MeshBasicMaterial({ color: 0x9bdcf5, transparent: true, opacity: 0.45, depthWrite: false });
   const materials = [];
   /** @type {Map<number, Mesh>} */
   const things = new Map();
-  /** @type {Map<number, Mesh>} */
-  const cubes = new Map();
 
   crew.forEach((figure, id) => {
     const look = LOOKS[figure.kind];
@@ -64,22 +60,9 @@ export function createStandIns(crew) {
         mesh.position.set(pose.x, pose.y + 0.36, pose.z);
         mesh.rotation.y = pose.turn;
       }
-      cubes.get(id)?.position.set(pose.x, pose.y + 0.51, pose.z);
-    },
-    /** @param {number} id @param {boolean} frozen */
-    freeze(id, frozen) {
-      if (!cubes.has(id)) {
-        if (!frozen) return;
-        const cube = new Mesh(ice, iceLook);
-        cubes.set(id, cube);
-        object.add(cube);
-      }
-      cubes.get(id).visible = frozen;
     },
     dispose() {
       box.dispose();
-      ice.dispose();
-      iceLook.dispose();
       for (const material of materials) {
         material.map?.dispose();
         material.dispose();

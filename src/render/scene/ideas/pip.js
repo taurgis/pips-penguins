@@ -15,6 +15,8 @@ import { onFloe, stand } from '../../swim/pose.js';
 /** Radians the floe gets up on his side before he has pushed it back, and in calm motion. */
 const RISE = 0.075;
 const RISE_CALM = 0.04;
+/** Over this far beyond the edge a diver stops going up with the floe. */
+const FADE = 0.8;
 /** Seconds of the whole shove. */
 const SHOVE_S = 0.7;
 /** When the floe would come up after its row: each diver sets off a moment after the one before
@@ -122,12 +124,17 @@ export const pip = {
     const turn = right ? prop.up : -prop.up;
     if (turn) {
       picture.leans = picture.leans.map((lean, i) => (i === floe ? { x: lean.x, z: lean.z + turn } : lean));
-      const more = { x: 0, z: turn };
+      const half = level.floes ? plan.floes[floe].half : plan.half[0];
       for (const [id, pose] of picture.poses) {
-        // swimmers say how deep they are; whoever dives has left the ice
-        if (!pose || pose.under !== undefined || pose.how === 'dive') continue;
-        if (level.floes && (pose.x > 0 ? 1 : 0) !== floe) continue;
-        picture.poses.set(id, onFloe(pose, more, middle));
+        // swimmers say how deep they are
+        if (!pose || pose.under !== undefined) continue;
+        if (level.floes && pose.how !== 'dive' && (pose.x > 0 ? 1 : 0) !== floe) continue;
+        // whoever dives is still over the ice while it comes up, and would be met by who stands there:
+        // it goes up with them, less and less beyond the edge
+        const beyond = pose.how !== 'dive' ? 0
+          : Math.max(0, Math.abs(pose.x - middle) - half, Math.abs(pose.z) - plan.half[1]);
+        const share = 1 - Math.min(1, beyond / FADE);
+        if (share > 0) picture.poses.set(id, onFloe(pose, { x: 0, z: turn * share }, middle));
       }
     }
     const edge = stand({ x: (right ? 1 : -1) * (plan.half[0] - PAWS_IN), y: 0, z: plan.half[1] });

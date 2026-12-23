@@ -36,8 +36,9 @@ export function createPenguins(crew, options) {
       drawing.set(id, pose);
       standIns.set(id, pose);
     },
-    /** The stand-in of a frozen penguin. @param {number} id @param {boolean} frozen */
-    freeze: standIns.freeze,
+    /** A penguin in a cube of ice holds still; the cube is the frozen idea's on the board.
+     *  @param {number} id @param {boolean} frozen */
+    freeze: drawing.freeze,
     /** @param {number} dt seconds @param {boolean} calm */
     update(dt, calm) {
       drawing.update(dt, calm);

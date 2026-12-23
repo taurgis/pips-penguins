@@ -4,12 +4,14 @@
  * own two lines here and nothing anywhere else: `import frozen from './frozen.js';` and `frozen,` in
  * the list.
  *
- * Still to come, each with the package of its idea: `snow`, `block`, `thaw` (frozen),
+ * Still to come, each with the package of its idea: `snow`, `block`,
  * `heavy` (elephant), `hole`, `rainbow`, `basket`.
  */
+import frozen from './frozen.js';
 import pip from './pip.js';
 
 /** @type {ReadonlyArray<Record<string, object>>} */
 export const IDEA_SOUNDS = Object.freeze([
   pip,
+  frozen,
 ]);
