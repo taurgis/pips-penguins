@@ -5,6 +5,8 @@
  * looks like the sunny floe in the colour of its own sea.
  */
 
+import aurora from './aurora.js';
+import bay from './bay.js';
 import floe, { ICE, SUNLIGHT } from './floe.js';
 import { createPlace } from './kit.js';
 import party from './party.js';
@@ -16,12 +18,11 @@ export { freeScenery, lightScene } from './kit.js';
 /** @typedef {import('../../contracts.js').PlaceName} PlaceName */
 
 /** @type {Partial<Record<PlaceName, Place>>} */
-const PLACES = { floe, storm, party };
+const PLACES = { floe, bay, aurora, storm, party };
 
 /** The seas of the places that are not made yet: far and near. */
 const SEAS = {
-  slide: [0x3c8ec4, 0x8fd0ea], crystal: [0x14306a, 0x3467a8], bay: [0x1f7480, 0x6fbcb4],
-  aurora: [0x0c1a40, 0x26406e],
+  slide: [0x3c8ec4, 0x8fd0ea], crystal: [0x14306a, 0x3467a8],
 };
 
 /** @type {Map<PlaceName, Place>} */
