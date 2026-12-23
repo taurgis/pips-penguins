@@ -1,7 +1,7 @@
 /** The sizes of the figures: everybody fits on a spot beside the neighbours. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOCK, PIP, ballsOf } from '../../../src/render/swim/body.js';
+import { BLOCK, PIP, ballsOf, posture } from '../../../src/render/swim/body.js';
 import { COLUMN, ROW, planOf } from '../../../src/shared/floe.js';
 
 const reach = (balls, axis, sign) => Math.max(...balls.map((ball) => sign * ball[axis] + ball[3]));
@@ -18,6 +18,15 @@ test('two neighbours that stand still never touch, whoever they are', () => {
       assert.ok(reach(a, 2, 1) + reach(b, 2, -1) < ROW, 'one behind the other');
     }
   }
+});
+
+test('a lying penguin tips its head back and gets no longer for it', () => {
+  const balls = ballsOf(figures[1]);
+  const tipped = posture(balls, 'belly', 1.35);
+  assert.equal(tipped.length, balls.length);
+  assert.ok(Math.min(...tipped.map((ball) => ball[2])) < -0.3, 'the hat goes back');
+  assert.equal(posture(balls, 'stand', 1.35), balls);
+  assert.equal(posture(ballsOf(figures[5]), 'belly', 1.35), ballsOf(figures[5]), 'the sea elephant has its own head');
 });
 
 test('Pip is about as big as the start of a floe seat', () => assert.ok(reach(PIP, 1, 1) > 1.4));

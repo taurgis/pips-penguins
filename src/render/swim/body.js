@@ -16,14 +16,24 @@ const PENGUIN = [
   // the stroke of a flipper, forward and back
   [0.33, 0.3, 0.14, 0.09], [-0.33, 0.3, 0.14, 0.09], [0.33, 0.3, -0.14, 0.09], [-0.33, 0.3, -0.14, 0.09],
   [0.13, 0.05, 0.12, 0.1], [-0.13, 0.05, 0.12, 0.1],
+  // the beak when the head looks up
+  [0, 0.74, 0.21, 0.09],
 ];
 
 /** What a hat adds. The muffs are the widest thing, the party hat the highest. @type {Record<string, Balls>} */
 const HATS = {
   bobble: [[0, 0.8, 0, 0.26], [0, 1, 0, 0.12]],
   party: [[0, 0.9, 0, 0.17], [0, 1.08, 0, 0.1], [0, 1.22, 0, 0.07]],
-  muffs: [[0.33, 0.63, 0, 0.13], [-0.33, 0.63, 0, 0.13], [0, 0.85, 0, 0.12]],
-  top: [[0.15, 0.79, 0, 0.15], [-0.15, 0.79, 0, 0.15], [0, 0.95, 0, 0.21], [0, 1.02, 0, 0.17]],
+  muffs: [
+    [0.33, 0.63, 0, 0.13], [-0.33, 0.63, 0, 0.13], [0, 0.85, 0, 0.12],
+    // the discs when the head turns
+    [0.28, 0.63, 0.15, 0.09], [-0.28, 0.63, 0.15, 0.09], [0.28, 0.63, -0.15, 0.09], [-0.28, 0.63, -0.15, 0.09],
+  ],
+  top: [
+    [0.15, 0.79, 0, 0.15], [-0.15, 0.79, 0, 0.15], [0, 0.95, 0, 0.21], [0, 1.02, 0, 0.17],
+    // the brim in front and behind
+    [0, 0.8, 0.13, 0.11], [0, 0.8, -0.13, 0.11],
+  ],
   rainbow: [[0, 0.8, 0, 0.24], [0, 0.94, 0, 0.1]],
 };
 
@@ -34,7 +44,7 @@ const ELEPHANT = [
 ];
 
 /** The basket with fish. @type {Balls} */
-const BASKET = [[0, 0.2, 0, 0.34], [0, 0.45, 0, 0.26], [0, 0.6, 0, 0.14]];
+const BASKET = [[0, 0.25, 0, 0.33], [0, 0.45, 0, 0.26], [0, 0.6, 0, 0.14]];
 
 /** A frozen penguin in its cube of 0.84 wide, 1.02 high and 0.78 deep. @type {Balls} */
 const CUBE = [[0, 0.3, 0, 0.42], [0, 0.66, 0, 0.42]];
@@ -45,10 +55,43 @@ export const BLOCK = [[0, 0.22, 0, 0.42], [0, 0.55, 0, 0.36], [-0.14, 0.8, -0.06
 /** Pip sitting or standing on his small floe: about 1.55 high. @type {Balls} */
 export const PIP = [[0, 0.35, 0, 0.5], [0, 0.8, 0, 0.38], [0, 1.2, 0, 0.4]];
 
-/** @param {Figure} figure @param {boolean} [frozen] @returns {Balls} */
+/** Penguins, who have a head to tip back. @type {WeakSet<Balls>} */
+const HEADS = new WeakSet();
+/** @type {Map<string, Balls>} */
+const made = new Map();
+
+/** @param {Figure} figure @param {boolean} [frozen] @returns {Balls} always the same list for the same figure */
 export function ballsOf(figure, frozen = false) {
   if (figure.kind === 'elephant') return ELEPHANT;
   if (figure.kind === 'basket') return BASKET;
-  const body = [...PENGUIN, ...(HATS[figure.hat ?? ''] ?? [])];
-  return frozen ? [...body, ...CUBE] : body;
+  const key = `${figure.hat}${frozen}`;
+  let balls = made.get(key);
+  if (!balls) {
+    balls = [...PENGUIN, ...(HATS[figure.hat ?? ''] ?? []), ...(frozen ? CUBE : [])];
+    HEADS.add(balls);
+    made.set(key, balls);
+  }
+  return balls;
+}
+
+/** Lying on the ice or in the water a penguin looks ahead: the head, with its hat, tips back about
+ *  this height, by so much of the pitch of the body and at most so far. */
+const NECK = 0.56;
+const ABOVE = 0.6;
+const BACK = 0.55;
+const MOST = 0.8;
+
+/**
+ * The balls of a figure as it holds itself in a pose.
+ * @param {Balls} balls @param {Pose['how']} how @param {number} pitch @returns {Balls}
+ */
+export function posture(balls, how, pitch) {
+  if (!HEADS.has(balls) || pitch <= 0 || (how !== 'belly' && how !== 'swim' && how !== 'leap')) return balls;
+  const angle = Math.min(MOST, BACK * pitch);
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return balls.map((ball) => {
+    const [x, y, z, r] = ball;
+    if (y <= ABOVE) return ball;
+    return [x, NECK + (y - NECK) * c + z * s, z * c - (y - NECK) * s, r];
+  });
 }
