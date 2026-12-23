@@ -52,9 +52,18 @@ function draw(rnd, ideas, seed) {
   // somebody can lie on snow from the start
   if (snow.length && rnd() < 0.5) spots.unshift(snow[0]);
   const hats = 'rybg'.slice(0, 2 + int(3));
-  const count = Math.min(spots.length, 19, Math.round(size * (0.4 + rnd() * 0.35)));
+  let count = Math.min(spots.length, 19, Math.round(size * (0.4 + rnd() * 0.35)));
+  // Every other board has each hat three times or six, so that it can often be won. With a hole, one
+  // more. Without that, hardly one in a hundred can.
+  const fair = rnd() < 0.5;
+  const threes = [];
+  if (fair) {
+    while (threes.length + 3 <= count) threes.push(...Array(3).fill(hats[int(hats.length)]));
+    if (has('hole') && threes.length < count) threes.push(hats[int(hats.length)]);
+    count = threes.length;
+  }
   const penguins = shuffle(spots).slice(0, count);
-  for (const i of penguins) who[i] = hats[int(hats.length)];
+  penguins.forEach((i, n) => { who[i] = fair ? threes[n] : hats[int(hats.length)]; });
   if (has('rainbow')) for (let n = 1 + int(2); n > 0; n -= 1) who[penguins[int(count)]] = '*';
   if (has('frozen')) {
     for (let n = 1 + int(3); n > 0; n -= 1) {

@@ -29,9 +29,9 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `core/board.js` | `readLevel(level)` → size, floor, floes; `crewOf(level)`, `neighbours(level, spot)`, `keyOf(level, state)` |
 | `core/rows.js` | `rowsOf(level, state)`: every row of three or more |
 | `core/tip.js`, `core/slide.js` | `tipOf(level, state, out)` → tips and what holds each floe; `slideAll(level, state, tips)` → the slides |
-| `core/rules.js` | `start(level)` → `State`, `peek`, `moves(level, state)`, `act(level, state, move)` → `Turn`, `isWon` |
-| `core/solver.js` | `createStudy(level)` → `{ run(ms): boolean, plan(state), hopeless(state), wins(state, ahead), size, dead }`. It goes on where it stopped |
-| `core/session.js` | `createSession(level)` → `Session` |
+| `core/rules.js` | `start(level)` → `State`, `peek`, `moves(level, state)`, `act(level, state, move)` → `Turn`, `allowed`, `whyNot`, `isWon` |
+| `core/solver.js` | `createStudy(level, { walk })` → `{ run(ms): boolean, plan(state), hopeless(state), wins(state, ahead), fewest(state), size, dead }`. It goes on where it stopped. `walk: false`: Pip stays where the level puts him |
+| `core/session.js` | `createSession(level)` → `Session`. `help()` never moves Pip: at `{ walk, step: 2 }` the game calls `walk` |
 | `core/help.js` | `nextHelp(level, state, study, step)` → `Help`. Pip walks for it only when it cannot be done from where he stands |
 | `core/feats.js` | `FEATS`, `createVisit(level, { replay })`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |

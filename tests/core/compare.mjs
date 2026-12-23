@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as R from '../../docs/reference/rules/rules.mjs';
 import { old } from '../../docs/reference/rules/form.mjs';
 import { codesOf, readLevel } from '../../src/core/board.js';
-import { allowed, isWon } from '../../src/core/rules.js';
+import { allowed, isWon, peek, whyNot } from '../../src/core/rules.js';
 import { positions } from './boards.mjs';
 
 const WAY = { left: [-1, 0], right: [1, 0], back: [0, -1], front: [0, 1] };
@@ -36,7 +36,11 @@ export function compare(level) {
     const say = () => `level ${level.id} ${JSON.stringify(level.rows)} at ${codesOf(level, state)}`;
     const s = { ...reference, c: codesOf(level, state), ...(state.pip ? { pip: SIDE[state.pip] } : {}) };
     for (const [a, b] of readLevel(level).pairs) {
-      if (allowed(level, state, { a, b }) !== R.allowed(s, a, b)) assert.fail(`${say()}: whether ${a}-${b} counts`);
+      const counts = R.allowed(s, a, b);
+      if (allowed(level, state, { a, b }) !== counts) assert.fail(`${say()}: whether ${a}-${b} counts`);
+      const told = peek(level, state, a, b);
+      if (told.ok !== counts) assert.fail(`${say()}: what a finger that holds ${a}-${b} is told`);
+      if (!told.ok && (whyNot(level, state, a) ?? whyNot(level, state, b) ?? told.why) !== told.why) assert.fail(`${say()}: why ${a}-${b}`);
     }
     const theirs = R.moves(s);
     same(turns.map((t) => [t.move.a, t.move.b, t.move.pip ? SIDE[t.move.pip] : 0]), theirs.map((m) => [m.i, m.j, m.pip]), () => `${say()}: the swaps`);
@@ -51,6 +55,10 @@ export function compare(level) {
         same(link.slides.map((w) => [w.from, w.to, w.gone]), slide.went, () => `${say()}: who slides`);
         same(codesOf(level, link.state), slide.s.c, () => `${say()}: the floe after a link`);
       });
+      // the finger that holds is told the first step of this very turn
+      const told = peek(level, { ...state, pip: turn.links[0].state.pip }, turn.move.a, turn.move.b);
+      const first = turn.links[0];
+      same([sorted(told.out), told.tips, told.held], [sorted(first.out.map((who) => who.spot)), first.tips, first.held], () => `${say()}: the peek`);
       same(codesOf(level, turn.state), other.s.c, () => `${say()}: the floe afterwards`);
       same(turn.won, R.won(other.s), () => `${say()}: whether it is won`);
       same(isWon(level, turn.state), turn.won, () => `${say()}: isWon`);

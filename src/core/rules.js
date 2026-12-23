@@ -114,7 +114,7 @@ function link(/** @type {Floe} */ floe, /** @type {readonly number[]} */ codes, 
 }
 
 /** Everything that follows from a floe with a row on it. Without a row the list is empty. */
-export function chain(/** @type {Floe} */ floe, /** @type {readonly number[]} */ codes, /** @type {Side|null} */ pip) {
+function chain(/** @type {Floe} */ floe, /** @type {readonly number[]} */ codes, /** @type {Side|null} */ pip) {
   const links = [];
   let at = codes;
   // each link takes at least three penguins off the floe, so this ends

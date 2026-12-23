@@ -35,8 +35,9 @@ test('the simulated player, the dead share and the number of positions are those
 
 const SIDE = { left: -1, right: 1 };
 
-test('whether a position can still be won is what the reference says, on 1,500 random boards', () => {
-  for (let seed = 0; seed < 1500; seed += 1) {
+test('whether a position can still be won is what the reference says, on 5,000 random boards', () => {
+  let winnable = 0;
+  for (let seed = 0; seed < 5000; seed += 1) {
     const level = randomLevel(seed);
     const study = createStudy(level);
     const theirs = R.study(old(level));
@@ -46,9 +47,12 @@ test('whether a position can still be won is what the reference says, on 1,500 r
     assert.equal(study.dead, theirs.dead, `seed ${seed}: dead`);
     for (const { state } of all) {
       const s = { ...old(level), c: codesOf(level, state), ...(state.pip ? { pip: SIDE[state.pip] } : {}) };
-      assert.equal(study.hopeless(state), theirs.go(s).len >= 99, `seed ${seed} at ${s.c}`);
+      const lost = theirs.go(s).len >= 99;
+      if (study.hopeless(state) !== lost) assert.fail(`seed ${seed} at ${s.c}: hopeless is not ${lost}`);
+      if (!lost && state === all[0].state) winnable += 1;
     }
   }
+  assert.ok(winnable > 200, `${winnable} of the boards can be won`);
 });
 
 test('the answer is not there before the study is done, and it goes on where it stopped', () => {

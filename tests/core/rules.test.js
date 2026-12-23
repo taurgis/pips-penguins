@@ -119,3 +119,12 @@ test('the lean and the slide can be asked for by themselves', () => {
   assert.deepEqual(slid.slides, [{ id: 0, from: 3, to: 11, gone: false, floe: 0 }]);
   assert.equal(slid.state.spots[11], 0);
 });
+
+test('a sea elephant holds its side, and with two floes Pip holds only the floe he stands at', () => {
+  const heavy = level(['E....', '.....', '.....']);
+  assert.deepEqual(tipOf(heavy, start(heavy), [1, 6, 11]), { tips: [null], held: ['elephant'] });
+  assert.deepEqual(tipOf(heavy, start(heavy), [3, 8, 13]), { tips: ['left'], held: [null] });
+  const two = level(['......', '......'], { floes: 2, pip: 'left' });
+  assert.deepEqual(tipOf(two, start(two), [0, 6]), { tips: [null, null], held: ['pip', null] });
+  assert.deepEqual(tipOf(two, start(two), [3, 9]), { tips: [null, 'right'], held: [null, null] });
+});

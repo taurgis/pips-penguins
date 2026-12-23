@@ -17,7 +17,7 @@ import { findRows } from './rows.js';
  * where it stands now. `spots`: where those who will jump stand now.
  * @param {Level} level @param {State} state @param {Move} move
  */
-export function rowOfSwap(level, state, move) {
+function rowOfSwap(level, state, move) {
   const codes = codesOf(level, state);
   const after = codes.slice();
   [after[move.a], after[move.b]] = [codes[move.b], codes[move.a]];

@@ -23,7 +23,7 @@ function follow(session, say) {
 }
 
 test('following help from any position that can still be won wins', () => {
-  const boards = [...ALL, ...Array.from({ length: 600 }, (_, seed) => randomLevel(seed))];
+  const boards = [...ALL, ...Array.from({ length: 5000 }, (_, seed) => randomLevel(seed))];
   for (const level of boards) {
     const study = createStudy(level);
     for (const { state, turns } of positions(level)) {
