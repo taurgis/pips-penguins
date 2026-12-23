@@ -1,13 +1,13 @@
 /**
  * @file Pip's basket of fish: a woven tub with a handle and three fish across the top.
  * It stands on [0, 0, 0] and stays inside the balls of `render/swim/body.js`.
- * The fish are a mesh of their own, so that they can rattle.
+ * The fish hang on a bone of their own, so that they can rattle, and are drawn with the tub.
  */
 
-import { Group, Mesh } from 'three';
 import { DETAIL, blob, cyl, merge, ring, soft } from '../engine/geo.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
 import { INK } from '../../shared/colors.js';
+import { createJointed } from './jointed.js';
 
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 
@@ -67,33 +67,17 @@ function fish(d) {
   ];
 }
 
-/** One drawing with its ink line, two calls; one call where the engine hides the ink. */
-function outlined(parts, name) {
-  const geometry = merge(parts);
-  const mesh = new Mesh(geometry, plainMaterial);
-  mesh.name = name;
-  mesh.castShadow = true;
-  const line = new Mesh(geometry, actorInk);
-  line.name = `${name} ink`;
-  line.userData.ink = true;
-  mesh.add(line);
-  return mesh;
-}
-
-/** @param {QualityPreset} preset */
+/** One drawing with its ink line, two calls; one call where the engine hides the ink.
+ *  @param {QualityPreset} preset */
 export function createBasket(preset) {
   const d = DETAIL[preset];
-  const object = new Group();
-  object.name = 'fish basket';
-  const body = outlined(tub(d), 'basket');
-  const load = outlined(fish(d), 'basket fish');
-  object.add(body, load);
+  const drawn = createJointed([merge(tub(d)), merge(fish(d))], plainMaterial, 'basket');
+  drawn.mesh.castShadow = true;
+  drawn.also(actorInk, 'basket ink').userData.ink = true;
+  drawn.object.name = 'fish basket';
   return {
-    object,
-    fish: load,
-    dispose() {
-      body.geometry.dispose();
-      load.geometry.dispose();
-    },
+    object: drawn.object,
+    fish: drawn.bones[1],
+    dispose: drawn.dispose,
   };
 }

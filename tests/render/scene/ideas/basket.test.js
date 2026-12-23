@@ -39,6 +39,21 @@ test('the drawing stays inside the balls that the gap test measures', () => {
   }
 });
 
+test('at rest it costs no more than another idea: tub and fish are one drawing, so are the signs', () => {
+  const drawings = (object) => {
+    const found = [];
+    object.traverse((mesh) => { if (mesh.geometry) found.push(mesh); });
+    return found;
+  };
+  const tub = createBasket('high');
+  const goal = createGoal(1.8);
+  assert.equal(drawings(tub.object).filter((mesh) => !mesh.userData.ink).length, 1);
+  assert.equal(drawings(tub.object).length, 2, 'and its ink line');
+  assert.equal(drawings(goal.object).length, 1);
+  tub.dispose();
+  goal.dispose();
+});
+
 test('arrows and plank lie along the whole edge, between the rows, however deep the floe', () => {
   for (const rows of [2, 3, 4, 5]) {
     const deep = (rows * 1.2) / 2;

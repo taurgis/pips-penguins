@@ -5,11 +5,12 @@
  * stand do not hide them.
  */
 
-import { Group, Mesh, MeshBasicMaterial, Shape, ShapeGeometry } from 'three';
+import { Group, MeshBasicMaterial, Shape, ShapeGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paintAll } from '../engine/geo.js';
 import { ROW } from '../../shared/floe.js';
 import { INK } from '../../shared/colors.js';
+import { createJointed } from './jointed.js';
 
 /** How far they stick out from the edge of the ice: a diver comes no nearer to it than this. */
 export const REACH = 0.11;
@@ -78,11 +79,12 @@ export function createGoal(deep) {
   object.name = 'basket goal';
   const material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const at = goalPlaces(deep);
-  const arrows = new Mesh(merged(at.arrows.flatMap((z) => edged(ARROW, ORANGE).map((part) => part.translate(0, 0, z)))), material);
-  arrows.name = 'basket arrows';
-  const plank = new Mesh(merged([...edged(PLANK, WOOD), ...edged(FISH, '#2f7fb8', 0.012)].map((part) => part.translate(0, 0, at.plank))), material);
-  plank.name = 'basket plank';
-  object.add(plank, arrows);
+  const plank = merged([...edged(PLANK, WOOD), ...edged(FISH, '#2f7fb8', 0.012)].map((part) => part.translate(0, 0, at.plank)));
+  const row = merged(at.arrows.flatMap((z) => edged(ARROW, ORANGE).map((part) => part.translate(0, 0, z))));
+  // one drawing: the arrows nudge on a bone of their own
+  const drawn = createJointed([plank, row], material, 'basket signs');
+  const arrows = drawn.bones[1];
+  object.add(drawn.object);
   let lit = false;
   return {
     object,
@@ -98,8 +100,7 @@ export function createGoal(deep) {
       arrows.scale.x = glow ? 1.22 : 1;
     },
     dispose() {
-      arrows.geometry.dispose();
-      plank.geometry.dispose();
+      drawn.dispose();
       material.dispose();
     },
   };
