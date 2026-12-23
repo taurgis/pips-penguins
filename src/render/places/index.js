@@ -7,6 +7,8 @@
 
 import floe, { ICE, SUNLIGHT } from './floe.js';
 import { createPlace } from './kit.js';
+import party from './party.js';
+import storm from './storm.js';
 
 export { freeScenery, lightScene } from './kit.js';
 
@@ -14,12 +16,12 @@ export { freeScenery, lightScene } from './kit.js';
 /** @typedef {import('../../contracts.js').PlaceName} PlaceName */
 
 /** @type {Partial<Record<PlaceName, Place>>} */
-const PLACES = { floe };
+const PLACES = { floe, storm, party };
 
 /** The seas of the places that are not made yet: far and near. */
 const SEAS = {
   slide: [0x3c8ec4, 0x8fd0ea], crystal: [0x14306a, 0x3467a8], bay: [0x1f7480, 0x6fbcb4],
-  aurora: [0x0c1a40, 0x26406e], storm: [0x3d5a74, 0x7b98ac], party: [0x5a3f74, 0xc97f88],
+  aurora: [0x0c1a40, 0x26406e],
 };
 
 /** @type {Map<PlaceName, Place>} */
