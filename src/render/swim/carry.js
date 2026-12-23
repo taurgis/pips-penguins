@@ -30,7 +30,7 @@ const NEAR_OWN = 0.15;
 /** From one floe to the other the neighbour hops over the water, under the one that is carried. */
 const HOP = 0.28;
 /** Carried it hangs a little towards the viewer, so that it stays by the finger on the screen. */
-const NEARER = 0.45;
+const NEARER = 0.4;
 
 /** Seconds of the way up, of the way down to a spot that it only hangs over, and of the way across when no
  *  finger leads; and the most it goes, a second. */
@@ -52,6 +52,8 @@ const HANG = 0.75;
 /** Elastic: how far it goes along at most towards what cannot be done, and towards the edge. */
 const PULL = 0.75;
 const PULL_EDGE = 0.3;
+/** The same towards the front, where Pip's ears are. */
+const PULL_FRONT = 0.08;
 /** Who cannot be lifted only shivers: two neighbours have little more than this between them. */
 const STRAIN = 0.018;
 /** One step at most, in seconds. */
@@ -101,9 +103,10 @@ export function followGoal(stage, state, grip, { b, k, way, ok, go }) {
   const sideways = b === null ? Math.abs(u) > Math.abs(v) : Math.abs(dx) > 0.01;
   const [along, aside] = sideways ? [u, v] : [v, u];
   /** As shares of the way to a spot. */
-  const far = b === null ? elastic(along, PULL_EDGE) : ok ? k : elastic(k, PULL);
+  const edge = (/** @type {number} */ off, /** @type {boolean} */ front) => elastic(off, front && off > 0 ? PULL_FRONT : PULL_EDGE);
+  const far = b === null ? edge(along, !sideways) : ok ? k : elastic(k, PULL);
   // The nearer it is to the next spot, the less it strays from the line.
-  const stray = elastic(aside * (1 - ease((Math.abs(along) - Math.abs(aside)) / 0.45)), PULL_EDGE);
+  const stray = edge(aside * (1 - ease((Math.abs(along) - Math.abs(aside)) / 0.45)), sideways);
   const x = sideways ? (b === null ? far : far * dx) : stray;
   const z = sideways ? stray * ROW : (b === null ? far * ROW : far * dz);
   const friend = go && ok && b !== null && state.spots[b] !== null ? b : null;

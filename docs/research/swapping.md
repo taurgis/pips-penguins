@@ -30,7 +30,7 @@ No study was found of how the well-known matching games answer a finger, nor of 
 3. **One moment for everything.** From 0.45 of the way the neighbour walks under it to the free spot, the rings and the leaning floe come, and letting go does it. It stops at 0.3, so a finger that shakes or rolls as it comes off changes nothing. What you see is what you get.
 4. **At the new spot it hangs low,** right under the finger. So nobody behind it is hidden, and the board is what it will be.
 5. **A white ring** lies where it will come down.
-6. **What cannot be done pulls back** like elastic, at most 0.43 of the way, and the neighbour flaps because it has nowhere to go. The words come only after letting go, as before. What cannot be lifted (frozen, sea elephant, basket) only shivers.
+6. **What cannot be done pulls back** like elastic, at most 0.43 of the way, and the neighbour flaps because it has nowhere to go. The words come only after letting go, as before. What cannot be lifted (frozen, sea elephant, basket) only shivers. Towards the front it comes along least, because Pip's ears are there.
 7. **It comes down** with a small puff of snow. From two taps the whole swap takes 0.9 s (it was 0.36), so that a child can follow who goes where. The row is there to see for 0.1 s before it dives.
 8. **A picture earlier:** the first movement in a frame is told at once instead of in the next one.
 
