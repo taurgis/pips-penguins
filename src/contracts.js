@@ -141,12 +141,13 @@
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from
  * level to level. `front` gives what belongs to one level: the ice floes, one object each so that it
- * can lean, and the small floes for Pip. `sea`: the colours of its water. `steps`: `build`, in pieces.
+ * can lean, and the small floes for Pip. `sea`: the colours of its water. `ice`: of its ice. `steps`: `build`, in pieces.
  * Nothing of a place ever stands in the lane of the swimmers or in front of a hat.
  */
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(level: Level, plan: FloePlan, preset: QualityPreset): { object: any, floes: any[] },
  *              sea: { deep: number, shallow: number, light: number, wave?: number },
+ *              ice: { glow: number, top: string, rim: string, wall: string, foot: string },
  *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
 
 /**
