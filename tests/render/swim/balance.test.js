@@ -72,3 +72,15 @@ test('a turn takes hardly longer for it', (t) => {
   t.diagnostic(`a fall adds ${most.toFixed(2)} s at most`);
   assert.ok(most < 0.6, `${most}`);
 });
+
+test('a splash is not forgotten while a long turn is still to be played', () => {
+  const stage = stageOf(LEVELS[0]);
+  const swim = createSwim(stage.lane);
+  swim.settle([0], 0);
+  const at = swim.pose(0, 6);
+  swim.splash({ x: at.x, z: at.z, t: 6 });
+  const ducked = swim.pose(0, 6).under;
+  assert.ok(ducked > at.under);
+  swim.splash({ x: 100, z: 100, t: 18 });
+  assert.equal(swim.pose(0, 6).under, ducked);
+});

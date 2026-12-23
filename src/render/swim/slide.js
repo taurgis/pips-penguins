@@ -16,14 +16,17 @@ import { clamp, dip, ease, mix, reach, stand, turnTo } from './pose.js';
 /** As flat as a penguin lies on the ice. */
 const FLAT = 1.35;
 /** Seconds for the start of a slide, and more for every unit of the way. */
-const SETOFF = 0.22;
-const EACH = 0.11;
-const LATER = 0.035;
+const SETOFF = 0.38;
+const EACH = 0.19;
+/** In calm motion the same, at an even speed. */
+const SETOFF_CALM = 0.4;
+const EACH_CALM = 0.17;
+const LATER = 0.06;
 const AIR = 0.06;
 /** How far the head may go out over the edge of the ice. */
 const OVER_EDGE = 0.35;
 /** Into a hole. */
-export const SINK_S = 0.4;
+export const SINK_S = 0.6;
 const STEP = 0.01;
 /** From this pitch on a penguin counts as lying. */
 const LIES = 0.2;
@@ -103,7 +106,7 @@ export function planSlide(stage, link, { calm = false, frozen = link.state.ice, 
     const lead = last.get(line);
     const start = wait + LATER * order;
     order += 1;
-    const long = calm ? 0.25 + 0.1 * d : SETOFF + EACH * d;
+    const long = calm ? SETOFF_CALM + EACH_CALM * d : SETOFF + EACH * d;
     const own = (/** @type {number} */ t) => c0 + d * profile(clamp((t - start) / long), calm);
 
     // What stands further on in this line: somebody, a block, or the edge of the ice.
@@ -148,13 +151,13 @@ export function planSlide(stage, link, { calm = false, frozen = link.state.ice, 
     const pitchAt = (/** @type {number} */ t) => {
       if (!lies) return 0;
       const c = coordAt(t);
-      const wanted = FLAT * ease((t - start - 0.07) / 0.18) * ease((c1 - c) / 0.6);
+      const wanted = FLAT * ease((t - start - 0.12) / 0.3) * ease((c1 - c) / 0.6);
       let room = wall - c - AIR;
       if (lead && !(lead.gone && t > lead.under)) room = Math.min(room, lead.coordAt(t) + lead.backAt(t) - c - AIR);
       return Math.min(wanted, flattest(balls, room));
     };
     // turned towards the way while they slide, and back to the child once upright again
-    const turnedAt = (/** @type {number} */ t) => (lies && d ? (t < arrive ? ease((t - start) / 0.1) : 1 - ease((t - arrive) / 0.15)) : 0);
+    const turnedAt = (/** @type {number} */ t) => (lies && d ? (t < arrive ? ease((t - start) / 0.17) : 1 - ease((t - arrive) / 0.25)) : 0);
     const me = {
       c1, coordAt, under, gone: slide.gone,
       /** Where the back end is, seen from the feet: behind them. Turned away, a side sticks out. */

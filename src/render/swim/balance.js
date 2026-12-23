@@ -13,7 +13,7 @@ import { clamp, dip, ease, onFloe, stand, turnTo } from './pose.js';
 /** @typedef {{ x: number, z: number }} Lean */
 
 /** Seconds the floe leans before anybody slides: time to fight for balance. */
-export const HOLD_S = 0.16;
+export const HOLD_S = 0.3;
 /**
  * How far into the slope they lean: 1 is bolt upright while the floe is not. Sideways less, and all
  * at once: two that stand side by side have hardly any room between them.
@@ -23,13 +23,13 @@ const SIDEWAYS = 0.6;
 /** How far they rock to and fro while they fight for it: rows leave room for that, neighbours not. */
 const ROCK = 0.13;
 /** Those who stay lean into the slope this long, so that they are upright when a slider arrives. */
-const STAY_S = 0.3;
+const STAY_S = 0.5;
 
 /** A fall: flat by `DOWN`, getting up from `UP`, on the feet and turned back at `FALL_S`. */
-const TEETER = 0.18;
-const DOWN = 0.4;
-const UP = 0.66;
-export const FALL_S = 1;
+const TEETER = 0.32;
+const DOWN = 0.7;
+const UP = 1.15;
+export const FALL_S = 1.75;
 /** How flat somebody lies who fell. */
 const FLAT = 1.35;
 const STEP = 1 / 60;
@@ -47,7 +47,7 @@ const chance = (/** @type {number} */ a, /** @type {number} */ b) => {
 };
 
 /** To and fro, each at its own beat. */
-const rocking = (/** @type {number} */ t, /** @type {number} */ id) => Math.sin(t * (12 + chance(id, 3) * 4) + chance(id, 4) * 6.3) * ROCK;
+const rocking = (/** @type {number} */ t, /** @type {number} */ id) => Math.sin(t * (8 + chance(id, 3) * 3) + chance(id, 4) * 6.3) * ROCK;
 
 /**
  * The same pose as of one who fights for balance.
@@ -78,10 +78,10 @@ function fighting(pose, lean, into, aside, flap, rock) {
 export function teetering(pose, start, id, lean) {
   const late = chance(id, 1) * 0.05;
   return (t) => {
-    const coming = ease((t - late) / 0.12);
-    const going = 1 - ease((t - start) / 0.14);
-    const flap = coming * (1 - ease((t - start - 0.04) / 0.16));
-    return fighting(pose(t), lean(t), coming * going, ease(t / 0.14) * going, flap, rocking(t, id));
+    const coming = ease((t - late) / 0.2);
+    const going = 1 - ease((t - start) / 0.2);
+    const flap = coming * (1 - ease((t - start - 0.06) / 0.24));
+    return fighting(pose(t), lean(t), coming * going, ease(t / 0.22) * going, flap, rocking(t, id));
   };
 }
 
@@ -95,10 +95,10 @@ export function staying(standing, end, id, lean) {
   const late = chance(id, 1) * 0.07;
   const hard = 0.65 + chance(id, 2) * 0.35;
   return (t) => {
-    const coming = ease((t - late) / 0.12);
-    const going = 1 - ease((t - STAY_S) / 0.2);
-    const flap = coming * hard * (1 - ease((t - end + 0.2) / 0.2));
-    return fighting(standing, lean(t), coming * going, ease(t / 0.14) * going, flap, rocking(t, id));
+    const coming = ease((t - late) / 0.2);
+    const going = 1 - ease((t - STAY_S) / 0.3);
+    const flap = coming * hard * (1 - ease((t - end + 0.3) / 0.3));
+    return fighting(standing, lean(t), coming * going, ease(t / 0.22) * going, flap, rocking(t, id));
   };
 }
 
@@ -110,9 +110,9 @@ export function staying(standing, end, id, lean) {
 function falling(stage, id, standing, way) {
   const balls = stage.balls(id);
   return (t) => {
-    const pitch = FLAT * ease((t - TEETER) / (DOWN - TEETER)) * (1 - ease((t - UP) / (FALL_S - 0.08 - UP)));
+    const pitch = FLAT * ease((t - TEETER) / (DOWN - TEETER)) * (1 - ease((t - UP) / (FALL_S - 0.14 - UP)));
     const flat = pitch > 0.2;
-    const turned = ease((t - TEETER + 0.04) / 0.14) * (1 - ease((t - FALL_S + 0.16) / 0.16));
+    const turned = ease((t - TEETER + 0.07) / 0.24) * (1 - ease((t - FALL_S + 0.28) / 0.28));
     return stand({
       ...standing,
       y: flat ? Math.max(0, dip(posture(balls, 'belly', pitch), pitch) - 0.04) : 0,
@@ -120,7 +120,7 @@ function falling(stage, id, standing, way) {
       tilt: [pitch, 0],
       how: flat ? 'belly' : 'stand',
       k: flat ? clamp((t - TEETER) / (FALL_S - TEETER)) : 0,
-      wobble: ease(t / 0.1) * (1 - ease((t - TEETER) / 0.12)),
+      wobble: ease(t / 0.18) * (1 - ease((t - TEETER) / 0.2)),
     });
   };
 }

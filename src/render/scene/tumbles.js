@@ -11,7 +11,7 @@ import { placed } from '../swim/pose.js';
 const APART = 3;
 const LIKELY = 0.75;
 /** Seconds the stars stay after somebody hit the ice: lying, getting up, and a moment on its feet. */
-export const STARS_S = 2;
+export const STARS_S = 2.8;
 const STARS = 3;
 const ROUND = 0.3;
 const SIZE = 0.12;
@@ -104,7 +104,7 @@ export function createTumbles({ random = Math.random } = {}) {
       picture.poses.set(fallen.id, { ...pose, dizzy: much, look: undefined });
       const [[x, y, z]] = placed(HEAD, pose);
       for (let i = 0; i < STARS; i += 1) {
-        const a = age * 4.2 + (i * Math.PI * 2) / STARS;
+        const a = age * 3 + (i * Math.PI * 2) / STARS;
         turn.setFromEuler(euler.set(FACING, 0, a * 0.6));
         matrix.compose(
           spot.set(x + Math.cos(a) * ROUND, y + OVER + Math.sin(a * 2) * 0.03, z + Math.sin(a) * ROUND * 0.6),

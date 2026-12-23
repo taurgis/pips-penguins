@@ -31,6 +31,8 @@ const RISE = 0.45;
 /** Somebody coming down within this distance sends a swimmer under; all the way inside the inner one. */
 const DUCK_NEAR = 1.6;
 const DUCK_FAR = 2.1;
+/** A splash is remembered this long: a whole turn is planned ahead and then played, and nothing in it may be forgotten. */
+const KEPT_S = 30;
 
 /** How far under somebody who lands at `tau` = 0 is sent, 0 to 1. */
 const dip = (/** @type {number} */ tau) => (tau < -0.45 ? ease((tau + 0.8) / 0.35) : ease((0.95 - tau) / 0.45));
@@ -112,7 +114,7 @@ export function createSwim(lane, { calm = false } = {}) {
     /** The landings of the divers of a turn, so that whoever swims there goes under. */
     splash(/** @type {Landing} */ land) {
       landings.push(land);
-      landings = landings.filter((old) => old.t > land.t - 5);
+      landings = landings.filter((old) => old.t > land.t - KEPT_S);
     },
     get landings() { return landings; },
     /** @param {number} id @param {[number, number]} from where they went in @param {number} t when */

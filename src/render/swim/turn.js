@@ -19,8 +19,9 @@ import { timeline } from './timeline.js';
 
 /** Between the start of one diver and the next. */
 const NEXT = 0.08;
-const LEAN_S = 0.36;
-const LEVEL_S = 0.24;
+/** Seconds in which a floe tips, and comes level again. Slow enough for a child to see why they slide. */
+const LEAN_S = 0.6;
+const LEVEL_S = 0.4;
 /** From the last take-off to the floe starting to lean. */
 const TIP_AFTER = 0.1;
 /** How long a floe that stays level shows that. */

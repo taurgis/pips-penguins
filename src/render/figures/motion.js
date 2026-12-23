@@ -247,17 +247,17 @@ const POSES = {
  * @param {Shape} s @param {number} much 0 to 1
  */
 function wobbling(s, much, t, seed) {
-  const out = REST.spreadL + (SPREAD - REST.spreadL) * (0.75 + 0.25 * Math.sin(t * 9 + seed));
+  const out = REST.spreadL + (SPREAD - REST.spreadL) * (0.75 + 0.25 * Math.sin(t * 6 + seed));
   s.spreadL += (out - s.spreadL) * much;
   s.spreadR += (out - s.spreadR) * much;
-  const row = Math.sin(t * (13 + chance(seed, 5) * 3) + seed * 4) * STROKE * 0.85;
+  const row = Math.sin(t * (9 + chance(seed, 5) * 2) + seed * 4) * STROKE * 0.85;
   s.sweepL += (row - s.sweepL) * much;
   s.sweepR += (-row - s.sweepR) * much;
-  const wave = Math.sin(t * 15 + seed) * much;
+  const wave = Math.sin(t * 10 + seed) * much;
   s.footL = Math.max(0, wave) * 0.06 + s.footL * (1 - much);
   s.footR = Math.max(0, -wave) * 0.06 + s.footR * (1 - much);
-  s.tail = Math.sin(t * 11 + seed) * 0.5 * much + s.tail * (1 - much);
-  s.sway = Math.sin(t * 12 + seed * 2) * 0.03 * much + s.sway * (1 - much);
+  s.tail = Math.sin(t * 8 + seed) * 0.5 * much + s.tail * (1 - much);
+  s.sway = Math.sin(t * 8 + seed * 2) * 0.03 * much + s.sway * (1 - much);
   s.headYaw *= 1 - much;
   s.facePitch *= 1 - much;
   s.eyes += (1.2 - s.eyes) * much;
@@ -266,8 +266,8 @@ function wobbling(s, much, t, seed) {
 
 /** After a fall: the head goes round and the eyes are half shut. @param {Shape} s @param {number} much 0 to 1 */
 function dazed(s, much, t) {
-  s.headYaw += (Math.sin(t * 5.5) * 0.4 - s.headYaw) * much;
-  s.facePitch += (Math.max(FACE_UP, Math.cos(t * 5.5) * 0.16) - s.facePitch) * much;
+  s.headYaw += (Math.sin(t * 4) * 0.4 - s.headYaw) * much;
+  s.facePitch += (Math.max(FACE_UP, Math.cos(t * 4) * 0.16) - s.facePitch) * much;
   s.eyes += (0.35 - s.eyes) * much;
   s.beak += (0.25 - s.beak) * much;
 }

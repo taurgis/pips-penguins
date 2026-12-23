@@ -220,7 +220,7 @@ A play-time limit never stops a level. A break is only a nudge.
 - **Hats differ in shape and colour:** a red bobble hat, a yellow party hat, blue earmuffs, a green top hat, a rainbow hat. Scarves have the colour of the hat. In grey they still read, also lying on the belly.
 - The middle column is a little darker: there the floe stays level. With front and back there is a middle row too, on floes that have one.
 - Penguins are smaller than their spots, and the camera looks down steeply enough (about 56 degrees) that a hat never hides the penguin behind it.
-- Leaning is shown by the whole floe: the ice goes up on that side, water runs off, and only then the first one slides. It tips gently enough to be followed.
+- Leaning is shown by the whole floe: the ice goes up on that side, water runs off, and only then the first one slides. It tips, and they slide, slowly enough for a child to follow ([research/pace.md](research/pace.md)).
 - **Keeping their balance.** While the ice tips, everybody on it flaps, rocks and leans into the slope, each at its own beat. Who slides gives in and flops onto its belly.
 - **Now and then one falls.** Somebody who was going to stay flops flat, gets up again where it was, and stands there a moment with three little stars going round its head. Rarely: never on the first turn after the game is opened, never two turns in a row, at most one in a turn, and only where it touches nobody. It is funny, never sad: no sound of pain, nothing is lost, and the child did nothing wrong. It changes nothing in the rules, and a tap ends it like any movement.
 - **Every row in a chain sounds one step higher,** because the chain follows from the child's own swap. No fireworks that did not.
