@@ -7,10 +7,10 @@
 
 /** @type {import('../contracts.js').Level[]} */
 export const LEVELS = [
-  // Two keepers: the sleeper holds one side and Pip the other, so the floe does not tip once.
+  // A cup of penguins and the sleeper alone again: the jump on its side does nothing, and the one
+  // opposite tips the floe.
   { id: 101, place: 'bay', role: 'show', dots: 1,
-    rows: ['b...g', 'b...g', 'rbrgr', '.....', '.E...'],
-    pip: 'right',
+    rows: ['b...b', 'b...b', 'rbrbr', '.E...'],
     plan: [{ a: 10, b: 11 }, { a: 13, b: 14 }],
   },
 
