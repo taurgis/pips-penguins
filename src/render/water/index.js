@@ -1,28 +1,53 @@
 /**
- * @file The sea that hides what is under it. A stand-in from package A0, one flat
- * sheet; package G1 makes the water (docs/plan.md).
+ * @file The sea that hides what is under it (docs/architecture.md section 5):
+ * one sheet, rings where somebody comes down, and the shadows of who is under.
+ * The foam along the ice (`foam.js`) belongs to the floes of a level, so a
+ * place puts it into `front` (places/kit.js). `object` stands at the height of
+ * the sea; what is drawn on it takes x and z of the world.
  */
 
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
+import { Group } from 'three';
+import { tick } from './clock.js';
+import { foamLook } from './foam.js';
+import { createSheet } from './sheet.js';
+import { createRings, createUnder } from './splashes.js';
 
-/** @param {import('../../contracts.js').QualityPreset} _preset */
+/**
+ * @param {import('../../contracts.js').QualityPreset} _preset the sea is the same at every quality
+ * @returns {import('../../contracts.js').Water}
+ */
 export function createWater(_preset) {
-  const material = new MeshBasicMaterial({ color: 0x2f6ea5 });
-  const geometry = new PlaneGeometry(80, 80).rotateX(-Math.PI / 2);
   const object = new Group();
-  object.add(new Mesh(geometry, material));
+  object.name = 'water';
+  const sheet = createSheet();
+  const rings = createRings();
+  const under = createUnder();
+  object.add(sheet.mesh, under.mesh, rings.mesh);
+
   return {
     object,
-    /** @param {import('../../contracts.js').Place} place @param {number} height */
     look(place, height) {
-      material.color.set(place.sea.deep);
+      sheet.look(place.sea);
+      under.look(place.sea.deep);
+      foamLook(place.sea.shallow);
       object.position.y = height;
     },
-    /** @param {number} _dt */
-    update(_dt) {},
+    ring(x, z, size = 1) {
+      rings.add(x, z, size);
+    },
+    under: under.set,
+    get busy() { return rings.busy; },
+    update(dt, calm = false) {
+      tick(dt, calm);
+      rings.update();
+    },
     dispose() {
-      geometry.dispose();
-      material.dispose();
+      object.traverse((node) => {
+        const mesh = /** @type {any} */ (node);
+        mesh.geometry?.dispose();
+        mesh.material?.dispose();
+      });
+      object.removeFromParent();
     },
   };
 }

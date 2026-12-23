@@ -43,8 +43,8 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
 | `render/figures/index.js` | `createPenguins(crew, { preset })` → `Penguins`, `createMarks` (rings, the hand, the signs of help). No board logic |
 | `render/swim/index.js` | `createSwim(lane)`: who swims in which place, who ducks, where a diver lands. Numbers only, no Three.js |
-| `render/water/index.js` | `createWater(preset)`: the sea, its foam, splashes' rings; `look(place)`, `update` |
-| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
+| `render/water/index.js` | `createWater(preset)` → `Water`: the sea; `look(place, height)`, `ring` where somebody comes down, `under` for the shadows of who is under, `busy`, `update(dt, calm)`. The foam along the ice is part of a place's `front` |
+| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js`, its light included: the floe of a level sets it on the scene that draws it |
 | `render/guests/index.js` | `createGuest(name, { preset })` → `Guest`, `guestSteps(name, preset)` |
 | `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. The same five files as in the other Pip games |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
@@ -133,7 +133,7 @@ The names: `pip`, `snow`, `block`, `frozen`, `four`, `elephant`, `hole`, `rainbo
 
 The forms come with the code of Starfish (its `docs/architecture.md` section 3, "The idea on the board"). B1 adapts `BoardIdea` and writes it down here, ON the `CoachIdea`, T1 the `ToolIdea`. What stays the same: `name` and `uses(level)`, `steps` for what can be made ahead, `props` for things of its own, `dress` to change the picture on every frame out of the state, `turn` for its own moments in a turn. **A movement in `turn` ends when a finger does not wait. What it leaves behind has to come from the state.**
 
-Until its package is done, an idea is drawn by a plain stand-in from A0 (a grey block, a dark disc), so that a level with it can be played and tested.
+Until its package is done, an idea is drawn by a plain stand-in, so that a level with it can be played and tested. Those of what lies on the floe (snow, block, hole) are made by the place kit, a mesh named `stand-in <idea>` on each floe; the package of the idea takes it out.
 
 ## 4. Folders and import rules
 
@@ -194,7 +194,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 - **Penguins are the dearest thing here,** because there are up to 19, each drawn up to three times. One drawing for each kind of hat, or one for all of them, with a few numbers for each penguin: where, how it lies, flippers, blink. About 1,200 triangles a penguin on High, 700 on Balanced, 400 on Battery saver, hat and face included. No mesh for each penguin, and no new geometry while they move. Rounded boxes with few triangles look like pillows: use other shapes for Battery saver.
 - **The sea hides what is under it.** One sheet that you cannot see through. A swimmer below it is only a shadow and bubbles painted on the sheet. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
-- **Snow, mist and light bands** are painted in the sky and behind the floe. No layer of flakes over the whole screen.
+- **Snow, mist and light bands** are painted on the sea and behind the floe. The camera of the board looks down so steeply that no sky is in view. No layer of flakes over the whole screen.
 - **One guest acts at a time** in the colony; the others stand in a pose that breathes.
 
 **Quality "Auto"** as in Starfish: starts at Balanced on phones and tablets, steps down when two windows of 3 seconds stay under 26 frames a second, climbs only at a level load.

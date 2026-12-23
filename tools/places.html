@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2b98d0; font: 13px system-ui, sans-serif; }
+  #scene { width: 100%; height: 100%; display: block; }
+  form { position: fixed; bottom: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: rgb(0 0 0 / 0.55); color: #fff; }
+  output { flex-basis: 100%; }
+  body.bare form { display: none; }
+  body.grey #scene { filter: grayscale(1); }
+</style>
+</head>
+<body>
+<!--
+  A look at each place and its sea, for the one who builds them: `npm run dev`,
+  then /tools/places.html. It shows a level with its ice, penguins and Pip on the
+  sea, and counts what place, floes and sea add to a frame.
+  In the address: ?level=4&place=floe&quality=saver&lean=left&grey&calm&bare&lane&splash
+  (`level`: a number of the reference, `d37` for draft 37, or x91 for the example
+  of an idea; `lean`: left, right, back or front).
+-->
+<canvas id="scene"></canvas>
+<form>
+  <label>place <select name="place"></select></label>
+  <label>level <select name="level"></select></label>
+  <label>quality <select name="quality"><option>high</option><option selected>balanced</option><option>saver</option></select></label>
+  <label>lean <select name="lean"><option value="">level</option><option>left</option><option>right</option><option>back</option><option>front</option></select></label>
+  <label><input type="checkbox" name="grey"> grey</label>
+  <label><input type="checkbox" name="calm"> calm</label>
+  <label><input type="checkbox" name="lane"> lane</label>
+  <button type="button" name="splash">splash</button>
+  <output></output>
+</form>
+<script type="module">
+  import { Group, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
+  import { EXAMPLES, LEVELS } from '../docs/reference/rules/levels.mjs';
+  import drafts from '../docs/reference/level-variety/data/levels200.json';
+  import { crewOf } from '../src/core/board.js';
+  import { createEngine } from '../src/render/engine/Engine.js';
+  import { createPenguins } from '../src/render/figures/index.js';
+  import { createPip } from '../src/render/pip/Pip.js';
+  import { freeScenery, placeFor } from '../src/render/places/index.js';
+  import { createWater } from '../src/render/water/index.js';
+  import { PARTS } from '../src/shared/campaign.js';
+  import { leanOf, planOf, spotAt } from '../src/shared/floe.js';
+  import { createLane } from '../src/shared/lane.js';
+
+  const form = document.querySelector('form');
+  const out = document.querySelector('output');
+  const query = new URLSearchParams(location.search);
+
+  const levels = new Map([
+    ...LEVELS.map((level) => [String(level.id), level]),
+    ...EXAMPLES.map((level) => [`x${level.id}`, level]),
+    ...drafts.map((level) => [`d${level.id}`, level]),
+  ]);
+  for (const name of new Set(PARTS)) form.place.add(new Option(name));
+  for (const key of levels.keys()) form.level.add(new Option(key));
+  form.place.value = query.get('place') ?? 'floe';
+  form.level.value = query.get('level') ?? '4';
+  form.quality.value = query.get('quality') ?? 'balanced';
+  form.lean.value = query.get('lean') ?? '';
+  for (const name of ['grey', 'calm', 'lane']) form[name].checked = query.has(name);
+  document.body.classList.toggle('bare', query.has('bare'));
+
+  const engine = createEngine(document.getElementById('scene'), { quality: form.quality.value });
+  const pipSpot = new Vector3();
+  let made = null;
+
+  /** Looks down at 56 degrees and fits the ice and Pip between the buttons of a level. */
+  function frame(plan) {
+    const down = (56 * Math.PI) / 180;
+    const xs = [-plan.half[0], plan.half[0], ...Object.values(plan.seats).flatMap(([x]) => [x - plan.seat[0], x + plan.seat[0]])];
+    const zs = [-plan.half[1], plan.half[1], ...Object.values(plan.seats).map(([, z]) => z + plan.seat[1])];
+    const [west, east] = [Math.min(...xs) - 0.35, Math.max(...xs) + 0.35];
+    const [back, front] = [Math.min(...zs) - 0.35, Math.max(...zs) + 0.35];
+    const middle = new Vector3((west + east) / 2, 0, (back + front) / 2);
+    const corners = [west, east].flatMap((x) => [back, front].flatMap((z) => [new Vector3(x, 0, z), new Vector3(x, 1, z)]));
+    const { camera, width, height } = engine;
+    const [top, bottom] = [64, 96];
+    camera.setViewOffset(width, height, 0, (bottom - top) / 2, width, height);
+    const roomY = (height - top - bottom) / height;
+    let distance = 6;
+    for (;;) {
+      camera.position.set(middle.x, Math.sin(down) * distance, middle.z + Math.cos(down) * distance);
+      camera.lookAt(middle);
+      camera.updateMatrixWorld(true);
+      const fits = corners.every((corner) => {
+        pipSpot.copy(corner).project(camera);
+        return Math.abs(pipSpot.x) <= 1 && Math.abs(pipSpot.y - (bottom - top) / height) <= roomY;
+      });
+      if (fits || distance > 80) break;
+      distance += 0.25;
+    }
+  }
+
+  function show() {
+    if (made) {
+      for (const object of [made.scenery, made.front.object]) freeScenery(object);
+      made.penguins.dispose();
+      made.water.dispose();
+      made.pip.dispose();
+      engine.scene.remove(made.root);
+    }
+    engine.setQuality(form.quality.value);
+    const preset = form.quality.value;
+    const level = levels.get(form.level.value);
+    const place = placeFor(form.place.value);
+    const plan = planOf(level);
+    const root = new Group();
+    const scenery = place.build(preset);
+    const front = place.front(level, plan, preset);
+    const water = createWater(preset);
+    water.look(place, plan.water);
+    engine.setBackground(place.sea.deep);
+    const crew = crewOf(level);
+    const penguins = createPenguins(crew, { preset });
+    crew.forEach((figure, id) => {
+      const [x, z] = spotAt(level, figure.at);
+      penguins.set(id, { x, y: 0, z, turn: 0, how: 'stand', k: 0 });
+      penguins.freeze(id, level.rows.join('')[figure.at] !== level.rows.join('')[figure.at].toLowerCase() && figure.kind === 'penguin');
+    });
+    const pip = createPip({ preset });
+    const seat = plan.seats[level.pip ?? 'middle'] ?? plan.seats.middle;
+    pip.group.position.set(seat[0], 0, seat[1]);
+    const lane = createLane(plan);
+    const dots = new Group();
+    const dot = new SphereGeometry(0.1, 8, 6);
+    for (let i = 0; i < 160; i += 1) {
+      const mesh = new Mesh(dot, new MeshBasicMaterial({ color: 0xff3366 }));
+      const { x, z } = lane.at(0, (i / 160) * (lane.length / 0.7));
+      mesh.position.set(x, plan.water + 0.1, z);
+      dots.add(mesh);
+    }
+    dots.visible = form.lane.checked;
+    const figures = new Group();
+    figures.add(penguins.object, pip.group);
+    root.add(scenery, front.object, water.object, figures, dots);
+    engine.scene.add(root);
+    frame(plan);
+    made = { level, plan, root, scenery, front, water, penguins, pip, dots };
+    lean();
+    document.body.classList.toggle('grey', form.grey.checked);
+    count();
+  }
+
+  function lean() {
+    const { x, z } = leanOf(form.lean.value || null);
+    for (const floe of made.front.floes) floe.rotation.set(x, 0, z);
+  }
+
+  /** Somebody comes down on each side, and two swim under. */
+  function splash() {
+    const { water, plan } = made;
+    const far = plan.half[0] + 0.9;
+    water.ring(-far, -0.6, 1);
+    water.ring(far, 0.4, 1.3);
+    water.under([{ x: -far, z: 1.1, turn: 0, k: 1 }, { x: far, z: -1.2, turn: Math.PI, k: 1 }]);
+  }
+
+  /** What one frame costs, and what place, floes and sea add to it. */
+  function count() {
+    const draw = () => {
+      engine.renderer.info.reset();
+      engine.render(true);
+      return { ...engine.renderer.info.render };
+    };
+    splash();
+    made.water.update(0.1);
+    const dots = made.dots.visible;
+    made.dots.visible = false;
+    const all = draw();
+    const without = (objects) => {
+      for (const object of objects) object.visible = false;
+      const rest = draw();
+      for (const object of objects) object.visible = true;
+      return { calls: all.calls - rest.calls, triangles: all.triangles - rest.triangles };
+    };
+    const named = (name) => made.front.object.children.filter((child) => child.name === name);
+    const place = without([made.scenery, ...named('drift')]);
+    const floes = without(made.front.floes);
+    const sea = without([made.water.object, ...named('foam')]);
+    made.dots.visible = dots;
+    draw();
+    window.__places = { place, floes, sea, all: { calls: all.calls, triangles: all.triangles }, held: engine.renderer.info.memory.geometries };
+    out.textContent = ['place', 'floes', 'sea', 'all'].map((key) => `${key} ${window.__places[key].calls} calls, ${window.__places[key].triangles} triangles`).join('; ');
+  }
+
+  form.addEventListener('change', show);
+  form.splash.addEventListener('click', splash);
+  window.addEventListener('resize', () => { engine.resize(); show(); });
+  show();
+  if (query.has('splash')) splash();
+
+  let last = performance.now();
+  const tick = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    made.water.update(dt, form.calm.checked);
+    made.pip.update(dt);
+    engine.render(true);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  window.__ready = true;
+</script>
+</body>
+</html>
