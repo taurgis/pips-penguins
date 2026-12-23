@@ -125,8 +125,8 @@ Pip travels from the sunny sea to the big penguin party.
 | Ice grotto | `crystal` | 6-8 | Deep blue, crystals that give light | Drops and shining ice | `crystal` |
 | Whale bay | `bay` | 9-11 | Blue-green, morning mist | A whale comes up and blows | `bay` |
 | Northern lights | `aurora` | 12-15 | Dark, with green and purple bands | Stars and a quiet sea | `aurora` |
-| Snowstorm | `storm` | 16-17 | Grey-blue, with lanterns | Flakes behind and beside the floe | `storm` |
-| Penguin party | `party` | 18-20 | Evening red, garlands and small lamps | All friends look on | `party` |
+| Snowstorm | `storm` | 16-17 | Grey-blue, with lanterns | Flakes behind and beside the floe, lanterns afloat and one beside Pip, icicles | `storm` |
+| Penguin party | `party` | 18-20 | Evening red, garlands and small lamps | An emperor, Adélies, gentoos, a rockhopper and a sea elephant look on | `party` |
 
 - Snow, mist and light never come in front of a hat. The floe itself reads equally well everywhere.
 - Nothing stands in the lane of the swimmers.

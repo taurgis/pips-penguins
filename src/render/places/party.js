@@ -12,7 +12,7 @@ import { FAR } from './anchors.js';
 import { penguin, seaElephant } from './friends.js';
 import { smallFloe } from './kit.js';
 import {
-  alongRim, bob, createStirredPlace, placeOf, tag,
+  alongRim, bob, createStirredPlace, placeOf, stamp, tag,
 } from './moving.js';
 import { berg } from './shapes.js';
 
@@ -42,15 +42,27 @@ const POLE = '#6b4a63';
 
 const lit = (n) => (px, py, pz, nx, ny, nz, out) => out.setRGB(...BULBS[n % BULBS.length]);
 
-/** A lamp the size of a pea. */
-const bulb = (c, r, n, seg = [5, 3]) => blob({ c, r: [r, r, r], seg }, lit(n));
+/** A lamp the size of a pea, one unit wide, ready to be stamped. */
+const peas = new Map();
+function pea(n, seg) {
+  const key = `${n % BULBS.length} ${seg}`;
+  let made = peas.get(key);
+  if (!made) peas.set(key, made = blob({ c: [0, 0, 0], r: [1, 1, 1], seg }, lit(n)));
+  return made;
+}
+
+/** Lamps at [x, y, z, size], each colour in its turn from `first` on: one shape for each colour. */
+function bulbs(at, seg, first = 0) {
+  return BULBS.map((_, c) => at.filter((__, n) => (n + first) % BULBS.length === c))
+    .map((list, c) => (list.length ? stamp(pea(c, seg), list) : null))
+    .filter(Boolean);
+}
 
 /** Small lamps strung round the edge of a floe, under its top. */
 function lamps(floe, preset) {
   const spacing = preset === 'saver' ? 0.85 : 0.42;
-  return alongRim(floe, spacing).map(([x, z, nx, nz, n]) => bulb(
-    [x - nx * 0.06, -0.045, z - nz * 0.06], 0.072, n, preset === 'saver' ? [4, 2] : [5, 3],
-  ));
+  const at = alongRim(floe, spacing).map(([x, z, nx, nz]) => [x - nx * 0.06, -0.045, z - nz * 0.06, 0.072]);
+  return bulbs(at, preset === 'saver' ? [4, 2] : [5, 3]);
 }
 
 /** Two posts with a string that hangs through between them, with flags and lamps in turn. */
@@ -58,29 +70,31 @@ function garland(from, to, y, sag, count, d) {
   const at = (k) => [
     from[0] + (to[0] - from[0]) * k, y - sag * 4 * k * (1 - k), from[1] + (to[1] - from[1]) * k,
   ];
-  const parts = [from, to].flatMap(([x, z]) => [
-    cyl({ c: [x, (y + 0.05) / 2, z], r: 0.032, len: y + 0.05, sides: 5 }, POLE),
-    bulb([x, y + 0.08, z], 0.055, 1, d.tiny),
-  ]);
+  const parts = [from, to].map(([x, z]) => cyl({ c: [x, (y + 0.05) / 2, z], r: 0.032, len: y + 0.05, sides: 5 }, POLE));
+  const lights = [from, to].map(([x, z]) => [x, y + 0.08, z, 0.055]);
+  const flags = FLAGS.map(() => []);
   const turn = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
   const step = Math.hypot(to[0] - from[0], to[1] - from[1]) / count;
   for (let i = 0; i < count; i += 1) {
     const [a, b] = [at(i / count), at((i + 1) / count)];
     const [x, , z] = at((i + 0.5) / count);
     const tilt = Math.atan2(b[1] - a[1], step);
+    const mid = (a[1] + b[1]) / 2;
     parts.push(slab({
-      c: [x, (a[1] + b[1]) / 2, z], size: [Math.hypot(step, b[1] - a[1]) * 1.04, 0.018, 0.018], rot: [0, turn, tilt],
+      c: [x, mid, z], size: [Math.hypot(step, b[1] - a[1]) * 1.04, 0.018, 0.018], rot: [0, turn, tilt],
     }, POLE));
-    const hang = [x, (a[1] + b[1]) / 2, z];
-    if (i % 2) {
-      parts.push(bulb([hang[0], hang[1] - 0.05, hang[2]], 0.05, i >> 1, d.tiny));
-    } else {
-      const flag = cyl({ c: [0, -0.09, 0], r: 0.004, top: 0.085, len: 0.17, sides: 3 }, FLAGS[(i >> 1) % FLAGS.length]);
-      // A cone of three sides, pressed flat: a pennant.
-      parts.push(flag.scale(1, 1, 0.22).rotateY(turn).translate(...hang));
-    }
+    if (i % 2) lights.push([x, mid - 0.05, z, 0.05]);
+    else flags[(i >> 1) % FLAGS.length].push([x, mid, z]);
   }
-  return parts;
+  flags.forEach((list, n) => {
+    if (!list.length) return;
+    // A cone of three sides, pressed flat: a pennant.
+    const flag = cyl({ c: [0, -0.09, 0], r: 0.004, top: 0.085, len: 0.17, sides: 3 }, FLAGS[n]);
+    flag.scale(1, 1, 0.22).rotateY(turn);
+    parts.push(stamp(flag, list));
+    flag.dispose();
+  });
+  return [...parts, ...bulbs(lights, d.tiny)];
 }
 
 /** A garland on each of Pip's floes, behind him. */
@@ -131,10 +145,9 @@ function ringOfLamps(box, plan, preset) {
     const ring = new TorusGeometry(0.3, 0.05, 4, preset === 'saver' ? 8 : 14);
     ring.deleteAttribute('uv');
     ring.rotateX(Math.PI / 2).translate(x, plan.water + 0.04, z);
-    const bulbs = [0, 1, 2, 3, 4, 5].map((i) => bulb(
-      [x + Math.cos(i) * 0.3, plan.water + 0.12, z + Math.sin(i) * 0.3], 0.06, i + n, DETAIL[preset].tiny,
-    ));
-    return tag([paint(ring, '#fff4ef'), ...bulbs]).map((shape) => bob(shape, 30 + n));
+    const lights = bulbs([0, 1, 2, 3, 4, 5].map((i) => (
+      [x + Math.cos(i) * 0.3, plan.water + 0.12, z + Math.sin(i) * 0.3, 0.06])), DETAIL[preset].tiny, n);
+    return tag([paint(ring, '#fff4ef'), ...lights]).map((shape) => bob(shape, 30 + n));
   });
 }
 

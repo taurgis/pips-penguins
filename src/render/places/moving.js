@@ -12,7 +12,7 @@
  */
 
 import {
-  BufferAttribute, Mesh, MeshStandardMaterial,
+  BufferAttribute, BufferGeometry, Mesh, MeshStandardMaterial,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sway } from '../water/clock.js';
@@ -136,6 +136,34 @@ function face(geometry, angle) {
   return geometry;
 }
 
+/**
+ * Copies of one shape, one at each of `at`: [x, y, z, size]. Far quicker than
+ * building or cloning each of them, which a level with hundreds needs.
+ */
+export function stamp(shape, at) {
+  const geometry = new BufferGeometry();
+  const count = shape.attributes.position.count;
+  for (const [name, source] of Object.entries(shape.attributes)) {
+    const size = source.itemSize;
+    const list = new Float32Array(count * size * at.length);
+    for (let n = 0; n < at.length; n += 1) list.set(source.array, n * count * size);
+    geometry.setAttribute(name, new BufferAttribute(list, size));
+  }
+  const position = geometry.attributes.position.array;
+  const index = shape.index ? shape.index.array : Array.from({ length: count }, (_, i) => i);
+  const indices = new Uint32Array(index.length * at.length);
+  at.forEach(([x, y, z, k = 1], n) => {
+    for (let i = n * count * 3; i < (n + 1) * count * 3; i += 3) {
+      position[i] = position[i] * k + x;
+      position[i + 1] = position[i + 1] * k + y;
+      position[i + 2] = position[i + 2] * k + z;
+    }
+    for (let i = 0; i < index.length; i += 1) indices[n * index.length + i] = index[i] + n * count;
+  });
+  geometry.setIndex(new BufferAttribute(indices, 1));
+  return geometry;
+}
+
 /** Glues shapes into one. */
 function join(parts) {
   const list = parts.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()])));
@@ -252,21 +280,22 @@ export function createStirredPlace(recipe, { things, rim, more }, details) {
   const base = createPlace(recipe);
   /** The shapes of each quality, made once and copied to every level. */
   const made = new Map();
-  const shapes = (preset) => {
+  const shape = (preset, n) => {
     let list = made.get(preset);
-    if (!list) made.set(preset, list = things.map((thing) => prepare(thing.make(details[preset]), recipe.ice.glow)));
-    return list;
+    if (!list) made.set(preset, list = []);
+    list[n] ??= prepare(things[n].make(details[preset]), recipe.ice.glow);
+    return list[n];
   };
   return {
     ...base,
     *steps(preset) {
       yield* base.steps(preset);
-      yield () => { shapes(preset); };
+      for (let n = 0; n < things.length; n += 1) yield () => { shape(preset, n); };
     },
     front(level, plan, preset) {
       const front = base.front(level, plan, preset);
       if (rim) for (const floe of front.floes) addToIce(floe, rim(floe, preset), recipe.ice.glow);
-      front.object.add(afloat(things, shapes(preset), plan, more && ((box) => more(box, plan, preset))));
+      front.object.add(afloat(things, things.map((_, n) => shape(preset, n)), plan, more && ((box) => more(box, plan, preset))));
       return front;
     },
   };

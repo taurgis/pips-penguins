@@ -11,7 +11,7 @@ import {
 import { FAR } from './anchors.js';
 import { smallFloe } from './kit.js';
 import {
-  alongRim, bob, createStirredPlace, FALL, MOVE, tag,
+  alongRim, bob, createStirredPlace, FALL, MOVE, stamp, tag,
 } from './moving.js';
 import { berg, disc, random } from './shapes.js';
 
@@ -57,7 +57,7 @@ function lantern(d, x, z, phase, s = 1, light = 1) {
   ];
   const glass = [
     slab({ c: at(0.2, 0.93), size: size(0.025, 0.1, 0.025) }, '#33404c'),
-    cyl({ c: at(0.2, 0.86), r: 0.13 * s, top: 0.03 * s, len: 0.09 * s, sides: d.sides }, '#41546a'),
+    cyl({ c: at(0.2, 0.86), r: 0.11 * s, top: 0.03 * s, len: 0.09 * s, sides: d.sides }, '#41546a'),
     // Turned up far beyond white, so that it glows in the grey.
     cyl({ c: at(0.2, 0.66), r: 0.135 * s, top: 0.175 * s, len: 0.31 * s, sides: d.sides }, (px, py, pz, nx, ny, nz, out) => out.setRGB(1.9, 1.1, 0.12)),
     cyl({ c: at(0.2, 0.49), r: 0.145 * s, len: 0.04 * s, sides: d.sides }, '#41546a'),
@@ -123,10 +123,9 @@ const REACH = { x: 3, z: 3.4 };
  */
 function flakes(box, plan, preset) {
   const rnd = random(47);
-  const shape = new OctahedronGeometry(1);
-  shape.deleteAttribute('uv');
   const count = FLAKES[preset];
-  const list = [];
+  const at = [];
+  const falls = [];
   for (let i = 0; i < count; i += 1) {
     let x;
     let z;
@@ -137,13 +136,27 @@ function flakes(box, plan, preset) {
       x = (i % 2 ? 1 : -1) * (box.maxX + 0.15 + rnd() * REACH.x);
       z = box.minZ + rnd() * (plan.half[1] - box.minZ);
     }
-    const size = 0.026 + rnd() * 0.032;
-    const flake = shape.clone().scale(size, size, size).translate(x, plan.water + 0.06, z);
-    paint(flake, (px, py, pz, nx, ny, nz, out) => out.setRGB(1.25, 1.3, 1.4));
-    list.push(...tag([flake], { kind: MOVE.fall, amp: 0.3 + rnd() * 0.3, phase: rnd() * FALL }));
+    at.push([x, plan.water + 0.06, z, 0.026 + rnd() * 0.032]);
+    falls.push([0.3 + rnd() * 0.3, rnd() * FALL]);
   }
+  const shape = new OctahedronGeometry(1);
+  shape.deleteAttribute('uv');
+  paint(shape, (px, py, pz, nx, ny, nz, out) => out.setRGB(1.25, 1.3, 1.4));
+  bob(tag([shape], { kind: MOVE.fall })[0], -1);
+  const all = stamp(shape, at);
+  // Each falls at its own speed, from its own height, and turns about its own middle.
+  const move = all.attributes.move;
+  const lever = all.attributes.lever.array;
+  const each = shape.attributes.position.count;
+  falls.forEach(([speed, from], n) => {
+    for (let i = n * each; i < (n + 1) * each; i += 1) {
+      move.setZ(i, speed);
+      move.setW(i, from);
+      lever.fill(0, i * 3, i * 3 + 3);
+    }
+  });
   shape.dispose();
-  return list.map((flake) => bob(flake, -1));
+  return [all];
 }
 
 /** Icicles under the edge of a floe: three faces each. Battery saver makes do with fewer. */

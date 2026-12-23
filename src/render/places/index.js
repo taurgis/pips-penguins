@@ -1,7 +1,7 @@
 /**
  * @file The seven places of the journey. A place is a recipe for the kit (kit.js
  * says what it holds). To add one, write `<name>.js` as floe.js does and add it
- * to `PLACES`. Packages G2 to G4 make the other six; until then each of them
+ * to `PLACES`. Packages G2 to G4 make the other six; one that is not made yet
  * looks like the sunny floe in the colour of its own sea.
  */
 
