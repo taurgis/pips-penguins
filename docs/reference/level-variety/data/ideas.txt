@@ -1,0 +1,27 @@
+plain                boards   6443 solvable   14% needed    0%  wins: any   45% sees1   70% sees2   92%  thinking   20%  len 3.2 choice 3.1 dead   35% extra 1.2
+plain, full          boards   1545 solvable   27% needed    0%  wins: any   18% sees1   33% sees2   58%  thinking   75%  len 3.9 choice 4.9 dead   65% extra 2.7
+front and back       boards  13317 solvable   14% needed   48%  wins: any   43% sees1   69% sees2   91%  thinking   22%  len 3.1 choice 3.1 dead   36% extra 1.1
+front and back 5x5   boards   4279 solvable   21% needed   78%  wins: any   20% sees1   36% sees2   63%  thinking   66%  len 3.8 choice 3.7 dead   60% extra 2.3
+no tipping           boards  17665 solvable    0% needed   33%  wins: any   50% sees1   57% sees2   80%  thinking   41%  len 3.8 choice 4.3 dead   33% extra 1.0
+no tipping, full     boards   4760 solvable    1% needed   20%  wins: any   20% sees1   26% sees2   43%  thinking   93%  len 4.8 choice 6.5 dead   62% extra 2.5
+ice or odd shape     boards   9017 solvable    3% needed   21%  wins: any   34% sees1   59% sees2   87%  thinking   33%  len 3.2 choice 3.2 dead   44% extra 1.4
+hole, one too many   boards   6610 solvable    2% needed   68%  wins: any   26% sees1   42% sees2   75%  thinking   54%  len 2.8 choice 3.9 dead   57% extra 1.8
+snow patch           boards  12975 solvable    6% needed   22%  wins: any   35% sees1   60% sees2   87%  thinking   32%  len 3.2 choice 3.3 dead   43% extra 1.4
+sea elephant         boards  15768 solvable    2% needed   18%  wins: any   34% sees1   56% sees2   80%  thinking   35%  len 3.2 choice 3.4 dead   46% extra 1.5
+frozen penguins      boards  32845 solvable    3% needed   13%  wins: any   56% sees1   82% sees2   96%  thinking    7%  len 3.1 choice 2.1 dead   25% extra 0.7
+fits everywhere      boards  10429 solvable   12% needed    0%  wins: any   30% sees1   50% sees2   80%  thinking   48%  len 3.1 choice 3.8 dead   52% extra 1.7
+two floes 6x4        boards   6145 solvable    1% needed   27%  wins: any   26% sees1   36% sees2   57%  thinking   73%  len 4.1 choice 4.6 dead   54% extra 2.1
+basket               boards   8329 solvable    4% needed   11%  wins: any   35% sees1   58% sees2   86%  thinking   32%  len 3.0 choice 3.2 dead   46% extra 1.4
+Pip weighs too       boards   3232 solvable   16% needed   19%  wins: any   15% sees1   59% sees2   86%  thinking   36%  len 3.3 choice 6.3 dead   57% extra 2.9
+Pip weighs, full     boards   1062 solvable   37% needed   22%  wins: any    6% sees1   23% sees2   44%  thinking   89%  len 4.0 choice 9.9 dead   78% extra 5.4
+basket and Pip       boards   9769 solvable    8% needed   25%  wins: any    6% sees1   45% sees2   77%  thinking   59%  len 3.4 choice 6.4 dead   67% extra 3.8
+elephant and Pip     boards  10948 solvable    2% needed   20%  wins: any   15% sees1   40% sees2   77%  thinking   65%  len 3.3 choice 6.9 dead   62% extra 3.0
+fill 9 of 16         boards  54946 solvable    8% needed    0%  wins: any   88% sees1   97% sees2  100%  thinking    0%  len 2.5 choice 1.3 dead    6% extra 0.2
+fill 12 of 16        boards   4180 solvable   55% needed    0%  wins: any   22% sees1   46% sees2   77%  thinking   52%  len 2.8 choice 5.7 dead   64% extra 2.5
+fill 12 of 16, 3 hats boards   4646 solvable   19% needed    0%  wins: any   38% sees1   61% sees2   87%  thinking   31%  len 3.2 choice 3.9 dead   43% extra 1.4
+fill 15 of 25        boards   2244 solvable   12% needed    0%  wins: any   20% sees1   38% sees2   61%  thinking   63%  len 4.0 choice 4.1 dead   60% extra 2.4
+fill 18 of 25, 4 hats boards   2457 solvable    5% needed    0%  wins: any   17% sees1   27% sees2   42%  thinking   78%  len 5.0 choice 4.1 dead   66% extra 3.0
+fill 18 of 25, 3 hats boards   1165 solvable   21% needed    0%  wins: any    7% sees1   15% sees2   29%  thinking   95%  len 4.9 choice 5.1 dead   79% extra 4.2
+fill 9 of 12         boards  73804 solvable    6% needed    0%  wins: any   86% sees1   98% sees2  100%  thinking    0%  len 1.9 choice 1.5 dead    8% extra 0.2
+Pip + front/back     boards  10052 solvable   15% needed   51%  wins: any   22% sees1   55% sees2   83%  thinking   44%  len 3.2 choice 6.4 dead   54% extra 2.6
+basket + front/back  boards  16110 solvable    3% needed   55%  wins: any   36% sees1   62% sees2   87%  thinking   30%  len 2.9 choice 3.2 dead   44% extra 1.3

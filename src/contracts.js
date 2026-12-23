@@ -1,0 +1,298 @@
+/**
+ * @file Shared types and conventions (docs/architecture.md section 2).
+ * One package at a time owns this file (docs/plan.md, "Shared files"). A change is a small
+ * commit of its own, pushed before any code depends on it.
+ *
+ * The types are JSDoc only. Use them in a comment:
+ * `@param {import("./contracts.js").Level} level`
+ */
+
+/* ---------------------------------------------------------------- level data */
+
+/**
+ * A spot is one place on the floe, numbered row by row from the back left: `row * width + column`.
+ * World units, shared by the places, the board and the lane: the floe lies flat with its middle at
+ * [0, 0, 0]. x runs to the right, y up, z towards the viewer. Columns are 1 apart, rows 1.2.
+ */
+/** @typedef {number} Spot */
+/** @typedef {'left'|'right'} Side */
+/** Which way a floe leans. `null`: it stays level. */
+/** @typedef {Side|'front'|'back'|null} Tip */
+
+/** The seven places, in the order of the journey. Also the names of their tunes. */
+/** @typedef {'floe'|'slide'|'crystal'|'bay'|'aurora'|'storm'|'party'} PlaceName */
+/** Names from shared/guests.js, which says which part brings each of them to the colony. */
+/** @typedef {string} GuestName */
+/** The hats, each with a colour and a shape of its own. `rainbow` fits in every row. */
+/** @typedef {'bobble'|'party'|'muffs'|'top'|'rainbow'} Hat */
+
+/** The child swaps two neighbours; `a` is always the lower number. `pip`: the side where Pip has to
+ *  stand for it, only in levels where he can walk. Walking itself is free and is never a move. */
+/** @typedef {{ a: Spot, b: Spot, pip?: Side }} Move */
+
+/** @typedef {'show'|'use'|'twist'|'choice'|'breather'|'think'|'peak'|'feast'} Role */
+
+/**
+ * What a level teaches (docs/onboarding.md). `idea`: what the save keeps the help for ('row', 'tip',
+ * 'order', 'middle', 'party', then one for each later idea). `say` and `win`: message keys of Pip's
+ * line at the start and when it is solved; without them the words of the idea count. `hand`: a hand
+ * shows the first swipe at once, and the child makes it.
+ */
+/** @typedef {{ idea: string, say?: string, win?: string, hand?: true }} Lesson */
+
+/**
+ * `rows`: who stands where, one text for each row, the back row first, one letter for each spot.
+ *   `.` nobody · `r` red bobble hat · `y` yellow party hat · `b` blue earmuffs · `g` green top hat ·
+ *   `*` rainbow hat · a capital `R Y B G` the same penguin, frozen · `E` sea elephant · `F` fish basket
+ * `floor`: what lies there, in the same form; left out when all of it is plain.
+ *   `.` plain · `x` no floe here, only at a corner; its edge stops everybody · `#` ice block ·
+ *   `o` hole · `~` fresh snow
+ * `four`: the floe also leans to the front and the back. `floes`: two floes of the same width, each
+ * leans by itself. `pip`: Pip can walk, and this is where he stands at the start. `goal`: the side
+ * where the basket has to end. `plan`: a shortest way; the checker proves it. `role` is the place in
+ * the rhythm of ten, `dots` how much thinking it asks (docs/level-plan.md).
+ */
+/** @typedef {{ id: number, place: PlaceName, rows: string[], floor?: string[],
+ *              four?: true, floes?: 2, pip?: Side, goal?: Side,
+ *              plan: Move[], role: Role, dots: 1|2|3, lesson?: Lesson }} Level */
+
+/* ---------------------------------------------------------------- the rules */
+
+/** Everybody who is on the floe when the level opens, in the order of the spots (`crewOf(level)`).
+ *  Their number is their name for the whole level, so that the picture knows who is who. */
+/** @typedef {{ kind: 'penguin'|'elephant'|'basket', hat?: Hat, at: Spot }} Figure */
+
+/** One position. Never changed in place. `spots[i]`: the number of the figure there, or null. A
+ *  penguin that stands nowhere swims. `ice`: the figures that are still frozen. `pip`: where he
+ *  stands, or null in a level where he cannot walk. Two penguins with the same hat are the same to
+ *  the rules: `keyOf` looks at hats and not at numbers, and leaves Pip out, because walking is free. */
+/** @typedef {{ spots: (number|null)[], ice: number[], pip: Side|null }} State */
+
+/**
+ * One step of a chain. `rows`: the rows of three or more, `out`: everybody in them, once each, in the
+ * order in which they dive. `thaw`: the figures that melt free beside them. For each floe: `tips`, the
+ * way it leans, and `held`, why it stays level ('middle': as many from both sides or only from the
+ * middle). `slides`: who slides from where to where, the first one in the way of the slide first.
+ * `gone`: into the sea through a hole. `state`: afterwards..
+ */
+/** @typedef {{ rows: Spot[][], out: { id: number, spot: Spot, floe: number }[], thaw: number[],
+ *              tips: Tip[], held: ('middle'|'pip'|'elephant'|null)[],
+ *              slides: { id: number, from: Spot, to: Spot, gone: boolean, floe: number }[],
+ *              state: State }} Link */
+
+/** Everything one swap does (`core/rules.js`). The board plays it, the help, the coach, the clever
+ *  moments and the level tools read it, so they can never disagree. */
+/** @typedef {{ move: Move, before: State, state: State, links: Link[], won: boolean }} Turn */
+
+/** Why a swap is not possible. 'same': two equal hats. 'row': it makes no row of three. The others:
+ *  one of the two cannot be moved by hand. */
+/** @typedef {'same'|'row'|'frozen'|'elephant'|'basket'|'block'|'hole'|'edge'} Why */
+
+/** What a swap would do, for the finger that holds a penguin halfway: who would jump, and which way
+ *  each floe would lean. Only the first step of a chain: the rest is for the child to find. */
+/** @typedef {{ ok: true, out: Spot[], tips: Tip[], held: Link['held'] } | { ok: false, why: Why }} Peek */
+
+/**
+ * Pip's help, one step further each time. 1: these can jump together. 2: this penguin has to move.
+ * 3: the swap itself, which the board then plays. `walk`: Pip has to stand on the other side first; at
+ * the next step he goes there. `back`: it cannot be won from here, so the help is a step back.
+ */
+/** @typedef {{ step: 1, spots: Spot[], hat: Hat } | { step: 2, spot: Spot } | { step: 3, move: Move }
+ *            | { walk: Side, step: 1|2 } | { back: true }} Help */
+
+/**
+ * One level being played (`core/session.js`). `peek` and `why` ask and change nothing. `play` answers
+ * null when the swap is not allowed. `walk`: Pip goes to that side, false when he cannot. `undo` takes
+ * back one swap, without limit, with Pip where he stood; walking alone is no step. `again` puts
+ * everything back to the start and can itself be undone. `hopeless`: it cannot be won from here,
+ * wherever Pip stands. `because`: the idea that needs its own words for that ('hole', 'basket'), else
+ * null. `look(ms)` works on the answer for at most that long and says whether it is there; `hopeless`
+ * is null until then. `best`: the first move of a shortest way.
+ */
+/** @typedef {{ level: Level, crew: readonly Figure[], readonly state: State, readonly solved: boolean,
+ *              peek(a: Spot, b: Spot): Peek, why(spot: Spot): Why|null,
+ *              play(move: Move): Turn | null, walk(side: Side): boolean, undo(): boolean, again(): boolean,
+ *              look(ms: number): boolean, readonly hopeless: boolean|null, readonly because: string|null,
+ *              best(): Move|null, help(): Help, readonly helped: number, readonly turns: number,
+ *              readonly backs: number, readonly canUndo: boolean }} Session */
+
+/* ---------------------------------------------------------------- the picture */
+
+/** @typedef {'high'|'balanced'|'saver'} QualityPreset */
+
+/** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `nextLevel` is the one
+ *  moment at which automatic quality may go up. `render(false)` is a picture at the resting rate.
+ *  `warm(part)` draws one mesh into a single pixel, so that the first real picture finds it ready. */
+/** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
+ *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
+ *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
+ *   setBackground(color: number): void, warm(part: any): void,
+ *   render(lively?: boolean): void, dispose(): void }} Engine */
+
+/** How big the floe of a level is, in world units, and what lies around it. `half`: half of the
+ *  whole ice, width and depth. `seats`: where Pip can stand, by side, or `middle`. `water`: how high the
+ *  sea stands, under 0. All of it from `shared/floe.js`, so that rules, lane, place and board agree. */
+/** @typedef {{ half: [number, number], seats: { left?: [number, number], right?: [number, number], middle?: [number, number] },
+ *              floes: { middle: number, half: number }[], water: number }} FloePlan */
+
+/**
+ * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from
+ * level to level. `front` gives what belongs to one level: the ice floes, one object each so that it
+ * can lean, and the small floes for Pip. `sea`: the colours of its water. `steps`: `build`, in pieces.
+ * Nothing of a place ever stands in the lane of the swimmers or in front of a hat.
+ */
+/** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
+ *              front(level: Level, plan: FloePlan, preset: QualityPreset): { object: any, floes: any[] },
+ *              sea: { deep: number, shallow: number, light: number, wave?: number },
+ *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
+
+/**
+ * The lane of the swimmers (`shared/lane.js`), pure numbers: `createLane(plan)`. One closed way round
+ * the floe and Pip with `places` fixed places in it, always more than there are penguins. `at(place, t)`
+ * is where that place is at time `t`; `ahead` gives the direction. `free(taken, from, t)`: the free
+ * place nearest to a point. `landings(tip)`: points where a diver may come down on that side, all of
+ * them inside the lane.
+ */
+/** @typedef {{ length: number, places: number, at(place: number, t: number): { x: number, z: number, ahead: number },
+ *              free(taken: number[], from: [number, number], t: number): number,
+ *              landings(side: Tip): [number, number][] }} Lane */
+
+/**
+ * All penguins of a level in one drawing (`render/figures/penguins.js`): `createPenguins(crew, { preset })`.
+ * `set` places one of them for this picture, by the number of the figure. `how`: 'stand', 'held' (lifted
+ * by a finger), 'belly' (head to where it slides), 'dive', 'swim' or 'leap'; `k` runs from 0 to 1 within
+ * it, `turn` is the angle about the upright. `under`: how far it has gone below the water.
+ */
+/** @typedef {{ x: number, y: number, z: number, turn: number, how: 'stand'|'held'|'belly'|'dive'|'swim'|'leap',
+ *              k: number, tilt?: [number, number], under?: number, look?: [number, number] }} Pose */
+/** @typedef {{ object: any, set(id: number, pose: Pose): void, update(dt: number, calm: boolean): void,
+ *              dispose(): void }} Penguins */
+
+/** @typedef {'step'|'hop'|'call'|'splash'|'grunt'|'chick'} GuestSound */
+/**
+ * Somebody who lives in the colony (`render/guests/<name>.js`): `createGuest(name, { preset })`. `pose`
+ * sets everything from the time alone, so it can be stopped, skipped and replayed. 'live': about its
+ * day. 'act': what it does at a tap, ready at `long`. 'arrive': out of the sea on to the island. 'pass':
+ * by the start screen; not every kind has it. With `calm` it does not travel: it is simply there.
+ */
+/** @typedef {{ object: any, long: number, sounds: [number, GuestSound][],
+ *              pose(what: 'live'|'act'|'arrive'|'pass', t: number, calm?: boolean, dir?: number): void,
+ *              dispose(): void }} Guest */
+
+/** Space in CSS pixels that the buttons take, which the camera keeps free. */
+/** @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
+/** A point in viewport CSS pixels, like `event.clientX` and `clientY`. */
+/** @typedef {{ x: number, y: number }} ScreenPoint */
+
+/** What a finger can land on: a spot, or Pip. `side`: his empty small floe, or the one he is on. */
+/** @typedef {{ spot: Spot } | { pip: Side|null }} Target */
+
+/** Moments the board reports while a turn plays, so that sound stays in step with the picture. `row`
+ *  counts the rows of this chain from 1: each one sounds a step higher. 'dive' is one penguin that
+ *  jumps, 'splash' one that comes down, 'slide' the start of a slide, 'bump' somebody that comes to rest. */
+/** @typedef {'pick'|'swap'|'row'|'dive'|'splash'|'tip'|'slide'|'bump'|'level'|'thaw'|'hole'|'snow'|'block'|'heavy'|'basket'|'rainbow'|'walk'|'leap'} Cue */
+/** @typedef {{ row?: number, spot?: Spot, hat?: Hat, floe?: number, tip?: Tip, count?: number }} CueDetail */
+
+/** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'|'wave'|'shake'|'heave'} PipMood */
+
+/** Pip as a figure (`render/pip/Pip.js`): `createPip({ preset })`, the same in every Pip game.
+ *  `look`: he turns his head to this point of the world, and `point` points there; null lets him look
+ *  round by himself. `hop`: one hop on top of any mood. `say`: his mouth moves for so many seconds.
+ *  `heave`: he holds the floe down. `busy`: he needs every frame now; waiting does not. */
+/** @typedef {{ group: any, setPose(mood: PipMood|null): void, perk(): void, setCalm(calm: boolean): void,
+ *              look?(at: [number, number, number]|null): void, hop?(height: number): void,
+ *              say?(seconds: number): void, readonly busy?: boolean, update(dt: number): void, dispose(): void }} PipFigure */
+
+/**
+ * Made by `render/scene/BoardScene.js`: `createBoard(engine)`.
+ * `load` shows a level in a state. `show` goes to another state without a story, for a step back.
+ * `play` plays a turn and resolves when everything stands still. `finish` puts everything where the
+ * state says, at once, and the promise of `play` resolves: a finger that lands while something still
+ * moves is answered straight away.
+ * `pick` rings a spot, null none. `hold` lifts `a` towards `b` as far as `k` (0 to 1), with what `peek`
+ * says: rings where they would jump, and the floe that already leans a little; `let` puts it back.
+ * `refuse`: a small shake of what cannot be done. `walk`: Pip hops to his other floe.
+ * `at`: what is under the finger, the nearest one within reach. `help` points until null. `hand`
+ * shows a finger that swipes from `a` to `b` until null.
+ * `party`: everybody swims and leaps. `arrive` brings a new level in, within 0.45 s. `rest` ends a part.
+ * `prepare` does ahead what the first level needs, in steps of at most 50 ms; `ahead` the same for a
+ * place or a level that is to come, without showing it. `rehearse`, only under a cover: draw it once.
+ * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when `calm`.
+ * Any movement the board cannot see for itself asks for frames with `stir`.
+ */
+/** @typedef {{
+ *   load(level: Level, state: State, place: Place): void, show(state: State): void,
+ *   play(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, finish(): void,
+ *   pick(spot: Spot|null): void, hold(a: Spot, b: Spot, k: number, peek: Peek): void, let(): void,
+ *   refuse(what: { a: Spot, b?: Spot, why: Why }): void, walk(side: Side): Promise<void>,
+ *   at(x: number, y: number): Target | null, help(help: Help | null): void,
+ *   hand(at: { a: Spot, b: Spot } | Target | null): void, party(): void,
+ *   arrive(newPlace?: boolean): Promise<void>, rest(): Promise<void>,
+ *   screenOf(what: Target): ScreenPoint, readonly step: number,
+ *   prepare(level: Level, place: Place): Iterable<() => unknown>,
+ *   ahead(place: Place, level?: Level): Iterable<() => unknown>,
+ *   rehearse(level: Level, state: State, place: Place): Iterable<() => unknown>,
+ *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
+ *   pipMood(mood: PipMood): void, update(dt: number): void,
+ *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
+ * }} Board */
+
+/** Made by `input/SwipeInput.js`: `createSwipeInput(canvas, handlers)`. One finger, others are ignored.
+ *  `onMove` only after it moved 14 CSS pixels, once a frame. `onCancel`: the system took the finger.
+ *  The keyboard uses the same calls: arrows walk along `stops`, Enter or space picks, then an arrow
+ *  swaps. `onWalk`: the key W. */
+/** @typedef {{ onDown(x: number, y: number): void, onMove(x: number, y: number): void,
+ *              onUp(x: number, y: number, moved: boolean): void, onCancel(): void,
+ *              stops(): ScreenPoint[], onWalk(): void, onBack(): void }} SwipeHandlers */
+/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} SwipeInput */
+
+/** The start screen's Pip and the colony, in one canvas (`render/stage/StageView.js`).
+ *  `showPip`: Pip on his floe in the light of `place`, with up to three guests. `showColony`: the
+ *  island with all of them and the treasures (names of core/feats.js); `arriving` climbs out of the sea.
+ *  `at`: the guest or `treasure:name` under a finger. `act`: that one does something of its own.
+ *  `resize(room)`: with `room`, in CSS pixels of the canvas, the canvas is the whole start screen: Pip
+ *  keeps to `room` and penguins swim past in the open water, one at a time. `update` makes what a screen
+ *  needs, one small step at a time, before anything moves; `settled`: everything has come in. */
+/** @typedef {{ showPip(place: PlaceName, guests?: GuestName[]): void,
+ *              showColony(colony: { guests: GuestName[], treasures: string[], arriving?: GuestName }): void,
+ *              at(x: number, y: number): string | null, act(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
+ *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void,
+ *              resize(room?: { x: number, y: number, width: number, height: number } | null): void,
+ *              readonly lively: boolean, readonly settled: boolean }} StageView */
+
+/* ---------------------------------------------------------------- the screens */
+
+/* Written in contracts/screens.js. Each name is imported from here. */
+/** @typedef {import('./contracts/screens.js').Earned} Earned */
+/** @typedef {import('./contracts/screens.js').Rest} Rest */
+/** @typedef {import('./contracts/screens.js').PlayCallbacks} PlayCallbacks */
+/** @typedef {import('./contracts/screens.js').PlayUi} PlayUi */
+/** @typedef {import('./contracts/screens.js').HomeCallbacks} HomeCallbacks */
+/** @typedef {import('./contracts/screens.js').SettingsCallbacks} SettingsCallbacks */
+/** @typedef {import('./contracts/screens.js').PromptCallbacks} PromptCallbacks */
+/** @typedef {import('./contracts/screens.js').Prompts} Prompts */
+/** @typedef {import('./contracts/screens.js').Screen} Screen */
+/** @typedef {import('./contracts/screens.js').InstallWay} InstallWay */
+
+/* ---------------------------------------------------------------- sound */
+
+/** @typedef {{ canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
+ *              speak(text: string): void, stop(): void }} Reader */
+
+/** @typedef {Cue|'no'|'stuck'|'solved'|'colony'|'treasure'|'undo'|'button'|`guest-${GuestSound}`} SoundName */
+
+/**
+ * Made by `audio/index.js`: `createAudio()`. `keep`: play it when a sleeping context wakes, within a
+ * second. `then`: what Pip says after the effect. Pip never talks over 'row', 'solved', 'colony' and
+ * 'treasure'. `row` lifts 'row' and 'splash' a step of the scale of the theme that plays.
+ */
+/** @typedef {{
+ *   unlock(): void, setMuted(muted: boolean): void,
+ *   setVolumes(volumes: { master: number, music: number, sfx: number }): void,
+ *   scene(name: 'menu'|PlaceName): void,
+ *   sfx(name: SoundName, detail?: { row?: number, hat?: Hat, count?: number, keep?: boolean,
+ *       then?: { text: string, mood?: PipMood } }): void,
+ *   pipSay(text: string, mood?: PipMood): void, suspend(): void, resume(): void
+ * }} Audio */
+
+export {};
