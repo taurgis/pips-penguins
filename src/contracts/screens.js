@@ -59,14 +59,14 @@
  *  `refused`: a swap that is not possible, and why. `hopeless`: it cannot be won from here, and which
  *  idea has its own words for that. `partying`: everybody swims, the buttons make room. `covers`: what
  *  a card takes of the screen that the board must stay clear of. In `solved`, `last`: nothing comes
- *  after this level. `more`: but the journey goes on in a later version. `other`: another open level.
+ *  after this level. `other`: another open level.
  *  `askPip`: a tap on Pip where he cannot walk, which is the help button with his words. */
 /** @typedef {{
  *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
  *   sync(state: { canUndo: boolean, pip: Side|null, left: number }): void,
  *   held(peek: Peek | null): void, turned(turn: Turn, seenBefore: boolean): void, walked(side: Side): void,
  *   refused(why: Why): void, hopeless(on: boolean, because?: string|null): void, partying(on: boolean): void,
- *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null, more?: boolean }): void,
+ *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null }): void,
  *   pipSays(key: string, mood?: PipMood): void, pipSaysAfter(key: string, mood?: PipMood): void,
  *   pipAt(point: ScreenPoint): void, hold(held: boolean): void, covers(): Partial<Insets> | null,
  *   update(dt: number): void, close(): void, askPip?(): void
