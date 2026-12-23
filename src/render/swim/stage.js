@@ -8,11 +8,23 @@ import { planOf, spotAt } from '../../shared/floe.js';
 import { createLane } from '../../shared/lane.js';
 import { BLOCK, PIP, ballsOf } from './body.js';
 import { bodyOf } from './gap.js';
-import { stand } from './pose.js';
+import { placed, stand } from './pose.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').State} State */
 /** @typedef {import('./gap.js').Box} Box */
+
+/** Where Pip is while he holds a floe: on the corner of his small floe that is nearest the ice, this
+ *  far in from the outer side of the floe he holds and in front of it. */
+const HOLD_IN = 0.25;
+const HOLD_FRONT = 0.55;
+/** He is turned to the floe: this many radians from facing the front, away from the side he is on. */
+export const HOLD_TURN = 2.36;
+/** Leaning on the edge he reaches forward, over the floe. @type {import('../../contracts.js').Balls} */
+const LEANING = [[0, 0.35, -0.05, 0.42], [0, 0.6, 0.2, 0.34], [0, 0.95, 0.3, 0.34]];
+
+/** @param {{ half: [number, number] }} plan @param {string} side @returns {[number, number]} x and z */
+export const holdingSpot = (plan, side) => [(side === 'left' ? -1 : 1) * (plan.half[0] - HOLD_IN), plan.half[1] + HOLD_FRONT];
 
 /** @param {Level} level */
 export function stageOf(level) {
@@ -34,10 +46,15 @@ export function stageOf(level) {
 
   const holes = [...floe.floor].flatMap((ground, spot) => (ground === 'o' ? [spotAt(level, spot)] : []));
 
-  /** Pip where he is for this side; he hops between his floes as I1 makes him. */
+  /** Pip where he is for this side. Where he holds a floe it is both ways he is seen there, leaning on
+   *  it and sitting up to the child. */
   const pipAt = (/** @type {string|null|undefined} */ side) => {
-    const seat = plan.seats[side ?? 'middle'] ?? plan.seats.middle ?? plan.seats.left ?? [0, hz + 1];
-    return /** @type {import('./gap.js').Body} */ (bodyOf(PIP, stand({ x: seat[0], y: 0, z: seat[1] }), -1));
+    const holds = Boolean(level.pip && side);
+    const [x, z] = holds ? holdingSpot(plan, /** @type {string} */ (side))
+      : plan.seats[side ?? 'middle'] ?? plan.seats.middle ?? plan.seats.left ?? [0, hz + 1];
+    const turn = side === 'left' ? HOLD_TURN : -HOLD_TURN;
+    const balls = holds ? [...PIP, ...placed(LEANING, stand({ x: 0, y: 0, z: 0, turn }))] : PIP;
+    return /** @type {import('./gap.js').Body} */ (bodyOf(balls, stand({ x, y: 0, z }), -1));
   };
 
   return {

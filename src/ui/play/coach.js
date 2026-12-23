@@ -166,9 +166,13 @@ export function createCoach(callbacks, { ideas = IDEAS } = {}) {
     if (stage >= waits.length || quiet < waits[stage]) return false;
     stage += 1;
     if (visit.lost) sayStuck();
-    // Before the first swap Pip only says his line again.
-    else if (!visit.tried) return sayStart();
-    else helpByItself(stage);
+    // Before the first swap Pip says his line again, or what an idea has for a child that waits.
+    else if (!visit.tried) {
+      const next = words.waiting(level, visit.walks + visit.walkRuns > 0, isFresh);
+      if (!next) return sayStart();
+      show(next, 'talk', STAYING);
+      if (next.hand) callbacks.onHand(next.hand);
+    } else helpByItself(stage);
     return true;
   }
 

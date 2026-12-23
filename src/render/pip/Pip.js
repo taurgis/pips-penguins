@@ -11,11 +11,10 @@ import { pipShapes } from './pipModel.js';
 
 /** The camera looks straight at him, so his chin stays nearly level. */
 const CHIN = -0.03;
-/** The moods of the contract that have no pose of their own name. 'heave', holding
- *  the floe down, has no pose yet (docs/progress/A0.md). */
-const POSE_OF = { talk: 'idle', cheer: 'jump', heave: 'idle' };
+/** The moods of the contract that have no pose of their own name. 'talk' keeps the pose he rests in. */
+const POSE_OF = { cheer: 'jump' };
 /** Seconds after which a short mood ends by itself, so that he goes on living. */
-const LASTS = { oops: 3, point: 4, wave: 2.9, shake: 1.25 };
+const LASTS = { oops: 3, point: 4, wave: 2.9, shake: 1.25, heave: 1.1 };
 /** Seconds his mouth moves for one line. */
 const TALK_S = 2.4;
 /** How many leaps a cheer makes before it can be ended. */
@@ -45,6 +44,8 @@ export function createPip({ preset = 'balanced', seed } = {}) {
   const spot = new Vector3();
 
   let calm = false;
+  /** The pose he goes back to: sitting, or leaning on the floe that he holds. */
+  let rest = 'idle';
   /** Seconds the present pose has been held. */
   let held = 0;
   /** A cheer that was ended before its leaps were made. */
@@ -65,12 +66,25 @@ export function createPip({ preset = 'balanced', seed } = {}) {
     /** He needs every frame now: a leap or the start of a pose. */
     get busy() { return fox.busy; },
     get landed() { return fox.landed; },
+    /** Whether he has a floe to hold down: then he rests leaning on its edge. @param {boolean} on */
+    holds(on) {
+      const next = on ? 'lean' : 'idle';
+      if (next === rest) return;
+      if (fox.pose === rest) take(next);
+      rest = next;
+    },
     /** @param {import('../../contracts.js').PipMood|null} mood null is sitting as usual */
     setPose(mood) {
-      const next = mood === null ? 'idle' : POSE_OF[mood] ?? mood;
+      const next = mood === null || mood === 'talk' ? rest : POSE_OF[mood] ?? mood;
       // Ending a cheer early would leave out a leap.
       if (mood === null && fox.pose === 'jump' && !calm && fox.landed < owed) {
         ending = true;
+        return;
+      }
+      // With both paws on an edge he does not point: he keeps holding and says it.
+      if (next === 'point' && (fox.pose === 'lean' || fox.pose === 'heave')) {
+        fox.say(TALK_S);
+        if (fox.pose !== rest) take(rest);
         return;
       }
       if (mood === 'talk') fox.say(TALK_S);
@@ -80,7 +94,7 @@ export function createPip({ preset = 'balanced', seed } = {}) {
       }
       if (next === 'jump') owed = fox.landed + LEAPS;
       // The same short mood again starts it again.
-      if (next in LASTS && fox.pose === next) take('idle');
+      if (next in LASTS && fox.pose === next) take(rest);
       take(next);
     },
     perk() { fox.perk(); },
@@ -98,7 +112,7 @@ export function createPip({ preset = 'balanced', seed } = {}) {
     /** @param {number} dt in seconds */
     update(dt) {
       held += dt;
-      if ((ending && fox.landed >= owed) || held >= (LASTS[fox.pose] ?? Infinity)) take('idle');
+      if ((ending && fox.landed >= owed) || held >= (LASTS[fox.pose] ?? Infinity)) take(rest);
       fox.update(dt);
     },
     dispose() {

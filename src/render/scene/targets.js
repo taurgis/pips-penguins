@@ -3,6 +3,7 @@
  * never has to aim, or Pip.
  */
 
+import { holdingSpot } from '../swim/stage.js';
 import { AIM } from './fit.js';
 
 /** @typedef {import('../../contracts.js').Target} Target */
@@ -23,9 +24,14 @@ const PIP_REACH = 0.8;
  * @param {ReturnType<typeof import('./fit.js').createFit>} deps.fit
  */
 export function createTargets({ stage, state, fit }) {
-  /** Where Pip is, or the floe he can go to. @param {Stage} here @param {string|null} side */
-  const seatOf = (here, side) => here.plan.seats[side ?? state()?.pip ?? 'middle'] ?? here.plan.seats.middle
-    ?? here.plan.seats.left ?? [0, here.plan.half[1] + 1];
+  /** Where Pip is, or the floe he can go to. While he holds a floe he is at the corner of his own.
+   *  @param {Stage} here @param {string|null} side */
+  function seatOf(here, side) {
+    const at = state()?.pip;
+    if (here.level.pip && at && (side ?? at) === at) return holdingSpot(here.plan, at);
+    return here.plan.seats[side ?? at ?? 'middle'] ?? here.plan.seats.middle
+      ?? here.plan.seats.left ?? [0, here.plan.half[1] + 1];
+  }
 
   /** [x, z] of a spot or of Pip, with its floe flat. @param {Target} what @returns {[number, number]} */
   function spot(what) {
@@ -51,14 +57,18 @@ export function createTargets({ stage, state, fit }) {
       let best = null;
       let near = REACH;
       const floor = here.level.floor?.join('') ?? '';
-      for (let at = 0; at < here.floe.size; at += 1) {
-        if (floor[at] === 'x') continue;
-        const [sx, sz] = here.ground(at);
+      for (let i = 0; i < here.floe.size; i += 1) {
+        if (floor[i] === 'x') continue;
+        const [sx, sz] = here.ground(i);
         const off = Math.hypot(point[0] - sx, (point[1] - sz) / DEEP);
-        if (off < near) [best, near] = [{ spot: at }, off];
+        if (off < near) [best, near] = [{ spot: i }, off];
       }
       const step = fit.step;
-      for (const [side, [px, pz]] of Object.entries(here.plan.seats)) {
+      const at = state()?.pip;
+      /** @type {[string, [number, number]][]} his floes, and the corner that he leans from */
+      const seats = Object.entries(here.plan.seats);
+      if (here.level.pip && at) seats.push([at, holdingSpot(here.plan, at)]);
+      for (const [side, [px, pz]] of seats) {
         const middle = fit.toScreen(px, PIP_MIDDLE, pz);
         const off = Math.hypot(x - middle.x, y - middle.y) / step;
         if (off < (best ? near : PIP_REACH)) {

@@ -15,10 +15,12 @@
  * - `refused`: something of this idea cannot be moved, such as a frozen penguin.
  * - `hopeless`: it cannot be won and `because` is this idea's name.
  * - `help`: with a step of help, or a walk that Pip has to make first, when it is about this idea.
+ * - `waiting`: the child has not made a swap yet and waits, and the idea is fresh. `walked`: they have
+ *   let Pip walk. `hand`: where a hand taps with the line.
  *
  * A line is at most six words, or twelve where Pip explains.
  *
- * @typedef {{ key: string, vars?: Record<string, string|number> }} IdeaLine
+ * @typedef {{ key: string, vars?: Record<string, string|number>, hand?: { pip: null } }} IdeaLine
  * @typedef {{
  *   name: string,
  *   uses: (level: import('../../../contracts.js').Level) => boolean,
@@ -29,8 +31,11 @@
  *   refused?: (why: import('../../../contracts.js').Why, level: import('../../../contracts.js').Level) => IdeaLine|null,
  *   hopeless?: (level: import('../../../contracts.js').Level) => IdeaLine|null,
  *   help?: (help: import('../../../contracts.js').Help, level: import('../../../contracts.js').Level) => IdeaLine|null,
+ *   waiting?: (level: import('../../../contracts.js').Level, walked: boolean) => IdeaLine|null,
  * }} CoachIdea
  */
 
+import { pip } from './pip.js';
+
 /** In the order in which a child meets them. @type {CoachIdea[]} */
-export const IDEAS = [];
+export const IDEAS = [pip];

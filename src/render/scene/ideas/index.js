@@ -3,6 +3,8 @@
  * else on the board knows an idea by name (docs/architecture.md section 3, "The idea on the board").
  */
 
+import { pip } from './pip.js';
+
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {import('../../../contracts.js').State} State */
 /** @typedef {import('../../../contracts.js').Turn} Turn */
@@ -24,7 +26,7 @@
  * when each link of the chain starts. `at` and `span` are those of `timeline.js`, and end with the
  * turn, also when a finger does not wait for it. `cue` is heard when it is called.
  * @typedef {{ calm: boolean, end: number, rows: number[],
- *             at(seconds: number, run: () => void): void,
+ *             at(seconds: number, run: () => void, options?: { keep?: boolean }): void,
  *             span(from: number, long: number, run: (k: number) => void): void,
  *             cue(name: import('../../../contracts.js').Cue, detail?: import('../../../contracts.js').CueDetail): void }} Story
  */
@@ -42,4 +44,4 @@
  */
 
 /** @type {BoardIdea[]} */
-export const BOARD_IDEAS = [];
+export const BOARD_IDEAS = [pip];

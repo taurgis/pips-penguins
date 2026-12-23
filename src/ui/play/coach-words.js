@@ -14,7 +14,7 @@ registerMessages('coach', messages);
 /** @typedef {import('../../contracts.js').Why} Why */
 /** @typedef {import('./ideas/index.js').CoachIdea} CoachIdea */
 /** @typedef {import('./ideas/index.js').IdeaLine} IdeaLine */
-/** @typedef {{ key: string, vars?: Record<string, string|number> }} Words */
+/** @typedef {{ key: string, vars?: Record<string, string|number>, hand?: { pip: null } }} Words */
 
 /** What a level is counted under when it has no lesson and no idea of its own. */
 const PLAIN = 'order';
@@ -89,6 +89,12 @@ export function createWords(ideas) {
       if (special) return special.words;
       if ((why === 'row' || why === 'same') && fresh('row')) return { key: why === 'row' ? 'coach.noRow' : 'coach.same' };
       return null;
+    },
+
+    /** What a fresh idea adds for a child that waits before the first swap, or null.
+     * @param {Level} level @param {boolean} walked @param {(idea: string) => boolean} fresh */
+    waiting(level, walked, fresh) {
+      return fromIdeas(level, (idea) => idea.waiting?.(level, walked), fresh)?.words ?? null;
     },
 
     /** @param {Level} level @param {string|null|undefined} because the idea with its own words */
