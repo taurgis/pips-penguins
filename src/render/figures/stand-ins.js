@@ -1,7 +1,6 @@
 /**
  * @file Plain things for what a package of an idea makes later, so that its
- * levels can be played: a box with a letter for a sea elephant and a fish
- * basket.
+ * levels can be played: a box with a letter for a fish basket.
  */
 
 import {
@@ -11,7 +10,7 @@ import {
 /** @typedef {import('../../contracts.js').Figure} Figure */
 /** @typedef {import('../../contracts.js').Pose} Pose */
 
-const LOOKS = { elephant: ['E', '#a98f86'], basket: ['F', '#d59a4e'] };
+const LOOKS = { basket: ['F', '#d59a4e'] };
 
 /** A square face with its letter; a plain colour without a page. */
 function face(letter, color) {

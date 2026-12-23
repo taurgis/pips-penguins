@@ -116,7 +116,9 @@ First level of a part, up to half full, that idea alone, no other new thing, **n
 | Frozen | The first dive is right beside the cube: it melts | Spring vlak naast het ijs! · *Jump right beside the ice!* | Hè hè, lekker warm! · *Ah, nice and warm!* |
 | Front and back | The first dive is from the back row: everybody slides to the front | Nu kan het vier kanten op. · *Now it tips four ways.* | Naar voren en terug! · *To the front and back!* |
 | Sea elephant | A dive from its side: nothing leans, it only yawns | Die is veel te zwaar! · *That one is far too heavy!* | Hij heeft niets gemerkt. · *It didn't notice a thing.* |
+| | After a swap in which it kept its side down: Zie je? Niemand schuift. · *See? Nobody slides.* A tap that cannot move it: Veel te zwaar! · *Much too heavy!* | | |
 | Hole | The one without friends slides through it | Eén past nergens bij. Door het gat! · *One has no match. Through the hole!* | Plons, die is er ook! · *Splash, that one made it too!* |
+| | After somebody plunged: Plons, door het gat! · *Splash, through the hole!* A tap on the hole, the first time in a level: Daar kun je niet staan. · *Nobody can stand there.* | | |
 | Rainbow hat | It helps out a pair at the first swap | Die muts past bij iedereen. · *That hat goes with everyone.* | Bij hen paste hij het best! · *That's where it fitted best!* |
 | Fish basket | It slides along with the first dive, and back with the second | Schuif mijn vis naar de pijltjes. · *Slide my fish to the arrows.* | Mmm, vis! Dankjewel. · *Mmm, fish! Thank you.* |
 | Two floes | A dive from the left one: the right one does nothing | Elke schots kantelt voor zich. · *Each one tips by itself.* | Allebei leeg! · *Both of them empty!* |

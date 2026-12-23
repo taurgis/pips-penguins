@@ -254,9 +254,8 @@ export function patch(x, z, wide, deep, colour, lift) {
 
 /**
  * The plain stand-in of what lies on a spot, until the package of its idea makes
- * the real one: a heap of soft snow with footprints, a tall block of blue ice, a
- * dark hole with a pale rim. They read in grey by their shape and lightness.
- * @returns {Record<'snow'|'block'|'hole', (d: any, x: number, z: number) => any[]>}
+ * the real one: a heap of soft snow with footprints and a tall block of blue ice. They read in grey by their shape and lightness.
+ * @returns {Record<'snow'|'block', (d: any, x: number, z: number) => any[]>}
  */
 export const STAND_INS = {
   snow: (d, x, z) => [
@@ -277,11 +276,6 @@ export const STAND_INS = {
       : slab({ c: [x, 0.25, z], size: [0.68, 0.48, 0.66] }, '#4f98cd'),
     d.box ? box({ c: [x - 0.06, 0.61, z - 0.05], size: [0.4, 0.26, 0.4], radius: 0.05, detail: d }, '#8cc6ea')
       : slab({ c: [x - 0.06, 0.61, z - 0.05], size: [0.4, 0.26, 0.4] }, '#8cc6ea'),
-  ],
-  hole: (d, x, z) => [
-    disc(x, z, 0.44, 0.47, '#ffffff', 0.012, d.sides + 8),
-    disc(x, z, 0.38, 0.41, '#5c93b8', 0.016, d.sides + 8),
-    disc(x, z + 0.035, 0.33, 0.34, '#12324f', 0.02, d.sides + 8),
   ],
 };
 

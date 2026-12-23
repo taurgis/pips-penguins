@@ -163,7 +163,7 @@ function marks(ice, level, { from, to, middle }, d) {
 /** The stand-ins of one floe, a mesh for each kind that lies on it. */
 function standIns(level, { from, to, middle }, d, glow) {
   const { width, height, floor } = readLevel(level);
-  const kinds = { '~': 'snow', '#': 'block', o: 'hole' };
+  const kinds = { '~': 'snow', '#': 'block' };
   return Object.entries(kinds).flatMap(([letter, kind]) => {
     const parts = [];
     for (let row = 0; row < height; row += 1) {
@@ -306,6 +306,7 @@ export function createPlace(recipe) {
   return {
     name: recipe.name,
     sea: recipe.sea,
+    ice: recipe.ice,
     *steps(preset) {
       const job = jobFor(preset);
       for (let left = job.todo.length; left > 0; left -= 1) yield () => job.todo.shift()?.();

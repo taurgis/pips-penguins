@@ -37,10 +37,18 @@ const HATS = {
   rainbow: [[0, 0.8, 0, 0.24], [0, 0.94, 0, 0.1]],
 };
 
-/** A sea elephant lies down: inside one spot, so no wider than 0.48 to each side. @type {Balls} */
+/**
+ * A sea elephant lies down: inside one spot, and as wide all round, because it turns to where it
+ * looks and crawls head first whatever way the pose faces.
+ * @type {Balls}
+ */
 const ELEPHANT = [
-  [0, 0.34, -0.12, 0.42], [0, 0.56, 0.12, 0.33], [0, 0.45, 0.38, 0.14],
-  [0.34, 0.14, 0.2, 0.14], [-0.34, 0.14, 0.2, 0.14], [0.12, 0.12, -0.46, 0.12], [-0.12, 0.12, -0.46, 0.12],
+  // (no lower: balls that reach into the floe would say that it lies in the ice)
+  [0, 0.4, 0, 0.48], [0, 0.52, 0, 0.48],
+  // its head, also when it yawns
+  [0, 0.66, 0, 0.47], [0, 0.8, 0, 0.4],
+  // its flippers and hind end, low round it
+  ...Array.from({ length: 16 }, (_, i) => /** @type {Ball} */ ([0.302 * Math.cos((i * Math.PI) / 8), 0.14, 0.302 * Math.sin((i * Math.PI) / 8), 0.18])),
 ];
 
 /** The basket with fish. @type {Balls} */

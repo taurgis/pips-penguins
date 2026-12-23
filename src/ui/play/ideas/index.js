@@ -35,9 +35,11 @@
  * }} CoachIdea
  */
 
+import { elephant } from './elephant.js';
 import { four } from './four.js';
 import { frozen } from './frozen.js';
+import { hole } from './hole.js';
 import { pip } from './pip.js';
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
-export const IDEAS = [pip, frozen, four];
+export const IDEAS = [pip, frozen, four, elephant, hole];
