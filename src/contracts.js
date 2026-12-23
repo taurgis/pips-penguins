@@ -294,11 +294,13 @@
  *  `showPip`: Pip on his floe in the light of `place`, with up to three guests. `showColony`: the
  *  island with all of them and the treasures (names of core/feats.js); `arriving` climbs out of the sea.
  *  `at`: the guest or `treasure:name` under a finger. `act`: that one does something of its own.
+ *  `sound` hears what the guests are heard doing, as they do it.
  *  `resize(room)`: with `room`, in CSS pixels of the canvas, the canvas is the whole start screen: Pip
  *  keeps to `room` and penguins swim past in the open water, one at a time. `update` makes what a screen
  *  needs, one small step at a time, before anything moves; `settled`: everything has come in. */
 /** @typedef {{ showPip(place: PlaceName, guests?: GuestName[]): void,
- *              showColony(colony: { guests: GuestName[], treasures: string[], arriving?: GuestName }): void,
+ *              showColony(colony: { guests: GuestName[], treasures: string[], arriving?: GuestName },
+ *                          sound?: (name: GuestSound) => void): void,
  *              at(x: number, y: number): string | null, act(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
  *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void,
  *              resize(room?: { x: number, y: number, width: number, height: number } | null): void,
