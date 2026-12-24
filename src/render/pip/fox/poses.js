@@ -110,10 +110,10 @@ export function standing() {
 /** On his haunches, front legs straight, tail round to one side. @returns {Sheet} */
 export function sitting() {
   const s = standing();
-  spine(s, [[0.115, -0.14], [0.19, -0.088], [0.28, -0.029], [0.344, -0.003], [0.505, 0.033]]);
-  Object.assign(s, { shy: 0, shz: 0.038, hpy: 0, hpz: 0, knee: 0.9, free: 1, neck: 0.95, size: SIT, tr: 1 });
+  spine(s, [[0.085, -0.122], [0.17, -0.08], [0.27, -0.028], [0.34, -0.003], [0.505, 0.033]]);
+  Object.assign(s, { shy: 0, shz: 0.038, hpy: 0, hpz: 0, knee: 0.2, free: 1, neck: 0.95, size: SIT, tr: 1 });
   pair(s, 'f', 0.06, 0.024, 0.045);
-  pair(s, 'h', 0.105, 0.024, -0.007, -1.25);
+  pair(s, 'h', 0.09, 0.024, -0.02, -1.35);
   tail(s, TAIL_SIT);
   return s;
 }

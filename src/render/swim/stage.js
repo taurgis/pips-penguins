@@ -15,16 +15,16 @@ import { placed, stand } from './pose.js';
 /** @typedef {import('./gap.js').Box} Box */
 
 /** Where Pip is while he holds a floe: on the corner of his small floe that is nearest the ice, this
- *  far in from the outer side of the floe he holds and in front of it. */
-const HOLD_IN = 0.25;
-const HOLD_FRONT = 0.55;
+ *  far outwards of its middle, and this far in front of the floe he holds. */
+const HOLD_OUT = 0.3;
+const HOLD_FRONT = 0.6;
 /** He is turned to the floe: this many radians from facing the front, away from the side he is on. */
-export const HOLD_TURN = 2.36;
+export const HOLD_TURN = 2.62;
 /** Leaning on the edge he reaches forward, over the floe. @type {import('../../contracts.js').Balls} */
-const LEANING = [[0, 0.35, -0.05, 0.42], [0, 0.6, 0.2, 0.34], [0, 0.95, 0.3, 0.34]];
+const LEANING = [[0, 0.4, -0.06, 0.48], [0, 0.68, 0.23, 0.39], [0, 0.86, 0.36, 0.37]];
 
-/** @param {{ half: [number, number] }} plan @param {string} side @returns {[number, number]} x and z */
-export const holdingSpot = (plan, side) => [(side === 'left' ? -1 : 1) * (plan.half[0] - HOLD_IN), plan.half[1] + HOLD_FRONT];
+/** @param {{ half: [number, number], seats: Record<string, [number, number]> }} plan @param {string} side @returns {[number, number]} x and z */
+export const holdingSpot = (plan, side) => [plan.seats[side][0] + (side === 'left' ? -HOLD_OUT : HOLD_OUT), plan.half[1] + HOLD_FRONT];
 
 /** @param {Level} level */
 export function stageOf(level) {

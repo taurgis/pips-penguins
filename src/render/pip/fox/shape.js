@@ -97,13 +97,13 @@ function place(/** @type {BufferGeometry} */ geometry, /** @type {string} */ bon
 
 /** Round his neck, with one end hanging in front. */
 function scarf(/** @type {typeof PIP_DETAIL['high']} */ d) {
-  const ring = new TorusGeometry(0.079 * SIZE, 0.024 * SIZE, d.ring[0] + 2, d.ring[1] * 2);
+  const ring = new TorusGeometry(0.095 * SIZE, 0.034 * SIZE, d.ring[0] + 2, d.ring[1] * 2);
   ring.deleteAttribute('uv');
   const along = new Vector3(...REST.head).sub(new Vector3(...REST.neck)).normalize();
   ring.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), along));
   ring.translate(...at(COLLAR));
   const flap = blob({
-    c: at([FLAP[0], FLAP[1] - 0.048, FLAP[2] + 0.006]), r: at([0.033, 0.064, 0.013]), seg: d.small, rot: [-0.35, 0, 0.35],
+    c: at([FLAP[0], FLAP[1] - 0.052, FLAP[2] + 0.016]), r: at([0.042, 0.074, 0.017]), seg: d.small, rot: [-0.35, 0, 0.35],
   }, SCARF);
   return [tie(paint(ring, SCARF), 'neck'), tie(flap, 'scarf')];
 }

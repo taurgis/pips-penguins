@@ -12,7 +12,7 @@ import { HOLD_TURN } from '../swim/stage.js';
 import { smooth } from './motion.js';
 
 /** He is drawn to the size that the swimmers keep clear of (`render/swim/body.js`, `PIP`). */
-const SIZE = 0.86;
+const SIZE = 0.98;
 /** A leap to the other floe: seconds, height, and how far it swings out over the water. */
 const WALK = { long: 0.95, high: 0.72, out: 0.55 };
 /** Of those seconds: gathered until here, in the air until there, then down on his paws. */
