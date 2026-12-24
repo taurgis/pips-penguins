@@ -118,14 +118,15 @@ function backdrop({ x1, z0 }, shore, boxes, detail) {
   return found;
 }
 
+/* Each shape is a step of its own: it is made when its turn comes (`createIsland`). */
 const bank = (x, z, size, detail) => [
-  blob({ c: [x, 0, z], r: [0.34 * size, 0.24 * size, 0.24 * size], seg: detail.mid }, soft('#eef8ff')),
-  blob({ c: [x + 0.22 * size, -0.01, z + 0.04], r: [0.2 * size, 0.14 * size, 0.18 * size], seg: detail.small }, soft('#f8fcff')),
+  () => blob({ c: [x, 0, z], r: [0.34 * size, 0.24 * size, 0.24 * size], seg: detail.mid }, soft('#eef8ff')),
+  () => blob({ c: [x + 0.22 * size, -0.01, z + 0.04], r: [0.2 * size, 0.14 * size, 0.18 * size], seg: detail.small }, soft('#f8fcff')),
 ];
 
 const stone = (x, z, size, i, detail) => [
-  blob({ c: [x, 0.03, z], r: [0.18 * size, 0.14 * size, 0.15 * size], seg: detail.small, rot: [0, dice(i) * 3, 0.15] }, soft('#8d939c')),
-  blob({ c: [x + 0.15 * size, 0, z + 0.07], r: [0.09 * size, 0.07 * size, 0.08 * size], seg: detail.tiny }, soft('#a9aeb4')),
+  () => blob({ c: [x, 0.03, z], r: [0.18 * size, 0.14 * size, 0.15 * size], seg: detail.small, rot: [0, dice(i) * 3, 0.15] }, soft('#8d939c')),
+  () => blob({ c: [x + 0.15 * size, 0, z + 0.07], r: [0.09 * size, 0.07 * size, 0.08 * size], seg: detail.tiny }, soft('#a9aeb4')),
 ];
 
 /** Snow banks at the back, stones at the sides and on the beach: only where nobody is. */
@@ -157,7 +158,7 @@ function things(land, boxes, detail) {
     } else {
       // Pebbles on the beach in front, too low to hide a foot.
       const zz = z + 0.16;
-      place(x, zz, 0.1, 0.05, () => [0, 1, 2].map((n) => blob({
+      place(x, zz, 0.1, 0.05, () => [0, 1, 2].map((n) => () => blob({
         c: [x + (dice(i * 3 + n) - 0.5) * 0.24, -0.05, zz + (dice(i * 5 + n) - 0.5) * 0.1], r: [0.055, 0.035, 0.045], seg: detail.tiny,
       }, soft(['#b7aea2', '#948b80', '#cfc7ba'][(i + n) % 3]))));
     }
@@ -166,6 +167,8 @@ function things(land, boxes, detail) {
 }
 
 /**
+ * The island as it has to be, made in small steps: run `steps` in order, then it is all there.
+ *
  * @param {Object} options
  * @param {{ x0: number, x1: number, z0: number, z1: number }} options.land what stands on it
  * @param {{ box: import('./colony-rooms.js').Box, spot: { x: number, z: number } }[]} options.boxes who is where
@@ -174,31 +177,44 @@ function things(land, boxes, detail) {
  */
 export function createIsland({ land, boxes, shore = null, detail }) {
   const group = new Group();
-  const outline = (more) => (shore === null ? roundAbout(land, more) : shoreAt(shore, land, more));
-  const snow = slab(outline(0.28), 0, 0.14, '#f6fcff');
-  const ice = slab(outline(0.3), -0.1, 0.34, '#a9dcf1');
-  // The beach shows round the snow, lower down. At a shore the sea comes to the ice itself.
-  const beach = shore === null ? slab(roundAbout({ ...land, z1: land.z1 + 0.22 }, 0.46), -0.11, 0.2, '#d8cbb0') : null;
-  const extra = shore === null ? things(land, boxes, detail) : backdrop(land, shore, boxes, detail);
-  const ground = merge([snow, ice, ...(beach ? [beach] : [])]);
-  const meshes = [new Mesh(ground, plainMaterial)];
+  const meshes = [];
   let line = null;
-  if (extra.length) {
-    const solid = merge(extra);
-    meshes.push(new Mesh(solid, plainMaterial));
-    line = new Mesh(solid, sceneInk);
-    meshes.push(line);
-  }
-  group.add(...meshes);
+  let inked = true;
+  const add = (geometry, material = plainMaterial) => {
+    const mesh = new Mesh(geometry, material);
+    meshes.push(mesh);
+    group.add(mesh);
+    return mesh;
+  };
+  const ground = () => {
+    const outline = (more) => (shore === null ? roundAbout(land, more) : shoreAt(shore, land, more));
+    const snow = slab(outline(0.28), 0, 0.14, '#f6fcff');
+    const ice = slab(outline(0.3), -0.1, 0.34, '#a9dcf1');
+    // The beach shows round the snow, lower down. At a shore the sea comes to the ice itself.
+    const beach = shore === null ? slab(roundAbout({ ...land, z1: land.z1 + 0.22 }, 0.46), -0.11, 0.2, '#d8cbb0') : null;
+    add(merge([snow, ice, ...(beach ? [beach] : [])]));
+  };
+  const shapes = shore === null ? things(land, boxes, detail) : backdrop(land, shore, boxes, detail);
+  const extra = [];
+  const rest = () => {
+    if (!extra.length) return;
+    const solid = merge(extra.splice(0));
+    add(solid);
+    line = add(solid, sceneInk);
+    line.visible = inked;
+  };
   return {
     group,
+    steps: [ground, ...shapes.map((shape) => () => extra.push(shape())), rest],
     /** The ink line round the stones, which only High has. */
     setInk(wanted) {
+      inked = wanted;
       if (line) line.visible = wanted;
     },
     dispose() {
       group.removeFromParent();
       for (const mesh of meshes) mesh.geometry.dispose();
+      for (const geometry of extra.splice(0)) geometry.dispose();
     },
   };
 }

@@ -78,6 +78,8 @@
 .play-hand { position: absolute; top: -40px; left: 50%; width: 40px; height: 50px; margin-left: -26px; pointer-events: none; animation: play-tap 0.6s ease-in-out infinite alternate; }
 .play-hand .play-icon { width: 40px; height: 50px; fill: var(--paper); stroke: var(--ink); stroke-width: 2; transform: rotate(180deg); }
 @keyframes play-tap { to { transform: translateY(9px); } }
+@keyframes play-tap-side { to { transform: translateX(9px); } }
+@keyframes play-tap-left { to { transform: translateX(-9px); } }
 
 /* Pip's words: under the top row, over the sky behind the floe. */
 .play-bubble {
@@ -156,6 +158,12 @@
     gap: var(--space-3);
   }
   .play-bar .btn { flex: none; width: 100%; min-width: 0; }
+  /* The buttons stand one above the other: from above the hand would lie on the word of the
+   * next one, so it points sideways, from the board. Turned, its fingertip is at 43 by 19. */
+  .play-hand { top: 50%; left: -42px; margin: -19px 0 0; animation-name: play-tap-side; }
+  .play-hand .play-icon { transform: rotate(90deg); }
+  .play--left .play-hand { left: calc(100% + 2px); margin-top: -31px; animation-name: play-tap-left; }
+  .play--left .play-hand .play-icon { transform: rotate(-90deg); }
   .play-bubble {
     top: auto;
     right: auto;

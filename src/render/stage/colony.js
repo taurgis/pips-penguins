@@ -80,7 +80,9 @@ export function createColonyScene({ now = () => window.performance.now(), guest:
   let items = [];
   /** @type {(() => unknown)[]} what is still to be made */
   let queue = [];
+  /** The island that is in the picture, and the one that is being made for a canvas or a crowd that changed. */
   let island = null;
+  let coming = null;
   let shade = null;
   /** The guest that does its own thing. The one on its way in is `way`'s. */
   let acting = /** @type {{ item: Item, at: number }|null} */ (null);
@@ -113,12 +115,14 @@ export function createColonyScene({ now = () => window.performance.now(), guest:
     shade?.removeFromParent();
     shade?.dispose();
     shade = null;
+    island?.dispose();
+    coming?.dispose();
+    island = coming = null;
   }
 
   /** The camera, the places and the ground for the canvas as it is. */
   function arrange() {
     const aspect = size.width / size.height;
-    island?.dispose();
     let land;
     let shore = null;
     if (close()) {
@@ -139,9 +143,10 @@ export function createColonyScene({ now = () => window.performance.now(), guest:
     }
     // As it arrives, nothing may lie on its way in either.
     const boxes = close() && items[0] ? [...items, { box: roomOf(items[0].name).way, spot: items[0].spot }] : items;
-    island = createIsland({ land, boxes, shore, detail: DETAIL[preset] });
-    island.setInk(preset === 'high');
-    scene.add(island.group);
+    // The old one stays until the new one is whole.
+    coming?.dispose();
+    coming = createIsland({ land, boxes, shore, detail: DETAIL[preset] });
+    coming.setInk(preset === 'high');
 
     placeAll();
   }
@@ -262,12 +267,25 @@ export function createColonyScene({ now = () => window.performance.now(), guest:
     dirty = true;
   }
 
-  /** Make what can be made in the time of one frame. */
+  /** One step of the island that is being made; with its last one it takes the place of the old. */
+  function layGround() {
+    coming.steps.shift()();
+    if (coming.steps.length) return;
+    island?.dispose();
+    island = coming;
+    coming = null;
+    scene.add(island.group);
+  }
+
+  const making = () => coming !== null || queue.length > 0;
+
+  /** Make what can be made in the time of one frame: the ground first. */
   function make() {
     const until = now() + BUILD_MS;
     do {
-      queue.shift()();
-    } while (queue.length && now() < until);
+      if (coming) layGround();
+      else queue.shift()();
+    } while (making() && now() < until);
     dirty = true;
   }
 
@@ -287,11 +305,11 @@ export function createColonyScene({ now = () => window.performance.now(), guest:
     camera: lens.camera,
     /** Something is still being made, comes in, or does its own thing. */
     get lively() {
-      return queue.length > 0 || Boolean(way.item) || Boolean(acting) || poked.size > 0 || lens.coming
+      return making() || Boolean(way.item) || Boolean(acting) || poked.size > 0 || lens.coming
         || items.some((item) => item.since !== null && item.since < POP_S);
     },
     /** Everything that should be there is there. */
-    get settled() { return queue.length === 0 && !way.item; },
+    get settled() { return !making() && !way.item; },
     /** For tests: who stands where, and what the camera shows. */
     get placed() { return items; },
     get view() { return lens.view; },
@@ -358,7 +376,7 @@ export function createColonyScene({ now = () => window.performance.now(), guest:
     /** @param {number} dt @returns {boolean} whether the picture changed */
     update(dt) {
       if (dt > 0) {
-        if (queue.length) make();
+        if (making()) make();
         if (popping(dt)) dirty = true;
         live(dt);
       }
@@ -368,7 +386,6 @@ export function createColonyScene({ now = () => window.performance.now(), guest:
     },
     dispose() {
       clear();
-      island?.dispose();
       water.dispose();
       way.dispose();
       flat.dispose();

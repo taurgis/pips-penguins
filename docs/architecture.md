@@ -101,7 +101,7 @@ The demand of the owner, solved in numbers before it is drawn.
 - **Where Pip holds a floe** he is not in the middle of his small floe but on its corner nearest the ice (`holdingSpot` in `swim/stage.js`), leaning on the edge or sitting up. Divers, swimmers and the test keep clear of both ways he is seen there. His leap across is measured in `tests/render/scene/ideas/pip.test.js`. His shove, which tilts the floe under the others, is part of the plan of a turn (`swim/shove.js`): it waits for whoever is still in the air.
 - **The gap test** (`tests/render/swim/`, `tools/clip.mjs`): each figure is a string of balls, taken from the shape itself, and the smallest gap between two that can be seen is measured 25 times a second (for the ice, from 0.13 deep: that much of a belly and of feet is in the snow). It runs without a screen over: the plan of every level, somebody falling wherever there is room for it; ten random ways through every level; a finger that lands at a random moment; a step back in the middle of a slide; every size of floe with as many swimmers as it can have; six minutes of only swimming. **Everything stays above 0:** swimmer and swimmer, swimmer and ice, swimmer and Pip's floe, slider and slider, the two that are swapped, diver and everybody.
 - `npm test` runs it for part 1 and one level of every other part. `npm run clip` runs all levels, the reference, fifty boards of every size and six minutes of only swimming, in parallel processes, in about eight minutes on GitHub with all 200 levels live. It runs in the checks on GitHub, beside the others, and nothing is published without it.
-- The sketch reached 0.10 in the water and -0.12 on the ice (`reference/prototype/`). The game itself stays above 0 on the ice too ([progress/SW.md](progress/SW.md)).
+- The first sketch reached 0.10 in the water and -0.12 on the ice (its code is in the git history). The game itself stays above 0 on the ice too ([progress/SW.md](progress/SW.md)).
 - Scenery keeps out of the lane, with a test for each place: `lane` and everything `build` makes do not meet above the water.
 
 ### The save
@@ -269,7 +269,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 | Korean words stay whole: `word-break: keep-all !important`, because a rule on a part of the page wins otherwise | Fireflies, commit `0bf7954` |
 | Buttons in Safari before 26: `button { align-items: stretch; }` in `ui/base/buttons.css` | Wind-Ups, `src/ui/base/buttons.css` |
 
-`reference/prototype/` is the first sketch of this game's own look. It is not something to merge.
+The first sketch of this game's own look was in `reference/prototype/` until the release check; it is in the git history.
 
 ## 7. Traps already found
 

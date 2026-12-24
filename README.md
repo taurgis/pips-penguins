@@ -4,9 +4,9 @@ Three equal hats in a row, and off they jump! But what does the ice do then?
 
 A 3D puzzle game for children of about 7. Penguins with hats stand on an ice floe. Swap two neighbours so that three equal hats stand side by side, and they dive into the sea. The side where they jumped comes up, and everybody else slides to the other side. When all of them are swimming, the level is solved. No luck, no refills, no ads, no tracking, no accounts.
 
-![Holding a penguin halfway shows who will jump; then everybody slides](docs/pictures/hold.jpg)
+![The start screen, level 11 with a penguin held over its next spot, a level being swum out, Pip's island and the map](docs/pictures/screens.jpg)
 
-**Status:** being built. All 200 levels, from the sunny floe to the penguin party, can be played online at <https://taurgis.github.io/pips-penguins/>. The first ten are ready to try with a child ([docs/playtest.md](docs/playtest.md)). It speaks sixteen languages, which no native speaker has read yet. The release check is still to do. The picture is a sketch from before the game was built.
+**Status:** being built. All 200 levels, from the sunny floe to the penguin party, can be played online at <https://taurgis.github.io/pips-penguins/>. The first ten are ready to try with a child ([docs/playtest.md](docs/playtest.md)). It speaks sixteen languages, which no native speaker has read yet. The release check has been done ([docs/progress/Z1.md](docs/progress/Z1.md)); what is left before the game counts as finished is a page about privacy and licences.
 
 | Document | What it answers |
 | --- | --- |
@@ -18,7 +18,7 @@ A 3D puzzle game for children of about 7. Penguins with hats stand on an ice flo
 | [docs/level-plan.md](docs/level-plan.md) | 200 levels: what each part brings and when a level is good enough |
 | [docs/lessons.md](docs/lessons.md) | What the earlier Pip games taught us, as requirements |
 | [docs/research/](docs/research/) | Sources, measurements and what is still unproven |
-| [docs/reference/](docs/reference/) | Tested rules, level drafts, tunes and the first sketch |
+| [docs/reference/](docs/reference/) | Tested rules, level drafts and the notes on the tunes |
 
 ```bash
 npm ci
@@ -26,7 +26,7 @@ npm run dev                             # the game, on this computer and the loc
 npm run verify                          # lint, types, dead code, tests, build, licences
 npm run e2e                             # the built game in a real browser
 node --import ./tests/helpers/register.mjs --test tests/e2e/every-level.hand.mjs   # every live level in a browser, after a build
-npm run images                          # icons, launch pictures and the drawn name, from tools/brand/
+npm run images                          # icons, launch pictures, the drawn name and the pictures of the game, from tools/brand/
 node docs/reference/rules/check.mjs     # the rules, the first ten levels and 400 drafts
 ```
 

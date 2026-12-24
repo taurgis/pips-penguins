@@ -6,6 +6,8 @@ Each package below is one thread and can be built from this repository alone. No
 
 **What is different from Pip's Starfish.** The rules of all ten ideas are there from the first version, so an idea package only makes what you see, hear and read. Swimming is a package of its own, because nobody may pass through anybody. Pip moves well from the start: he comes with the copy.
 
+The release check (Z1) removed the first sketch (`reference/prototype/`) and the copy of the tunes in `reference/music/`, which the packages below name. Both are in the git history.
+
 ## 1. Order
 
 ```mermaid
@@ -138,7 +140,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 ### SW Swimming and sliding without touching
 **Goal.** Nobody ever passes through anybody. The owner asked for it, and it is measured.
 **Needs.** A0, C1's first push. **Files.** `src/shared/{floe,lane}.js`, `src/render/swim/`, `tools/clip.mjs`, `tools/clip/`, `tests/render/swim/`.
-**Read.** design.md section 7, architecture.md section 2 ("Nobody passes through anybody"), [`reference/prototype/`](reference/prototype/README.md): the numbers in its README, `clip.mjs`, and `swim`, `dive` and `slide` in `game.js`.
+**Read.** design.md section 7, architecture.md section 2 ("Nobody passes through anybody"), `reference/prototype/`: the numbers in its README, `clip.mjs`, and `swim`, `dive` and `slide` in `game.js`.
 **Build.** All of it numbers, without Three.js, so that it runs without a screen.
 1. `floe.js` and `lane.js` for every size of floe, one or two, with Pip in front or on both sides.
 2. Who dives when and lands where, who ducks, which place they take, and how they climb back at a step back. A finger may end everything at any moment.

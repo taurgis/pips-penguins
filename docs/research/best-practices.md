@@ -167,7 +167,7 @@ Without refills two boards with the same shape, size and hats look alike to a ch
 - Help in three steps: which hats, which penguin, then Pip does it.
 - Skipping is allowed; eight of ten open the next set (as in Bejeweled 2, four of five).
 - Hats differ in shape as well as colour.
-- Nobody passes through anybody, in the water above all. Every swimmer has a place of its own in one lane round the floe and Pip; there are more places than penguins. [`clip.mjs`](../reference/prototype/clip.mjs) plays every level and measures the smallest gap.
+- Nobody passes through anybody, in the water above all. Every swimmer has a place of its own in one lane round the floe and Pip; there are more places than penguins. `tools/clip.mjs` plays every level and measures the smallest gap (the first sketch had a `clip.mjs` of its own; both are in the git history).
 - Sound rises one step for each row in a chain, because the chain follows from your swap.
 
 ## 9. Not proven
