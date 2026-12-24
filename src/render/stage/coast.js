@@ -185,10 +185,10 @@ const FLOES = [
 ];
 
 /** Where a place has clouds: [x, height above the sea, width, units a second]. */
-const CLOUDS = [[-3.6, 1.9, 1.5, 0.12], [1.25, 2.3, 1.25, 0.1], [5.1, 1.75, 1.7, 0.15]];
+const CLOUDS = [[-1.9, 2.1, 1.4, 0.12], [4.6, 1.8, 1.6, 0.15]];
 const CLOUD_COLOURS = { floe: '#ffffff', slide: '#ffffff', bay: '#f4fffb', party: '#ffd2c4' };
 /** The veils of the storm do not move: [x, height, width]. */
-const VEILS = [[-5.6, 0.62, 2.6], [-2, 0.5, 2.4], [1.9, 0.75, 2.8], [5.2, 0.45, 2.4], [8, 0.8, 2.4], [0, 1.25, 1.8]];
+const VEILS = [[-4.6, 0.62, 2.6], [-1.6, 0.5, 2.2], [1.9, 0.75, 2.6], [5.6, 0.55, 2.4]];
 
 /**
  * The land of a place and what is soft on it, ready for two meshes.

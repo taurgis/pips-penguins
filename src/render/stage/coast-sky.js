@@ -25,7 +25,8 @@ export function cloud({ x, high, wide, colour, speed = 0, thick = 0.62, seed }) 
   const drift = [];
   const z = HORIZON - 0.15;
   const n = 18;
-  const puffs = [[0, 0, 0.62, 0.26], [-0.42, -0.05, 0.42, 0.18], [0.4, -0.02, 0.46, 0.2], [0.12, 0.1, 0.34, 0.2], [-0.18, 0.07, 0.36, 0.17]];
+  // Three ovals: every one more is painted over the others again.
+  const puffs = [[-0.34, -0.03, 0.5, 0.2], [0.3, -0.01, 0.55, 0.21], [-0.02, 0.08, 0.38, 0.2]];
   puffs.forEach(([dx, dy, rx, ry], p) => {
     const cx = x + dx * wide + (wave(p, seed) - 0.5) * 0.1 * wide;
     const cy = WATER + high + dy * wide * 0.5;

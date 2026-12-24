@@ -51,5 +51,5 @@ function band(outline, { under, water, strength }, y, reach) {
   return geometry;
 }
 
-/** The ice that shines below the water round a flat floe, `y` high. */
-export const shelf = (outline, shine, y) => band(outline, shine, y, REACH);
+/** The ice that shines below the water round a flat floe, `y` high, `reach` far out. */
+export const shelf = (outline, shine, y, reach = REACH) => band(outline, shine, y, reach);

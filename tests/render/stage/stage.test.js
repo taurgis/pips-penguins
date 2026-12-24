@@ -186,5 +186,5 @@ test('the floe and its sea are a handful of meshes, whatever the place', () => {
   content.resize(343, 260);
   assert.equal(drawn(content.scene).length, 6, 'sea, glints, icebergs, foam, floe and its ink line');
   content.setQuality('saver');
-  assert.equal(drawn(content.scene).length, 5, 'no ink line on Battery saver');
+  assert.equal(drawn(content.scene).length, 4, 'no ink line and nothing see-through of the coast on Battery saver');
 });

@@ -37,6 +37,12 @@ export function createBrush() {
       geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
       geometry.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
       geometry.setAttribute('bob', new BufferAttribute(new Float32Array(bobbing), 2));
+      // Nearest first, so that what is hidden behind it is not painted at all.
+      // At one depth the order stays: what was painted later lies on top.
+      const near = (t) => Math.max(position[t * 9 + 2], position[t * 9 + 5], position[t * 9 + 8]);
+      geometry.setIndex([...Array(position.length / 9).keys()]
+        .sort((a, b) => near(b) - near(a))
+        .flatMap((t) => [t * 3, t * 3 + 1, t * 3 + 2]));
       return geometry;
     },
   };

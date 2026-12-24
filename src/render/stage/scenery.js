@@ -107,6 +107,8 @@ export function createScenery() {
   const sheet = new PlaneGeometry(WIDE * 2, deep, 1, 8).rotateX(-Math.PI / 2).translate(0, WATER, HORIZON + deep / 2);
   sheet.setAttribute('color', new BufferAttribute(new Float32Array(sheet.attributes.position.count * 3), 3));
   const sea = new Mesh(sheet, new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  // Painted after all that stands on it: what a floe covers is not painted twice.
+  sea.renderOrder = 1;
 
   // Short streaks of light, spread by a fixed rule, not by chance.
   const streaks = Array.from({ length: 60 }, (_, i) => {
@@ -168,9 +170,11 @@ export function createScenery() {
     group,
     floe,
     look,
-    /** The ink line, which Battery saver goes without. @param {boolean} wanted */
-    setInk(wanted) {
+    /** The ink line and what is soft (clouds, snow veils, glows), which Battery saver
+     *  goes without. @param {boolean} wanted */
+    setFine(wanted) {
       line.visible = wanted;
+      soft.visible = wanted;
     },
     /** The floes ride on the water, clouds and light drift; in calm motion all lies still.
      *  @param {number} dt @param {boolean} calm */

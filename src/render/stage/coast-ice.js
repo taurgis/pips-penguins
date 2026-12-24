@@ -55,7 +55,7 @@ export function berg(brush, shine, tone, { x, z, size, seed, table = false }) {
   brush.tri(p[6], p[7], p[9], mid, mid, white);
   brush.tri(p[7], p[10], p[9], blue, mid, mid);
   brush.tri(p[7], p[8], p[10], deep, deep, blue);
-  shine.push(shelf(oval(x, z + 0.2 * size, size * 0.98, size * 0.36), tone.shine, WATER + SHINE_LIFT));
+  shine.push(shelf(oval(x, z + 0.2 * size, size * 0.98, size * 0.36), tone.shine, WATER + SHINE_LIFT, 0.2));
 }
 
 /**
@@ -101,7 +101,7 @@ export function floe(brush, shine, tone, { x, z, size, seed }) {
     brush.quad([ax, low, az], [bx, low, bz], [bx, edge, bz], [ax, edge, az], near.clone().multiplyScalar(0.8), far.clone().multiplyScalar(0.8), far, near);
   });
   brush.bob = [0, 0];
-  shine.push(shelf(outline, tone.shine, WATER + SHINE_LIFT));
+  shine.push(shelf(outline, tone.shine, WATER + SHINE_LIFT, 0.22));
 }
 
 /** Land in the sea, upside down and broken by the waves. */
