@@ -32,8 +32,9 @@ const MIDDLE = 0.45;
 const FLOAT = -0.06;
 /** The hats that come by. */
 const HATS = Object.freeze(/** @type {const} */ (['bobble', 'party', 'muffs', 'top']));
-/** Both lanes are behind the floe (design.md section 9); the farther one is smaller. */
-const DEPTHS = Object.freeze({
+/** Both lanes are behind the floe (design.md section 9); the farther one is smaller.
+ *  No ice of the coast stands in them (coast.js). */
+export const DEPTHS = Object.freeze({
   far: { z: -3.2, size: 0.8 },
   mid: { z: -1.9, size: 1 },
 });

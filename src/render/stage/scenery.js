@@ -1,17 +1,21 @@
 /**
  * @file What Pip sits on and looks out over on the start screen: his small floe,
- * the sea up to the horizon with glints on it, and a few icebergs far off, in the
- * colours of the place. The sky above the horizon is the style sheet's
- * (`ui/home/home.css`). Only Three.js objects.
+ * the sea up to the horizon with glints on it, and the coast of the place with
+ * the ice in the water (coast.js). The sky above the horizon is the style
+ * sheet's (`ui/home/home.css`). Only Three.js objects.
  */
 
 import {
-  BufferAttribute, CircleGeometry, Color, ConeGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial,
-  PlaneGeometry, Shape, ShapeGeometry, Vector2,
+  BufferAttribute, CircleGeometry, Color, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial,
+  PlaneGeometry, Shape, Vector2,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { merge, paint } from '../engine/geo.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
+import { shelf, SHINE_LIFT } from '../places/icebergs.js';
+import { seaAt } from './coast-ice.js';
+import { gather, softMaterial } from './coast-sky.js';
+import { COASTS, paintCoast } from './coast.js';
 import { FLOE, HORIZON, WATER } from './layout.js';
 
 /** The sea of each place near the child and at the horizon, and what far ice is seen through. */
@@ -58,17 +62,30 @@ function layer(scale, height, top, colour) {
   return paint(geometry, colour);
 }
 
-/** A berg of three peaks, standing on the water at [x, z]. */
-function berg(x, z, size) {
-  const peak = (dx, dz, r, high, colour) => {
-    const geometry = new ConeGeometry(r * size, high * size, 6);
-    geometry.deleteAttribute('uv');
-    geometry.translate(x + dx * size, WATER + (high * size) / 2 - 0.03, z + dz * size);
-    return paint(geometry, colour);
+/** How thick the snow on Pip's floe is; its blue side begins a little above its lower edge. */
+const SNOW = 0.08;
+
+/** The light water round Pip's floe, from the wall of the ice out. */
+function around(shine) {
+  // Clockwise seen from above, each point with the way out.
+  const loop = outline(FLOE.x * 1.02, FLOE.z * 1.02).getPoints().slice(0, -1).map(({ x, y }) => {
+    const length = Math.hypot(x / FLOE.x ** 2, y / FLOE.z ** 2) || 1;
+    return [x, FLOE.middle - y, x / FLOE.x ** 2 / length, -y / FLOE.z ** 2 / length];
+  }).reverse();
+  return shelf(loop, shine, WATER + SHINE_LIFT);
+}
+
+/** The land bobs where it floats: `bob` holds each corner's own time and how far it goes. */
+function landMaterial(time) {
+  const material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: DoubleSide });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = time;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 bob;\nuniform float uTime;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n\ttransformed.y += bob.y * sin( uTime * 1.3 + bob.x );');
   };
-  return [
-    peak(0, 0, 0.55, 0.95, '#ffffff'), peak(0.45, 0.1, 0.4, 0.6, '#cfe9f7'), peak(-0.4, 0.14, 0.34, 0.46, '#e2f3fb'),
-  ];
+  material.customProgramCacheKey = () => 'pip-coast';
+  return material;
 }
 
 export function createScenery() {
@@ -76,15 +93,15 @@ export function createScenery() {
   /** What rides on the water: the floe and everybody on it. */
   const floe = new Group();
 
-  const ice = merge([layer(1, 0.16, 0, '#f6fcff'), layer(1.035, FLOE.thick - 0.1, -0.1, '#a9dcf1')]);
+  const snow = layer(1, SNOW, 0, '#f6fcff');
+  const side = layer(1.035, FLOE.thick - SNOW, 0.03 - SNOW, '#8fd0f2');
+  const snowPoints = snow.attributes.position.count;
+  const ice = merge([snow, side]);
   const slab = new Mesh(ice, plainMaterial);
   const line = new Mesh(ice, actorInk);
   floe.add(slab, line);
 
   const flat = (colour, opacity = 1) => new MeshBasicMaterial({ color: colour, toneMapped: false, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
-
-  const foamShape = new ShapeGeometry(outline(FLOE.x * 1.14, FLOE.z * 1.2)).rotateX(-Math.PI / 2).translate(0, WATER + 0.006, FLOE.middle);
-  const foam = new Mesh(foamShape, flat('#eaf8ff', 0.55));
 
   const deep = NEAR - HORIZON;
   const sheet = new PlaneGeometry(WIDE * 2, deep, 1, 8).rotateX(-Math.PI / 2).translate(0, WATER, HORIZON + deep / 2);
@@ -100,29 +117,49 @@ export function createScenery() {
   const glints = new Mesh(mergeGeometries(streaks, false), flat('#ffffff', 0.34));
   for (const each of streaks) each.dispose();
 
-  const ice2 = merge([...berg(-3.3, HORIZON + 0.5, 1), ...berg(2.7, HORIZON + 0.3, 0.7), ...berg(6.2, HORIZON + 0.6, 1.2), ...berg(-7, HORIZON + 0.4, 0.8),
-    ...berg(-1.75, HORIZON + 0.15, 0.42), ...berg(1.7, HORIZON + 0.1, 0.3)]);
-  const bergs = new Mesh(ice2, new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  const time = { value: 0 };
+  /** The coast of each place that was seen: made once, not at every look or resize. */
+  const coasts = new Map();
+  function coastOf(place) {
+    let made = coasts.get(place);
+    if (!made) {
+      const { land, soft } = paintCoast(place, SEAS[place]);
+      coasts.set(place, made = { land, soft: gather([soft, around(COASTS[place].shine)]) });
+    }
+    return made;
+  }
+  const coast = new Mesh(undefined, landMaterial(time));
+  coast.name = 'coast';
+  const soft = new Mesh(undefined, softMaterial(time));
+  soft.name = 'soft';
+  // Over the sea, under the glints.
+  soft.renderOrder = -1;
+  // Clouds drift in the shader, far from where they were built.
+  coast.frustumCulled = false;
+  soft.frustumCulled = false;
 
-  group.add(sea, glints, bergs, foam, floe);
-  let time = 0;
+  group.add(sea, glints, coast, soft, floe);
 
-  /** @param {string} place */
-  function look(place) {
-    const { deep: near, far, haze } = SEAS[place] ?? SEAS.floe;
+  /** @param {string} name */
+  function look(name) {
+    const place = name in SEAS ? name : 'floe';
+    const { haze } = SEAS[place];
     const at = sheet.attributes.position;
     const colour = sheet.attributes.color;
-    const mix = new Color();
     for (let i = 0; i < at.count; i++) {
-      // Light at the horizon, deeper towards the child.
-      const k = Math.min(1, Math.max(0, (at.getZ(i) - HORIZON) / 4.5));
-      mix.set(far).lerp(new Color(near), k);
+      const mix = seaAt(SEAS[place], at.getZ(i));
       colour.setXYZ(i, mix.r, mix.g, mix.b);
     }
     colour.needsUpdate = true;
-    bergs.material.color.set(haze);
+    const made = coastOf(place);
+    coast.geometry = made.land;
+    soft.geometry = made.soft;
+    // The side of Pip's floe in the blue of the place.
+    const blue = new Color(COASTS[place].floe[0]);
+    const painted = ice.attributes.color;
+    for (let i = snowPoints; i < painted.count; i += 1) painted.setXYZ(i, blue.r, blue.g, blue.b);
+    painted.needsUpdate = true;
     glints.material.color.set(haze);
-    foam.material.color.set(haze);
   }
 
   look('floe');
@@ -135,17 +172,22 @@ export function createScenery() {
     setInk(wanted) {
       line.visible = wanted;
     },
-    /** The floe rides on the water and the light drifts; in calm motion all lies still.
+    /** The floes ride on the water, clouds and light drift; in calm motion all lies still.
      *  @param {number} dt @param {boolean} calm */
     update(dt, calm) {
-      time = calm ? 0 : time + dt;
-      floe.position.y = calm ? 0 : Math.sin(time * 1.3) * 0.018;
-      floe.rotation.z = calm ? 0 : Math.sin(time * 0.9) * 0.008;
-      glints.position.x = calm ? 0 : Math.sin(time * 0.25) * 0.5;
+      time.value = calm ? 0 : time.value + dt;
+      floe.position.y = calm ? 0 : Math.sin(time.value * 1.3) * 0.018;
+      floe.rotation.z = calm ? 0 : Math.sin(time.value * 0.9) * 0.008;
+      glints.position.x = calm ? 0 : Math.sin(time.value * 0.25) * 0.5;
     },
     dispose() {
-      for (const mesh of [slab, foam, sea, glints, bergs]) mesh.geometry.dispose();
-      for (const mesh of [foam, sea, glints, bergs]) mesh.material.dispose();
+      for (const mesh of [slab, sea, glints]) mesh.geometry.dispose();
+      for (const made of coasts.values()) {
+        made.land.dispose();
+        made.soft.dispose();
+      }
+      coasts.clear();
+      for (const mesh of [sea, glints, coast, soft]) mesh.material.dispose();
     },
   };
 }

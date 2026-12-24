@@ -49,7 +49,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/guests/index.js` | `createGuest(name, { preset })` → `Guest`, `guestSteps(name, preset)` |
 | `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. The same five files as in the other Pip games |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
-| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons. `scenery.js` holds Pip's floe and the sea; `coast.js` paints the land of each place and the ice on the water (`coast-land.js`, `coast-ice.js`, `coast-brush.js`) with the light painted on, once for each place that is seen: one drawing for what is solid and one see-through for clouds, snow veils, the glow of lamps and the light water (`coast-sky.js`). Clouds drift and floes bob in the shader |
 | `render/stage/colony.js` | `createColonyScene()`: Pip's island, or one guest climbing on to it, shown with `StageView.showColony({ guests, treasures, arriving }, sound)`. `colony-layout.js` places everybody, as plain numbers |
 | `ui/home/colony.js`, `ui/play/part-end.js` | The screen of the island; the cards of a finished part and of a treasure |
 | `input/SwipeInput.js` | `createSwipeInput(canvas, handlers)` → `SwipeInput` |
