@@ -134,6 +134,10 @@ export function createFigure({ preset = 'balanced', geometry = pipGeometry(prese
   ink.userData.ink = true;
   ink.bind(skeleton, skin.bindMatrix);
   group.add(ink);
+  // His eyes, blush and mouth cast no shadow that anybody could see: the shadow is drawn up to
+  // where the ink line stops.
+  skin.onBeforeShadow = () => geometry.setDrawRange(0, geometry.userData.line);
+  skin.onAfterShadow = () => geometry.setDrawRange(0, Infinity);
   // A pose reaches outside the resting bounds, and Pip is always in view anyway.
   skin.frustumCulled = false;
   ink.frustumCulled = false;

@@ -8,12 +8,16 @@
 
 import { moveExtras } from '../extras.js';
 import { ease } from './ease.js';
-import { grounded, holding, hopping, leaping, mix, PAWS, pointing, crouched, sitting, standing, TAIL_WRAP } from './poses.js';
+import { grounded, holding, hopping, landing, leaping, mix, PAWS, pointing, crouched, sitting, standing, TAIL_WRAP } from './poses.js';
 import { TAIL_R } from './rig.js';
 import { SIZE } from './shape.js';
 
 /** @typedef {import('./poses.js').Sheet} Sheet */
 /** What his body is asked to do besides his mood. @typedef {{ how: 'gather'|'leap'|'stand', k: number }} Act */
+/** A round thing about his head that his front paws stay out of, such as a diving helmet: so far
+ *  above and ahead of where his head turns, and so wide, in model units. `tucked`, 0 to 1: how far
+ *  it has him keep his paws before his chest when he jumps for joy or waves.
+ *  @typedef {{ up: number, ahead: number, radius: number, tucked: number }} Guard */
 
 /** Seconds in which one sheet turns into another. */
 const BLEND = 0.37;
@@ -22,6 +26,8 @@ const SPIN = 1;
 /** so far, and for a moment after: a quick little hop round, so that they never twist. */
 const SPIN_LIFT = 0.035;
 const SPIN_REST = 0.12;
+/** The furthest to the side a front paw goes. */
+const SPREAD = 0.25;
 /** The lowest the middle of a paw may be. */
 const PAW_FLOOR = 0.024;
 /** Where motion.js has a paw at rest, of the figure that all Pip games share. */
@@ -42,8 +48,9 @@ const { abs, atan2, cos, hypot, max, min, sin, sqrt } = Math;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => min(b, max(a, v));
 const lerp = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ k) => a + (b - a) * k;
 
-/** A front paw goes where the mood has it, as far as it is free. */
-function reach(/** @type {Sheet} */ s, /** @type {Record<string, number>} */ at, /** @type {'L'|'R'} */ side) {
+/** A front paw goes where the mood has it, as far as it is free. With something round about his head
+ *  (`tucked`) a paw that would go up goes forward instead: he holds it out, as a fox gives a paw. */
+function reach(/** @type {Sheet} */ s, /** @type {Record<string, number>} */ at, /** @type {'L'|'R'} */ side, tucked = 0) {
   const sign = side === 'L' ? 1 : -1;
   const free = clamp(at[`paw${side}free`], 0, 1) * s.free;
   if (free <= 0) return;
@@ -51,9 +58,15 @@ function reach(/** @type {Sheet} */ s, /** @type {Record<string, number>} */ at,
   const [ox, oy, oz] = [at[`paw${side}x`] - sign * OLD_PAW[0], at[`paw${side}y`] - OLD_PAW[1], at[`paw${side}z`] - OLD_PAW[2]];
   // Up in the air his two dark paws stay apart, or they would read as one spot on his chest.
   const spread = 0.04 * clamp(oy * 5, 0, 1);
-  const x = clamp(s[`${name}x`] + ox * 0.85 + sign * spread, -0.23, 0.23);
-  const y = min(s[`${name}y`] + max(0, oy) * 0.95, 0.52);
-  const z = min(s[`${name}z`] + oz * 0.7 + 0.03 * clamp(oy * 4, 0, 1), 0.26);
+  let x = clamp(s[`${name}x`] + ox * 0.85 + sign * spread, -0.23, 0.23);
+  let y = min(s[`${name}y`] + max(0, oy) * 0.95, 0.52);
+  let z = min(s[`${name}z`] + oz * 0.7 + 0.03 * clamp(oy * 4, 0, 1), 0.26);
+  const forth = tucked * clamp((oy - 0.1) * 5, 0, 1);
+  if (forth > 0) {
+    x = lerp(x, sign * 0.08 + (ox - sign * 0.19) * 0.6, forth);
+    y = lerp(y, min(y, 0.24), forth);
+    z = lerp(z, s[`${name}z`] + 0.19, forth);
+  }
   const up = clamp((y - 0.1) / 0.25, 0, 1);
   s[`${name}x`] = lerp(s[`${name}x`], x, free);
   s[`${name}y`] = max(PAW_FLOOR, lerp(s[`${name}y`], y, free));
@@ -61,6 +74,21 @@ function reach(/** @type {Sheet} */ s, /** @type {Record<string, number>} */ at,
   // Lifted, the wrist goes under the paw.
   s[`${name}f`] = lerp(s[`${name}f`], -1.5 * up, free);
   s[`${name}t`] = lerp(s[`${name}t`], -1.0 * up, free);
+}
+
+/** A front paw that would go into the round thing about his head stays outside it: it gives way
+ *  sideways, and as far down as it has to. */
+function keepOut(/** @type {Sheet} */ s, /** @type {Guard} */ { up, ahead, radius }) {
+  const [cx, cy, cz] = [s.hx, s.hy + up, s.hz + ahead];
+  for (const name of ['fL', 'fR']) {
+    const [dx, dy] = [s[`${name}x`] - cx, s[`${name}y`] - cy];
+    const flat = radius * radius - (s[`${name}z`] - cz) ** 2;
+    const far = hypot(dx, dy);
+    if (far * far >= flat) continue;
+    const x = clamp(cx + (dx * sqrt(flat)) / (far || 1), -SPREAD, SPREAD);
+    s[`${name}x`] = x;
+    s[`${name}y`] = max(PAW_FLOOR, cy - sqrt(max(0, flat - (x - cx) ** 2)));
+  }
 }
 
 /** His tail wags and lifts as his mood has it, about its root. */
@@ -89,14 +117,18 @@ function wrap(/** @type {Sheet} */ s, /** @type {number} */ k) {
  * His mood laid over a sheet, and what it asks of his face.
  * @param {Sheet} s @param {any} motion of motion.js @param {number} air how much he is off the ground, 0 to 1
  * @param {number} back how far he looks back at the child while his body points, 0 to 1
+ * @param {number} tucked how far his front paws stay under what is round his head (`Guard`)
+ * @param {number} down how far he is coming down again, 0 to 1
  * @returns {{ sheet: Sheet, face: import('./figure.js').Face }}
  */
-function mood(s, motion, air, back) {
+function mood(s, motion, air, back, tucked, down) {
   const { at, out } = motion;
   // A hop or a leap of his mood: all four paws leave the floor.
-  const sheet = air > 0 ? mix(s, hopping(), air) : { ...s };
-  reach(sheet, at, 'L');
-  reach(sheet, at, 'R');
+  let top = air > 0 ? hopping(tucked) : null;
+  if (top && down > 0) top = mix(top, landing(top), down);
+  const sheet = top ? mix(s, top, air) : { ...s };
+  reach(sheet, at, 'L', tucked);
+  reach(sheet, at, 'R', tucked);
   const hop = out.hop * 0.45;
   // Only what sits or hops bobs: on his four paws it would push his chest into the floor.
   const bob = clamp(at.hipsY, -0.06, 0.02) * clamp(s.free + air, 0, 1);
@@ -162,6 +194,8 @@ export function createMoves(figure, motion, chin, group) {
   /** @type {Act|null} */
   let act = null;
   let calm = false;
+  /** @type {Guard|null} */
+  let guard = null;
   /** Where the thing is that he points at, from his eyes. */
   let aim = /** @type {readonly number[]} */ (BEHIND);
   /** What he does, what is asked of him, what was asked a frame ago, and what is left of the sheet before. */
@@ -173,6 +207,9 @@ export function createMoves(figure, motion, chin, group) {
   /** @type {number|null} the way he faced a frame ago, by the caller and by himself */
   let turnWas = null;
   let spin = 0;
+  /** How high his mood had him a frame ago, and how far he is coming down. */
+  let high = 0;
+  let down = 0;
   let back = 0;
   let air = 0;
   /** How high each paw is lifted over the floor on its way to where a new sheet wants it. */
@@ -234,6 +271,7 @@ export function createMoves(figure, motion, chin, group) {
     /** He goes from one sheet to the next, or is asked to act. */
     get moving() { return Boolean(rest) || act !== null; },
     setCalm(/** @type {boolean} */ next) { calm = next; },
+    setGuard(/** @type {Guard|null} */ next) { guard = next; },
     /** After his mood has moved in this frame. @param {number} dt @param {number} held seconds in his pose */
     update(dt, held) {
       sheet(dt, held);
@@ -248,12 +286,17 @@ export function createMoves(figure, motion, chin, group) {
       air = dt <= 0 ? off : air + clamp(off - air, -dt * 6, dt * 6);
       const asks = how === 'point' && !calm ? asksAt(held) : Number(how === 'point');
       back = dt <= 0 || calm ? asks : back + clamp(asks - back, -dt * 5, dt * 5);
-      const now = mood(lifted, motion, air, back);
+      const height = motion.out.hop;
+      const falls = dt <= 0 || calm ? 0 : clamp((high - height) / dt * 3, 0, 1);
+      high = height;
+      down = dt <= 0 ? 0 : down + clamp(falls - down, -dt * 8, dt * 8);
+      const now = mood(lifted, motion, air, back, guard?.tucked ?? 0, down);
       // Chin up, his head comes back over his body, or it would hide his scarf and chest.
       const up = chin * (1 - 0.6 * now.sheet.point) * (act ? 0.4 : 1);
       now.face.pitch -= up;
       now.sheet.hz -= up * 0.09;
       now.sheet.nz -= up * 0.04;
+      if (guard) keepOut(now.sheet, guard);
       figure.apply(now.sheet, now.face);
       moveExtras(figure.bones, motion.out, SIZE);
       const stretch = motion.out.stretch;

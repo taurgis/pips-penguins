@@ -140,6 +140,9 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0 } = {}) {
     },
     /** 0 on land, 1 under water: he falls slower, and what hangs loose floats. @param {number} next */
     setWet(next) { motion.setWet(next); },
+    /** What he has round his head and keeps his front paws out of; null: nothing.
+     *  @param {import('./fox/moves.js').Guard|null} ball */
+    setGuard(ball) { moves.setGuard(ball); },
     setCalm(next) {
       calm = Boolean(next);
       if (calm) ending = false;
