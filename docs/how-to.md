@@ -17,7 +17,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | The privacy page | `tools/privacy/`: who is responsible in `page.html`, the texts in `west.html`, `middle.html` and `asia.html`. A change of what is kept or sent changes all 16 and the date | `tests/tooling/privacy-page.test.js`, `tests/e2e/privacy.e2e.mjs` |
 | The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/`. A save of before has to load |
 | Penguins, guests and places | `src/render/figures/`, `src/render/guests/`, `src/render/places/`; see them in `tools/gallery.html`, `tools/guests.html` and `tools/places.html` | `tests/render/`, which holds the budgets |
-| Pip | `src/render/pip/`. The fox is the same in every Pip game, so change them together | `tests/render/` |
+| Pip | `src/render/pip/`. The fox is the same in every Pip game that has him, so change them together. His shape: `tools/pip-fox/`, then `npm run pip` | `tests/render/pip/` |
 | Sound and music | `src/audio/`; listen in `tools/sounds.html` | `tests/audio/` |
 | Name, icons, launch images, pictures for the install window and the README | `tools/brand/`, then `npm run images` | look at every picture |
 

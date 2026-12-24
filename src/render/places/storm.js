@@ -82,7 +82,7 @@ function lantern(d, x, z, phase, s = 1, light = 1) {
 function pipLamps(plan, preset) {
   const [halfX, halfZ] = plan.seat;
   return Object.entries(plan.seats).flatMap(([side, [x, z]]) => {
-    const [lampX, lampZ] = side === 'right' ? [x + halfX - 0.3, z + halfZ - 0.2] : [x - halfX + 0.14, z - halfZ + 0.18];
+    const [lampX, lampZ] = side === 'right' ? [x + halfX - 0.3, z + halfZ - 0.2] : [x - halfX + 0.14, z - halfZ + 0.1];
     // The top of Pip's floe is at 0, not 0.14 above the sea.
     return lantern(DETAIL[preset], lampX, lampZ, x, 0.72, 0.45)
       .map((shape) => bob(shape.translate(0, -0.14, 0), -1));

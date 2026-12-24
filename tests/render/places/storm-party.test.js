@@ -233,7 +233,12 @@ test('what stands on Pip’s floe stays on it and clear of Pip', () => {
   const pip = createPip({ preset: 'high' });
   pip.update(0.1);
   pip.group.updateWorldMatrix(true, true);
-  const skin = meshes(pip.group).filter((mesh) => mesh.visible).flatMap(points);
+  // As he sits, not as his mesh was made: his bones put him there.
+  const skin = meshes(pip.group).filter((mesh) => mesh.visible).flatMap((mesh) => {
+    mesh.skeleton?.update();
+    const count = mesh.geometry.attributes.position.count;
+    return Array.from({ length: count }, (_, i) => mesh.getVertexPosition(i, new Vector3()).applyMatrix4(mesh.matrixWorld));
+  });
   const reach = new Box3().setFromPoints(skin).expandByScalar(0.1);
   for (const name of NAMES) {
     for (const level of SIZES) {

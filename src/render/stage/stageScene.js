@@ -105,7 +105,7 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
   }
 
   function makePip(figure) {
-    const pip = createPip({ preset: 'high' });
+    const pip = createPip({ preset: 'high', chin: 0.05 });
     pip.setCalm(calm);
     pip.group.rotation.y = 0.15;
     figure.figure = pip;

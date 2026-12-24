@@ -13,8 +13,6 @@ import { onFloe, stand } from '../../swim/pose.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
 
-/** His paws rest this far in from the outer side of the floe, at its front edge. */
-const PAWS_IN = 0.6;
 /** Darker than the ice, so that the prints read in grey too. */
 const PRINT = '#4f82a3';
 const PRINT_Y = 0.015;
@@ -83,7 +81,8 @@ export const pip = {
     const lean = picture.leans[floe] ?? { x: 0, z: 0 };
     if (lean.z && !prop.leaning) object.userData.holds.shoves += 1;
     prop.leaning = lean.z !== 0;
-    const edge = stand({ x: (right ? 1 : -1) * (plan.half[0] - PAWS_IN), y: 0, z: plan.half[1] });
+    // his paws rest at the front edge, level with the middle of his own small floe
+    const edge = stand({ x: plan.seats[state.pip][0], y: 0, z: plan.half[1] });
     object.userData.holds.lift = onFloe(edge, lean, plan.floes[floe].middle).y;
     const empty = plan.seats[right ? 'left' : 'right'];
     if (empty) mark.position.set(empty[0], PRINT_Y, empty[1]);

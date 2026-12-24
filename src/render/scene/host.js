@@ -1,7 +1,7 @@
 /**
  * @file Pip in front of the floe or beside it, only through `PipFigure`. He sits on his small floe,
  * leaps to the other one, looks at what happens and takes the moods of what is said. Where the board
- * says that he holds a floe he leans on its edge, and turns to the child only for what is said to them.
+ * says that he holds a floe he leans on its edge, and turns round to the child to cheer.
  *
  * The board says it with an object beside him whose `userData.holds` is a `Holding`.
  */
@@ -12,13 +12,17 @@ import { HOLD_TURN } from '../swim/stage.js';
 import { smooth } from './motion.js';
 
 /** He is drawn to the size that the swimmers keep clear of (`render/swim/body.js`, `PIP`). */
-const SIZE = 0.86;
+const SIZE = 0.98;
 /** A leap to the other floe: seconds, height, and how far it swings out over the water. */
-const WALK = { long: 0.65, high: 0.9, out: 0.55 };
+const WALK = { long: 0.95, high: 0.72, out: 0.55 };
+/** Of those seconds: gathered until here, in the air until there, then down on his paws. */
+const [OFF, DOWN] = [0.24, 0.8];
 /** The little hop with which he turns round. */
 const ROUND = { long: 0.34, high: 0.16, out: 0 };
 /** Nose up on the way up, and down on the way down. */
 const NOSE = 0.3;
+/** The board is seen from above, so he holds his chin up. */
+const CHIN = 0.3;
 /** Seconds after which a mood that would go on for ever is over. */
 const ENDS = { cheer: 2.6, talk: 2.6, heave: 1 };
 /** Where the child's eyes are, seen from him: above and in front. */
@@ -66,7 +70,7 @@ export function createHost(parent) {
 
   function make() {
     if (pip) return;
-    pip = createPip({ preset: quality });
+    pip = createPip({ preset: quality, chin: CHIN });
     pip.group.scale.setScalar(SIZE);
     place(seat[0], 0, seat[1], 0);
     pip.setCalm(calm);
@@ -85,29 +89,38 @@ export function createHost(parent) {
   function land() {
     const ended = hop;
     hop = null;
+    pip?.act(null);
     ended?.done();
   }
 
   function leap(from, how, done = () => {}) {
     hop = { from, turn: heading, t: 0, how, done };
-    pip?.hop(0.05);
+    if (how === WALK) pip?.act('gather', 0);
+    else pip?.hop(0.05);
   }
 
   /** Where he is in his leap, `k` from 0 to 1. */
   function fly(k) {
     const { from, turn, how } = hop;
-    const e = smooth(k);
     const [dx, dz] = [seat[0] - from[0], seat[1] - from[1]];
-    const arc = Math.sin(Math.PI * k);
-    const end = holding() ? toFloe() : 0;
+    // after a leap to the other floe he takes hold of it; a hop on the spot turns him to what
+    // he does now: to the floe, or to the child when he cheers
+    const end = how === WALK ? (holding() ? toFloe() : 0) : wayToFace();
+    // How far over the water he is: a leap to the other floe starts after he has gathered
+    // and ends before he has his balance.
+    const f = how === WALK ? Math.min(1, Math.max(0, (k - OFF) / (DOWN - OFF))) : k;
+    const e = smooth(f);
+    const arc = Math.sin(Math.PI * f);
     let way = turnTo(turn, end, e);
     let nose = 0;
     if (how === WALK) {
-      // he looks where he leaps, and turns back as he comes down
+      // he turns to where he leaps as he gathers, and back when he has landed
       const ahead = Math.atan2(dx, dz + 0.001);
-      if (k < 0.75) way = turnTo(turn, ahead, smooth(k / 0.2));
-      else way = turnTo(ahead, end, smooth((k - 0.75) / 0.25));
-      nose = -NOSE * Math.sin(2 * Math.PI * k);
+      way = k < DOWN ? turnTo(turn, ahead, smooth(k / OFF)) : turnTo(ahead, end, smooth((k - DOWN) / (1 - DOWN)));
+      nose = -NOSE * Math.sin(2 * Math.PI * f);
+      if (k < OFF) pip?.act('gather', k / OFF);
+      else if (k < DOWN) pip?.act('leap', f);
+      else pip?.act('stand');
     }
     heading = way;
     place(from[0] + dx * e, arc * how.high, from[1] + dz * e + arc * how.out, way, nose);

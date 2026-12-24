@@ -65,7 +65,7 @@ const CUBE = [
 export const BLOCK = [[0, 0.22, 0, 0.42], [0, 0.55, 0, 0.36], [-0.14, 0.8, -0.06, 0.18]];
 
 /** Pip sitting or standing on his small floe: about 1.55 high. @type {Balls} */
-export const PIP = [[0, 0.35, 0, 0.5], [0, 0.8, 0, 0.38], [0, 1.2, 0, 0.4]];
+export const PIP = [[0, 0.4, 0, 0.57], [0, 0.91, 0, 0.43], [0, 1.37, 0, 0.46]];
 
 /** Penguins, who have a head to tip back. @type {WeakSet<Balls>} */
 const HEADS = new WeakSet();
