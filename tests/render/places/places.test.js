@@ -8,6 +8,7 @@ import { addLights } from '../../../src/render/engine/lights.js';
 import { actorInk, plainMaterial, sceneInk } from '../../../src/render/engine/materials.js';
 import { FAR, KEEL, WOBBLE } from '../../../src/render/places/anchors.js';
 import { ICE } from '../../../src/render/places/floe.js';
+import { glowMaterial, SHINE_LIFT } from '../../../src/render/places/icebergs.js';
 import { DRIFT, driftMaterial } from '../../../src/render/places/kit.js';
 import { freeScenery, placeFor } from '../../../src/render/places/index.js';
 import { PARTS } from '../../../src/shared/campaign.js';
@@ -77,7 +78,7 @@ const named = (object, name) => object.children.filter((child) => child.name ===
 function share(scenery, front) {
   const floes = front.floes.flatMap((floe) => named(floe, 'ice'));
   return {
-    place: [scenery, ...named(front.object, 'drift')],
+    place: [scenery, ...named(front.object, 'drift'), ...named(front.object, 'glow')],
     floes,
     sea: named(front.object, 'foam'),
     pip: named(front.object, 'pip floe'),
@@ -196,8 +197,28 @@ test('nothing see-through but the light water round the ice, and on Battery save
   for (const preset of PRESETS) {
     const front = placeFor('floe').front(FULLEST, planOf(FULLEST), preset);
     const through = meshes(front.object).filter((mesh) => mesh.material.transparent);
-    assert.deepEqual(through.map((mesh) => mesh.name), preset === 'saver' ? [] : ['foam']);
+    assert.deepEqual(through.map((mesh) => mesh.name), preset === 'saver' ? [] : ['foam', 'glow']);
     freeScenery(front.object);
+  }
+});
+
+test('the light water lies flat on the sea and melts into it at its outer edge', () => {
+  for (const name of NAMES) {
+    const place = placeFor(name);
+    const scenery = place.build('high');
+    const front = place.front(FULLEST, planOf(FULLEST), 'high');
+    const water = planOf(FULLEST).water;
+    const glows = [...meshes(scenery), ...meshes(front.object)].filter((mesh) => mesh.name === 'glow');
+    assert.ok(glows.length > 0, `${name}: no light water`);
+    for (const mesh of glows) {
+      // Flat, so that there is nothing to bump into: whatever stands up is in another drawing.
+      for (const { y } of corners(mesh)) assert.ok(Math.abs(y - water - SHINE_LIFT) < 1e-6, `${name}: ${y - water}`);
+      const tone = mesh.geometry.attributes.tone;
+      const faint = Array.from({ length: tone.count }, (_, i) => tone.getW(i));
+      assert.ok(faint.includes(0) && Math.max(...faint) <= 1, `${name}: it ends at nothing`);
+    }
+    freeScenery(front.object);
+    freeScenery(scenery);
   }
 });
 
@@ -232,7 +253,7 @@ test('each name has a place, with its own sea', () => {
 
 test('everything is freed after ten changes of place, and the shared materials stay', () => {
   const alive = new Set();
-  const shared = [plainMaterial, sceneInk, actorInk, driftMaterial];
+  const shared = [plainMaterial, sceneInk, actorInk, driftMaterial, glowMaterial];
   let lost = 0;
   const count = () => { lost += 1; };
   for (const material of shared) material.addEventListener('dispose', count);

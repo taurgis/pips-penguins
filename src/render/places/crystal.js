@@ -76,6 +76,7 @@ export const ICE = {
   line: '#3b7acb',
   round: { out: 0.45, in: 0.22 },
   edge: faceted,
+  shine: { under: '#4fc8f4', water: '#2a66b4', strength: 0.55 },
 };
 
 const ROCK = { dark: '#1b2c66', light: '#3d5fae' };

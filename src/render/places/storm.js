@@ -13,7 +13,8 @@ import { smallFloe } from './kit.js';
 import {
   alongRim, bob, createStirredPlace, FALL, MOVE, stamp, tag,
 } from './moving.js';
-import { berg, disc, random } from './shapes.js';
+import { iceberg } from './icebergs.js';
+import { disc, random } from './shapes.js';
 
 /** Flat grey light from high up: the ice stays bright and the hats keep their colours. */
 export const LIGHT = { from: [-4, 13, 5], sun: '#eef3ff', sky: '#e8f0fa', ground: '#617896' };
@@ -37,9 +38,10 @@ export const ICE = {
     const bite = i % 2 ? CRAG * (0.55 + 0.45 * Math.sin(i * 2.3 + seed)) : 0;
     return [x - nx * bite, z - nz * bite, nx, nz];
   }),
+  shine: { under: '#8fc0cf', water: '#6f91aa', strength: 0.75 },
 };
 
-const SNOW = { dark: '#8fabc4', light: '#f4f8fd' };
+const BERG = { light: '#f6faff', shade: '#5f86ab', foot: '#6fa6bd', shine: ICE.shine };
 
 /**
  * A lamp on a crooked post, standing at [x, z] on a floe whose top is 0.14 high.
@@ -170,13 +172,14 @@ function icicles(floe, preset) {
   });
 }
 
-/** Icebergs far off under fresh snow: [x, z, size]. */
+/** Icebergs far off under fresh snow: [x, z, size, a table].
+ * @type {[number, number, number, boolean?][]} */
 const BERGS = [
-  [-4.6, FAR.back - 2.6, 2.9], [3.8, FAR.back - 3.2, 2.5], [-FAR.x - 1.4, -3.8, 2.4], [FAR.x + 1.5, -4.6, 2.9],
-  [-FAR.x - 2.6, 3.2, 2], [FAR.x + 2.2, 2, 2.2], [-FAR.x - 1.4, FAR.front + 1, 1.7], [FAR.x + 1.8, FAR.front, 1.8],
+  [-4.6, FAR.back - 2.6, 2.9], [3.8, FAR.back - 3.2, 2.5, true], [-FAR.x - 1.4, -3.8, 2.4, true], [FAR.x + 1.5, -4.6, 2.9],
+  [-FAR.x - 2.6, 3.2, 2], [FAR.x + 2.2, 2, 2.2], [-FAR.x - 1.4, FAR.front + 1, 1.7], [FAR.x + 1.8, FAR.front, 1.8, true],
 ];
 const bergs = (first) => (d, rnd) => BERGS.slice(first, first + 2)
-  .map(([x, z, size]) => berg(d, rnd, size, SNOW).map((g) => g.translate(x, -0.4, z)));
+  .flatMap(([x, z, size, table]) => iceberg(rnd, size, BERG, { table }).map((g) => g.translate(x, -0.35, z)));
 
 export default createStirredPlace({
   name: 'storm',

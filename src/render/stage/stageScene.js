@@ -290,7 +290,7 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
     },
     /** @param {import('../../contracts.js').QualityPreset} preset */
     setQuality(preset) {
-      scenery.setInk(preset !== 'saver');
+      scenery.setFine(preset !== 'saver');
       traffic.setPreset(preset);
     },
     setCalm(next) {

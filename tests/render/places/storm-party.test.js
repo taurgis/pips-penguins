@@ -92,7 +92,7 @@ test('the storm and the party keep to the budgets with every shape of floe, at e
         const front = place.front(level, planOf(level), preset);
         const at = PRESETS.indexOf(preset);
         const share = {
-          place: [scenery, ...named(front.object, 'drift')],
+          place: [scenery, ...named(front.object, 'drift'), ...named(front.object, 'glow')],
           floes: iceOf(front),
           sea: named(front.object, 'foam'),
           pip: named(front.object, 'pip floe'),
@@ -277,7 +277,7 @@ test('what moves does so on the clock that rests in calm motion, and nothing shi
     for (const preset of PRESETS) {
       const front = placeFor(name).front(FULLEST, planOf(FULLEST), preset);
       const through = meshes(front.object).filter((mesh) => mesh.material.transparent);
-      assert.deepEqual(through.map((mesh) => mesh.name), preset === 'saver' ? [] : ['foam']);
+      assert.deepEqual(through.map((mesh) => mesh.name), preset === 'saver' ? [] : ['foam', 'glow']);
       freeScenery(front.object);
     }
   }

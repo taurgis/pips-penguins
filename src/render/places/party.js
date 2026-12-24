@@ -14,7 +14,7 @@ import { smallFloe } from './kit.js';
 import {
   alongRim, bob, createStirredPlace, placeOf, stamp, tag,
 } from './moving.js';
-import { berg } from './shapes.js';
+import { iceberg } from './icebergs.js';
 
 /** A low evening sun from the front, warm but light enough that the hats keep their colours. */
 export const LIGHT = { from: [-6, 12, 5], sun: '#ffd2a8', sky: '#ffe6df', ground: '#7a5f9e' };
@@ -32,9 +32,10 @@ export const ICE = {
   /** Very round, like the icing of a cake. */
   round: { out: 0.55, in: 0.3 },
   edge: (outline) => outline,
+  shine: { under: '#ffbdb4', water: '#c98aa0', strength: 0.62 },
 };
 
-const SNOW = { dark: '#c9a3c4', light: '#fff0ea' };
+const BERG = { light: '#fff0ea', shade: '#9c6f9e', foot: '#f29aac', shine: ICE.shine };
 /** Turned up beyond white, so that they shine in the evening. */
 const BULBS = [[2, 0.25, 0.3], [2, 1.25, 0.1], [0.25, 1.5, 0.45], [0.3, 0.9, 2]];
 const FLAGS = ['#ff4f62', '#ffc62e', '#2a9be6', '#3fae5c'];
@@ -151,13 +152,14 @@ function ringOfLamps(box, plan, preset) {
   });
 }
 
-/** Icebergs far off in the evening light: [x, z, size]. */
+/** Icebergs far off in the evening light: [x, z, size, a table].
+ * @type {[number, number, number, boolean?][]} */
 const BERGS = [
-  [-4.4, FAR.back - 2.8, 2.6], [4.2, FAR.back - 2.4, 2.3], [-FAR.x - 1.3, -5, 2.2], [FAR.x + 1.5, -3.6, 2.5],
-  [-FAR.x - 2.8, 2.4, 2.1], [FAR.x + 2.4, 3, 1.9], [-FAR.x - 1.4, FAR.front + 1, 1.6], [FAR.x + 1.8, FAR.front, 1.7],
+  [-4.4, FAR.back - 2.8, 2.6, true], [4.2, FAR.back - 2.4, 2.3], [-FAR.x - 1.3, -5, 2.2], [FAR.x + 1.5, -3.6, 2.5, true],
+  [-FAR.x - 2.8, 2.4, 2.1], [FAR.x + 2.4, 3, 1.9], [-FAR.x - 1.4, FAR.front + 1, 1.6, true], [FAR.x + 1.8, FAR.front, 1.7],
 ];
 const bergs = (first) => (d, rnd) => BERGS.slice(first, first + 2)
-  .map(([x, z, size]) => berg(d, rnd, size, SNOW).map((g) => g.translate(x, -0.4, z)));
+  .flatMap(([x, z, size, table]) => iceberg(rnd, size, BERG, { table }).map((g) => g.translate(x, -0.35, z)));
 
 export default createStirredPlace({
   name: 'party',
