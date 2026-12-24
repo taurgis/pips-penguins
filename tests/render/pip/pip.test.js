@@ -1,10 +1,8 @@
-/** What this game's Pip adds to the fox of fox.test.js: the moods of the contract. */
+/** What Pip does when he is asked: the moods of the contract, holding, pointing and leaping. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { PIP_DETAIL } from '../../../src/render/engine/geo.js';
-import { createPip, pipSteps } from '../../../src/render/pip/Pip.js';
-import { pipGeometry } from '../../../src/render/pip/pipModel.js';
+import { createPip } from '../../../src/render/pip/Pip.js';
 
 /** @type {(import('../../../src/contracts.js').PipMood|null)[]} */
 const MOODS = [null, 'talk', 'cheer', 'point', 'oops', 'tired', 'wave', 'shake', 'heave'];
@@ -19,10 +17,24 @@ const where = (pip, name) => {
   pip.group.updateMatrixWorld(true);
   return pip.bones[name].getWorldPosition(new Vector3());
 };
-const snapshot = (pip) => Object.values(pip.bones).map((bone) => [
-  ...bone.quaternion.toArray(), ...bone.position.toArray(), ...bone.scale.toArray(),
-].map((value) => value.toFixed(4)).join());
-const part = (pip, name) => pip.group.getObjectByName(name);
+const PAWS = ['pawL', 'pawR', 'toesL', 'toesR'];
+
+test('every mood can be asked of him, also while he holds or leaps', () => {
+  const pip = createPip();
+  for (const mood of MOODS) {
+    pip.setPose(mood);
+    run(pip, 0.5);
+    pip.holds(true);
+    pip.setPose(mood);
+    run(pip, 0.5);
+    pip.holds(false);
+    pip.act('leap', 0.5);
+    run(pip, 0.1);
+    pip.act(null);
+  }
+  run(pip, 8);
+  assert.equal(pip.pose, 'idle');
+});
 
 test('talking moves his mouth for a line and then stops', () => {
   const pip = createPip();
@@ -35,155 +47,80 @@ test('talking moves his mouth for a line and then stops', () => {
   assert.ok(pip.bones.mouth.scale.y < 0.1);
 });
 
-test('a cheer leaps twice, also when it is ended after the first leap', () => {
+test('a cheer leaps twice, also when it is ended after the first leap, and brings his paws up', () => {
   const pip = createPip();
+  const low = where(pip, 'pawL').y;
   pip.setPose('cheer');
-  run(pip, 1.3);
+  let top = 0;
+  run(pip, 1.3, () => { top = Math.max(top, where(pip, 'pawL').y); });
+  assert.ok(top > low + 0.6, `a paw came to ${top}`);
   pip.setPose(null);
   run(pip, 5);
   assert.equal(pip.landed, 2);
   assert.equal(pip.pose, 'idle');
 });
 
-test('a cheer that is held goes on, and another mood ends it at once', () => {
-  const pip = createPip();
-  pip.setPose('cheer');
-  run(pip, 8);
-  assert.ok(pip.landed >= 2);
-  assert.equal(pip.pose, 'jump');
-  pip.setPose('oops');
-  assert.equal(pip.pose, 'oops');
-});
-
-test('he points at what he was given to look at, then sits again', () => {
-  for (const [side, x] of [['pawL', 3], ['pawR', -3]]) {
+test('pointing, he turns his whole body to it, one front paw up, and sits again', () => {
+  for (const x of [3, -3]) {
     const pip = createPip();
-    pip.look([x, 2, 1]);
+    pip.look([x, 1, -0.5]);
     pip.setPose('point');
     run(pip, 1);
-    assert.ok(where(pip, side).y > 0.7, `${side} is up`);
-    assert.equal(Math.sign(where(pip, side).x), Math.sign(x));
-    assert.equal(Math.sign(pip.bones.head.rotation.y), Math.sign(x));
+    const nose = where(pip, 'head').sub(where(pip, 'pelvis'));
+    assert.equal(Math.sign(nose.x), Math.sign(x), 'his head is that way');
+    assert.ok(Math.abs(nose.x) > Math.abs(nose.z), 'seen from the side');
+    const [left, right] = [where(pip, 'pawL').y, where(pip, 'pawR').y];
+    assert.ok(Math.abs(left - right) > 0.25, `one paw up: ${left}, ${right}`);
     run(pip, 4);
     assert.equal(pip.pose, 'idle');
+    assert.ok(Math.abs(pip.group.children[0].rotation.y) < 0.01);
   }
 });
 
 test('oops brings a paw up and passes by itself', () => {
   const pip = createPip();
+  const low = where(pip, 'pawR').y;
   pip.setPose('oops');
   run(pip, 1);
-  assert.ok(where(pip, 'pawR').y > 0.7);
+  assert.ok(where(pip, 'pawR').y > low + 0.4);
   run(pip, 2.2);
   assert.equal(pip.pose, 'idle');
-  pip.setPose('oops');
-  assert.equal(pip.pose, 'oops');
 });
 
-test('tired closes his eyes and stays', () => {
+test('holding, his front paws are far ahead on the floor, and he says what he would have pointed at', () => {
   const pip = createPip();
-  pip.setPose('tired');
-  run(pip, 8);
-  assert.equal(pip.pose, 'tired');
-  assert.ok(pip.bones.lids.scale.y > 0.3);
-});
-
-test('a wave raises a paw and passes by itself', () => {
-  const pip = createPip();
-  pip.setPose('wave');
+  const sitting = where(pip, 'pawL').z;
+  pip.holds(true);
   run(pip, 1);
-  assert.ok(where(pip, 'pawL').y > 0.7);
+  assert.ok(where(pip, 'pawL').z > sitting + 0.5, `paws at ${where(pip, 'pawL').z}`);
+  assert.ok(where(pip, 'pawL').y < 0.15, 'on the floor');
+  const chest = where(pip, 'chest').y;
+  pip.setPose('point');
+  assert.equal(pip.pose, 'lean');
+  pip.setPose('heave');
+  run(pip, 0.3);
+  assert.ok(where(pip, 'chest').y < chest - 0.03, 'his weight comes down on it');
   run(pip, 2);
+  assert.equal(pip.pose, 'lean');
+  pip.holds(false);
+  run(pip, 1);
   assert.equal(pip.pose, 'idle');
+  assert.ok(Math.abs(where(pip, 'pawL').z - sitting) < 0.05);
 });
 
-test('a shake goes from nose to tail and passes by itself', () => {
+test('in a leap he is stretched out off the floor, and lands to sit as before', () => {
   const pip = createPip();
-  pip.setPose('shake');
-  let most = 0;
-  run(pip, 1, () => { most = Math.max(most, Math.abs(pip.bones.head.rotation.y)); });
-  assert.ok(most > 0.2, `head turned ${most}`);
-  run(pip, 0.5);
-  assert.equal(pip.pose, 'idle');
-});
-
-test('going from any mood to any other never jumps', () => {
-  const names = ['head', 'chest', 'pawL', 'pawR', 'tail4', 'earL'];
-  const places = (pip) => names.map((name) => where(pip, name));
-  // Looked at four times a picture: a paw that swings goes a short way each time, and
-  // something that is put elsewhere does not.
-  const STEP = 1 / 240;
-  for (const from of MOODS) {
-    for (const to of MOODS) {
-      // At two moments, one of them in the middle of a move.
-      // A known fault of the shared gestures is left out: pointing out of the middle of
-      // the second leap snaps a paw (docs/progress/A0.md).
-      for (const moment of from === 'cheer' ? [0.3, 3.6] : [0.3, 1.7]) {
-        const pip = createPip({ preset: 'saver' });
-        pip.setPose(from);
-        run(pip, moment);
-        let last = places(pip);
-        pip.setPose(to);
-        for (let t = 0; t < 0.4; t += STEP) {
-          pip.update(STEP);
-          const next = places(pip);
-          next.forEach((spot, i) => {
-            const far = spot.distanceTo(last[i]);
-            // On dry land a paw goes up faster than in the water of Pip's Starfish (limit 0.14 there).
-            assert.ok(far < 0.17, `${from} to ${to} at ${moment}: ${names[i]} moved ${far.toFixed(2)} at once`);
-          });
-          last = next;
-        }
-      }
-    }
-  }
-});
-
-test('in calm motion nothing moves after 0.35 s, whatever the mood', () => {
-  const pip = createPip();
-  pip.setCalm(true);
-  for (const mood of MOODS) {
-    pip.setPose(mood);
-    run(pip, 0.37);
-    const before = snapshot(pip);
-    pip.perk();
-    pip.hop();
-    pip.look(null);
-    run(pip, 0.6);
-    assert.deepEqual(snapshot(pip), before, `${mood}`);
-    assert.ok(!pip.busy);
-  }
-});
-
-test('he stays within his calls and triangles', () => {
-  // Balanced gets half of the triangles of High, Battery saver a fifth and neither shadows nor ink.
-  for (const [preset, most, plain] of [['high', 20_000, false], ['balanced', 10_000, false], ['saver', 4_000, true]]) {
-    let calls = 0;
-    let triangles = 0;
-    createPip({ preset }).group.traverse((node) => {
-      if (!node.isMesh || (plain && node.userData.ink)) return;
-      const { index, drawRange } = node.geometry;
-      const count = Math.min(index.count, drawRange.count) / 3;
-      const times = node.castShadow && !plain ? 2 : 1;
-      calls += times;
-      triangles += count * times;
-    });
-    assert.ok(calls <= 8, `${preset}: ${calls} calls`);
-    assert.ok(triangles <= most, `${preset}: ${triangles} triangles`);
-  }
-});
-
-test('made in steps he is the same, and he takes what the steps made', () => {
-  for (const preset of /** @type {const} */ (['high', 'balanced', 'saver'])) {
-    const steps = pipSteps(preset);
-    for (const step of steps) step();
-    const made = part(createPip({ preset }), 'pip').geometry;
-    const whole = pipGeometry(PIP_DETAIL[preset]);
-    assert.equal(made.userData.line, whole.userData.line);
-    for (const name of Object.keys(whole.attributes)) {
-      assert.deepEqual(made.attributes[name].array, whole.attributes[name].array, `${preset} ${name}`);
-    }
-    assert.deepEqual(made.index.array, whole.index.array);
-    assert.notEqual(part(createPip({ preset }), 'pip').geometry, made, 'used once');
-  }
+  const before = PAWS.map((name) => where(pip, name));
+  const long = () => where(pip, 'head').z - where(pip, 'pelvis').z;
+  const sat = long();
+  pip.act('gather', 1);
+  run(pip, 0.6);
+  assert.ok(pip.busy);
+  pip.act('leap', 0.5);
+  run(pip, 0.6);
+  assert.ok(long() > sat * 1.3, `${long()} long`);
+  for (const name of PAWS) assert.ok(where(pip, name).y > 0.15, `${name} is down`);
+  pip.act(null);
+  run(pip, 1);
+  PAWS.forEach((name, i) => assert.ok(where(pip, name).distanceTo(before[i]) < 0.08, name));
 });

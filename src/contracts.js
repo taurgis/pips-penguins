@@ -248,10 +248,12 @@
 /** Pip as a figure (`render/pip/Pip.js`): `createPip({ preset })`, the same in every Pip game.
  *  `look`: he turns his head to this point of the world, and `point` points there; null lets him look
  *  round by himself. `hop`: one hop on top of any mood. `say`: his mouth moves for so many seconds.
- *  `heave`: he holds the floe down. `busy`: he needs every frame now; waiting does not. */
+ *  `heave`: he holds the floe down. `act`: the body of a leap that the caller carries him through,
+ *  and null to sit again. `busy`: he needs every frame now; waiting does not. */
 /** @typedef {{ group: any, setPose(mood: PipMood|null): void, perk(): void, setCalm(calm: boolean): void,
  *              look?(at: [number, number, number]|null): void, hop?(height: number): void,
- *              say?(seconds: number): void, readonly busy?: boolean, update(dt: number): void, dispose(): void }} PipFigure */
+ *              say?(seconds: number): void, act?(how: 'gather'|'leap'|'stand'|null, k?: number): void,
+ *              readonly busy?: boolean, update(dt: number): void, dispose(): void }} PipFigure */
 
 /**
  * Made by `render/scene/BoardScene.js`: `createBoard(engine)`.

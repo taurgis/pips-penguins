@@ -62,7 +62,7 @@ Without ideas 200 levels grow alike ([research/level-variety.md](research/level-
 
 | Idea | First level | Level data | Exact rule | How it looks |
 | --- | --- | --- | --- | --- |
-| Pip helps | 11 | `pip` | Pip stands left or right. That side does not come up: would it, then the floe stays level. A tap makes him walk to the other side, as often as the child likes; it is not a move | Pip leans from a small floe in front of the big one, paws on its edge, and pushes it down when it wants to come up; on the other side an empty small floe with two paw prints |
+| Pip helps | 11 | `pip` | Pip stands left or right. That side does not come up: would it, then the floe stays level. A tap makes him walk to the other side, as often as the child likes; it is not a move | Pip has his front paws on the edge from a small floe in front of the big one, haunches up, and pushes it down when it wants to come up; on the other side an empty small floe with two paw prints |
 | Fresh snow | 21 | `~` | Who comes to it stays on it and does not slide any more. A penguin can still be swapped off it | A soft round heap with footprints. Looks sticky, where ice looks smooth |
 | Ice block | 31 | `#` | Stops who slides against it. Nobody can stand there | A clear blue block with a smaller one on top |
 | Frozen | 51 | A capital | Cannot be swapped, slides with nobody and is in no row, until somebody dives from a spot right beside it. Then it is an ordinary penguin | A penguin in a clear cube, blinking. The cube cracks and melts |
@@ -159,6 +159,8 @@ In calm motion swimmers lie still in their places and move their flippers a litt
 ## 8. Pip and rewards
 
 Pip guides and cheers, in a scarf. He is a playing piece only where he can hold a side. He never blames the child. His lines have at most six words where possible, and at most twelve when he explains something; a test counts this in every language that writes spaces between words. Everything he says is also shown.
+
+He moves as a fox does. He sits; he gathers, leaps stretched out to his other floe and lands on his front paws; he holds the ice down with both front paws; and where he points, his whole body turns, nose out and one front paw up, as a dog that points, and then he looks back at the child. In calm motion he is simply there.
 
 - **Ordinary level.** Everybody swims and leaps, a low card with one large Next and a small Again. No prize, no counter.
 - **The colony.** When all ten levels of a part are solved, a guest comes to live on Pip's island. A tap makes it do something of its own.

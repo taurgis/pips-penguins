@@ -101,9 +101,9 @@ function garland(from, to, y, sag, count, d) {
 function pipGarlands(plan, preset) {
   const [halfX, halfZ] = plan.seat;
   return Object.values(plan.seats).flatMap(([x, z]) => {
-    // At the very edge: Pip and his tail reach nearly that far back.
+    // At the very edge and above his back: Pip and his tail reach nearly that far.
     const back = z - halfZ + 0.03;
-    return tag(garland([x - halfX + 0.08, back], [x + halfX - 0.08, back], 0.66, 0.1, 8, DETAIL[preset]))
+    return tag(garland([x - halfX + 0.08, back], [x + halfX - 0.08, back], 1.1, 0.1, 8, DETAIL[preset]))
       .map((shape) => bob(shape, -1));
   });
 }

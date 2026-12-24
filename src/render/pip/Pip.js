@@ -1,16 +1,16 @@
 /**
- * @file Pip as this game uses him: the fox of Fox.js, in his scarf, with the
- * moods of the contract. Fox.js and what it imports are the same in every Pip
- * game; change those there first.
+ * @file Pip as every game uses him: a fox on four legs (fox/), in his scarf, with
+ * the moods of the contract. His moods are numbers (motion.js, gestures.js) and
+ * what his body does with them is fox/moves.js. This file, fox/, motion.js and
+ * gestures.js are the same in every Pip game that has him; only extras.js differs.
  */
 
 import { Group, Vector3 } from 'three';
-import { PIP_DETAIL } from '../engine/geo.js';
-import { createPip as createFox } from './Fox.js';
-import { pipShapes } from './pipModel.js';
+import { createFigure } from './fox/figure.js';
+import { createMoves } from './fox/moves.js';
+import { pipGeometry, pipShapes, SIZE } from './fox/shape.js';
+import { createMotion } from './motion.js';
 
-/** The camera looks straight at him, so his chin stays nearly level. */
-const CHIN = -0.03;
 /** The moods of the contract that have no pose of their own name. 'talk' keeps the pose he rests in. */
 const POSE_OF = { cheer: 'jump' };
 /** Seconds after which a short mood ends by itself, so that he goes on living. */
@@ -19,6 +19,8 @@ const LASTS = { oops: 3, point: 4, wave: 2.9, shake: 1.25, heave: 1.1 };
 const TALK_S = 2.4;
 /** How many leaps a cheer makes before it can be ended. */
 const LEAPS = 2;
+/** His eyes, over the floor, as he sits. */
+const EYES = 0.55;
 
 /** Shapes made ahead, waiting for their Pip. */
 const ahead = new Map();
@@ -30,21 +32,27 @@ const ahead = new Map();
  * @returns {(() => void)[]}
  */
 export function pipSteps(preset = 'balanced') {
-  const { steps, join } = pipShapes(PIP_DETAIL[preset]);
+  const { steps, join } = pipShapes(preset);
   return [...steps, () => { ahead.set(preset, join()); }];
 }
 
-/** @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number }} [options] */
-export function createPip({ preset = 'balanced', seed } = {}) {
-  const fox = createFox({ preset, seed, chin: CHIN, geometry: ahead.get(preset) });
+/**
+ * Place and turn `group`; its origin is the floor under him. `chin`: how far he holds it up, in
+ * radians, for a camera that looks down on him.
+ * @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number, chin?: number }} [options]
+ */
+export function createPip({ preset = 'balanced', seed = 7, chin = 0 } = {}) {
+  const figure = createFigure({ preset, geometry: ahead.get(preset) ?? pipGeometry(preset) });
   ahead.delete(preset);
-  // The caller places `group`; inside it he hops.
+  const motion = createMotion({ seed });
+  // The caller places `group`; inside it he hops and turns.
   const group = new Group();
-  group.add(fox.group);
+  group.add(figure.group);
+  const moves = createMoves(figure, motion, chin, group);
   const spot = new Vector3();
 
   let calm = false;
-  /** The pose he goes back to: sitting, or leaning on the floe that he holds. */
+  /** The pose he goes back to: sitting, or holding what is in front of him. */
   let rest = 'idle';
   /** Seconds the present pose has been held. */
   let held = 0;
@@ -54,69 +62,100 @@ export function createPip({ preset = 'balanced', seed } = {}) {
 
   /** @param {any} next a pose of gestures.js */
   function take(next) {
-    fox.setPose(next);
+    motion.setPose(next);
     held = 0;
     ending = false;
   }
 
+  // Sitting, before anybody asks anything of him.
+  moves.update(0, 0);
+
   return {
     group,
-    bones: fox.bones,
-    get pose() { return fox.pose; },
+    bones: figure.bones,
+    get pose() { return motion.pose; },
     /** He needs every frame now: a leap or the start of a pose. */
-    get busy() { return fox.busy; },
-    get landed() { return fox.landed; },
-    /** Whether he has a floe to hold down: then he rests leaning on its edge. @param {boolean} on */
+    get busy() { return motion.busy || moves.moving; },
+    get landed() { return motion.landed; },
+    /** Whether he has something to hold down: then he rests with his paws on it. @param {boolean} on */
     holds(on) {
       const next = on ? 'lean' : 'idle';
       if (next === rest) return;
-      if (fox.pose === rest) take(next);
+      if (motion.pose === rest) take(next);
       rest = next;
     },
     /** @param {import('../../contracts.js').PipMood|null} mood null is sitting as usual */
     setPose(mood) {
       const next = mood === null || mood === 'talk' ? rest : POSE_OF[mood] ?? mood;
       // Ending a cheer early would leave out a leap.
-      if (mood === null && fox.pose === 'jump' && !calm && fox.landed < owed) {
+      if (mood === null && motion.pose === 'jump' && !calm && motion.landed < owed) {
         ending = true;
         return;
       }
-      // With both paws on an edge he does not point: he keeps holding and says it.
-      if (next === 'point' && (fox.pose === 'lean' || fox.pose === 'heave')) {
-        fox.say(TALK_S);
-        if (fox.pose !== rest) take(rest);
+      // With both paws on something he does not point: he keeps holding and says it.
+      if (next === 'point' && (motion.pose === 'lean' || motion.pose === 'heave')) {
+        motion.say(TALK_S);
+        if (motion.pose !== rest) take(rest);
         return;
       }
-      if (mood === 'talk') fox.say(TALK_S);
-      if (next === 'jump' && fox.pose === 'jump') {
+      if (mood === 'talk') motion.say(TALK_S);
+      if (next === 'jump' && motion.pose === 'jump') {
         ending = false;
         return;
       }
-      if (next === 'jump') owed = fox.landed + LEAPS;
+      if (next === 'jump') owed = motion.landed + LEAPS;
       // The same short mood again starts it again.
-      if (next in LASTS && fox.pose === next) take(rest);
+      if (next in LASTS && motion.pose === next) take(rest);
       take(next);
     },
-    perk() { fox.perk(); },
+    /**
+     * A leap that the caller carries him through: gathered (`k` 0 to 1), in the air (0 to 1),
+     * standing where he came down, and null to sit again. The caller places and turns `group`.
+     * @param {'gather'|'leap'|'stand'|null} how @param {number} [k]
+     */
+    act(how, k = 0) { moves.set(how && { how, k }); },
+    /** Prick up both ears, once per thing in a chain. */
+    perk() { motion.perk(); },
     /** One hop on the spot. @param {number} [height] */
-    hop(height) { fox.hop(height); },
+    hop(height) { motion.hop(height); },
     /** Move his mouth for so many seconds. @param {number} seconds */
-    say(seconds) { fox.say(seconds); },
-    /** Look at a point of the world, and point there. @param {[number, number, number]|null} at */
-    look(at) { fox.look(at && spot.set(...at)); },
+    say(seconds) { motion.say(seconds); },
+    /** Look at a point of the world, and point there; null lets him look round again.
+     *  @param {[number, number, number]|null} at */
+    look(at) {
+      if (!at) {
+        motion.look(null);
+        motion.aim(null);
+        moves.aim(null);
+        return;
+      }
+      group.updateWorldMatrix(true, false);
+      group.worldToLocal(spot.set(...at));
+      spot.y -= EYES * SIZE;
+      motion.look(Math.atan2(spot.x, Math.max(0.2, spot.z)), -Math.atan2(spot.y, Math.hypot(spot.x, spot.z)));
+      spot.y += 0.26 * SIZE;
+      const { x, y, z } = spot.normalize();
+      motion.aim([x, y, z]);
+      moves.aim([x, y, z]);
+    },
+    /** 0 on land, 1 under water: he falls slower, and what hangs loose floats. @param {number} next */
+    setWet(next) { motion.setWet(next); },
     setCalm(next) {
       calm = Boolean(next);
       if (calm) ending = false;
-      fox.setCalm(calm);
+      motion.setCalm(calm);
+      moves.setCalm(calm);
+      moves.update(0, held);
     },
     /** @param {number} dt in seconds */
     update(dt) {
       held += dt;
-      if ((ending && fox.landed >= owed) || held >= (LASTS[fox.pose] ?? Infinity)) take(rest);
-      fox.update(dt);
+      if ((ending && motion.landed >= owed) || held >= (LASTS[motion.pose] ?? Infinity)) take(rest);
+      motion.step(dt);
+      moves.update(dt, held);
     },
     dispose() {
-      fox.dispose();
+      figure.dispose();
     },
   };
 }
