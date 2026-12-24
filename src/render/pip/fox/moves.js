@@ -8,7 +8,7 @@
 
 import { moveExtras } from '../extras.js';
 import { ease } from './ease.js';
-import { grounded, holding, hopping, landing, leaping, mix, PAWS, pointing, crouched, sitting, standing, TAIL_WRAP } from './poses.js';
+import { grounded, holding, hopping, landing, leaping, mix, PAWS, pointing, crouched, sitting, spotting, standing, TAIL_WRAP } from './poses.js';
 import { TAIL_R } from './rig.js';
 import { SIZE } from './shape.js';
 
@@ -133,7 +133,8 @@ function mood(s, motion, air, back, tucked, down) {
   // Only what sits or hops bobs: on his four paws it would push his chest into the floor.
   const bob = clamp(at.hipsY, -0.06, 0.02) * clamp(s.free + air, 0, 1);
   for (const key of BODY) sheet[key] += hop + bob;
-  for (const name of PAWS) sheet[`${name}y`] += hop;
+  // The hop's sheet has his hind paws under the floor: they are there only once he is up.
+  for (const name of PAWS) sheet[`${name}y`] = max(PAW_FLOOR, sheet[`${name}y`] + hop);
   // Pointing he stands as still as a stone, but for his face.
   const still = 1 - 0.8 * sheet.point;
   for (const key of ['p', ...UPPER]) {
@@ -189,8 +190,9 @@ function asksAt(/** @type {number} */ t) {
  * @param {any} motion of motion.js
  * @param {number} chin how far his chin is up and his head back, for a camera that looks down on him
  * @param {import('three').Object3D} group what the caller places and turns: the figure is inside it
+ * @param {boolean} [sits] he stays sitting to point (poses.js `spotting`)
  */
-export function createMoves(figure, motion, chin, group) {
+export function createMoves(figure, motion, chin, group, sits = false) {
   /** @type {Act|null} */
   let act = null;
   let calm = false;
@@ -227,7 +229,7 @@ export function createMoves(figure, motion, chin, group) {
     if (name === 'leap') return leaping(act?.k ?? 0);
     if (name === 'stand') return standing();
     if (name === 'hold') return holding(motion.pose === 'heave' && !calm ? heaveAt(held) : 0);
-    if (name === 'point') return pointing(aim, chin);
+    if (name === 'point') return sits ? spotting(aim) : pointing(aim, chin);
     return sitting();
   }
 
