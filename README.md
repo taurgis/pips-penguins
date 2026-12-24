@@ -6,7 +6,9 @@ A 3D puzzle game for children of about 7. Penguins with hats stand on an ice flo
 
 ![The start screen, level 11 with a penguin held over its next spot, a level being swum out, Pip's island and the map](docs/pictures/screens.jpg)
 
-**Status:** being built. All 200 levels, from the sunny floe to the penguin party, can be played online at <https://taurgis.github.io/pips-penguins/>. The first ten are ready to try with a child ([docs/playtest.md](docs/playtest.md)). It speaks sixteen languages, which no native speaker has read yet. The release check has been done ([docs/progress/Z1.md](docs/progress/Z1.md)); what is left before the game counts as finished is a page about privacy and licences.
+**Play it:** <https://taurgis.github.io/pips-penguins/>. It works on a phone, a tablet and a computer, in 16 languages, and offline after the first visit. It can be added to the home screen. What it keeps on your device is on the [privacy page](https://taurgis.github.io/pips-penguins/privacy.html).
+
+**Status:** all 200 levels can be played, from the sunny floe to the penguin party. No child has tried them yet: [docs/playtest.md](docs/playtest.md) says how to start, with the first ten. The texts are there in all sixteen languages; no native speaker has read the translations. What the release check tried, and what it could not try, is in [docs/progress/Z1.md](docs/progress/Z1.md).
 
 | Document | What it answers |
 | --- | --- |

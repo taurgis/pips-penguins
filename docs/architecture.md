@@ -187,7 +187,7 @@ src/shared/             facts that more than one part needs: campaign, guests, f
 src/render/{engine,pip,figures,swim,water,guests,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts}/
-tools/                  levels, clip, brand, licences, lint rules, meters
+tools/                  levels, clip, brand, licences, the privacy page, lint rules, meters
 docs/reference/         tested rules, the tunes, the first sketch, level drafts
 ```
 

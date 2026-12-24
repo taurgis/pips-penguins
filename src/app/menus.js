@@ -48,11 +48,14 @@ export function createMenus({
   /** A crash that no grown-up has been asked about yet. */
   let crashed = false;
   let leaveSettings = () => {};
+  /** Built into the game by tools/privacy/: the page about what is kept and sent. */
+  const privacyPage = () => './privacy.html';
 
   const prompts = screens.createPrompts({
     onLayer: back.push,
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
+    privacyPage,
   });
 
   /** A choice in the settings. Switching the sound on is answered at once. */
@@ -169,6 +172,7 @@ export function createMenus({
     onExtraTime: giveExtraTime,
     onLayer: back.push,
     crashAvailable: crashReportsAvailable,
+    privacyPage,
     onClose() {
       leaveSettings();
       if (!playing()) home.refresh();
