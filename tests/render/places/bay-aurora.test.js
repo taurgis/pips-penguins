@@ -68,7 +68,7 @@ test('scenery, drifting ice, mist or light and the whale keep to the budget of a
       const scenery = place.build(preset);
       for (const level of SIZES) {
         const front = place.front(level, planOf(level), preset);
-        const own = [scenery, ...named(front.object, 'drift', 'haze', 'stars', 'whale')];
+        const own = [scenery, ...named(front.object, 'drift', 'haze', 'stars', 'whale', 'glow')];
         const { calls, triangles } = cost(own, preset);
         assert.ok(calls <= most.calls[at], `${name}, ${preset}, level ${level.id}: ${calls} calls`);
         assert.ok(triangles <= most.triangles[at], `${name}, ${preset}, level ${level.id}: ${triangles} triangles`);

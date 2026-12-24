@@ -11,6 +11,7 @@ import { whaleSteps } from './bay-whale-shape.js';
 import { createWhale } from './bay-whale.js';
 import { createHaze, hazeMaterials } from './haze.js';
 import { createPlace } from './kit.js';
+import { shelf, SHINE_LIFT } from './icebergs.js';
 import { iceSlab, rectOutline, wobble } from './shapes.js';
 
 const SEA = { deep: 0x17606e, shallow: 0x66b5ae, light: 0xeafff6, wave: 0.7 };
@@ -60,6 +61,7 @@ export const ICE = {
   line: '#2f8a80',
   round: { out: 0.5, in: 0.24 },
   edge: scallops,
+  shine: { under: '#9fe8d8', water: '#4fa8a4', strength: 0.55 },
 };
 
 const ROCK = { dark: '#1f4b55', light: '#5f8f92' };
@@ -96,7 +98,8 @@ function brash(rnd, size) {
     const outline = wobble(rectOutline(x * size, z * size, r * size * 0.55, r * size * 0.42, {
       out: r * size * 0.35, step: 9, arc: 2,
     }), rnd() * 9 + n, size * 0.035);
-    return iceSlab(outline, ICE, 0.5).map((g) => g.translate(0, 0.05 + r * 0.14, 0));
+    const slab = iceSlab(outline, ICE, 0.5).map((g) => g.translate(0, 0.05 + r * 0.14, 0));
+    return [...slab, shelf(outline, ICE.shine, SHINE_LIFT)];
   });
 }
 

@@ -19,7 +19,8 @@
  *                  level, `at` as [side, how far along it, size, tall]; a shape stands around
  *                  [0, 0] on a sea that is 0 high
  *
- * `d` is the detail of the quality (`DETAIL` of engine/geo.js).
+ * `d` is the detail of the quality (`DETAIL` of engine/geo.js). A shape may hold
+ * light water (icebergs.js), which the kit draws apart; Battery saver goes without.
  */
 
 import {
@@ -34,6 +35,9 @@ import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/mat
 import { sway } from '../water/clock.js';
 import { createFoam, FOAM_MATERIALS } from '../water/foam.js';
 import { CLEAR, KEEL, ROOM, SQUARE } from './anchors.js';
+import {
+  apart, createGlow, glowMaterial, shelf, SHINE_LIFT,
+} from './icebergs.js';
 import {
   disc, floeOutline, iceSlab, patch, random, rectOutline, wobble,
 } from './shapes.js';
@@ -54,7 +58,7 @@ driftMaterial.customProgramCacheKey = () => 'pip-drift';
 /** How far a drifting floe goes to each side. */
 export const DRIFT = 0.25;
 
-const SHARED = new Set([plainMaterial, tintedMaterial, actorInk, sceneInk, driftMaterial, ...FOAM_MATERIALS]);
+const SHARED = new Set([plainMaterial, tintedMaterial, actorInk, sceneInk, driftMaterial, glowMaterial, ...FOAM_MATERIALS]);
 
 /** Sets the lights of the scene to those of a place (engine/lights.js made them). */
 export function lightScene(scene, light) {
@@ -202,30 +206,35 @@ export function keepOut(plan) {
 function floaters(recipe, d) {
   const rnd = random(31);
   return (recipe.drift?.at ?? []).map(([, , size, tall], n) => {
-    const geometry = join([merge(recipe.drift.shape(d, rnd, size, tall))]);
-    const count = geometry.attributes.position.count;
-    const drift = new Float32Array(count * 2);
-    for (let i = 0; i < count; i += 1) drift.set([n * 1.9 + 0.6, DRIFT], i * 2);
-    geometry.setAttribute('drift', new BufferAttribute(drift, 2));
-    return bright(geometry, recipe.ice.glow);
+    const [solids, shine] = apart(recipe.drift.shape(d, rnd, size, tall));
+    const geometry = join([merge(solids)]);
+    for (const part of [geometry, ...shine]) {
+      const count = part.attributes.position.count;
+      const drift = new Float32Array(count * 2);
+      for (let i = 0; i < count; i += 1) drift.set([n * 1.9 + 0.6, DRIFT], i * 2);
+      part.setAttribute('drift', new BufferAttribute(drift, 2));
+    }
+    return { solid: bright(geometry, recipe.ice.glow), shine };
   });
 }
 
-/** What floats round the lane of this floe: one drawing that bobs. */
+/** What floats round the lane of this floe: one drawing that bobs, and its light water. */
 function drifting(recipe, plan, made) {
-  if (!made.length) return null;
+  if (!made.length) return { mesh: null, shine: [] };
   const box = keepOut(plan);
+  const shine = [];
   const parts = recipe.drift.at.map(([side, along, size], n) => {
     const out = size * 0.75 + DRIFT;
     const x = side === 'back' || side === 'front' ? along * box.maxX : (side === 'left' ? box.minX - out : box.maxX + out);
     const z = side === 'back' ? box.minZ - out : side === 'front' ? box.maxZ + out : along * box.maxZ;
-    return made[n].clone().translate(x, plan.water, z);
+    shine.push(...made[n].shine.map((part) => part.clone().translate(x, plan.water, z)));
+    return made[n].solid.clone().translate(x, plan.water, z);
   });
   const mesh = solid(join(parts), 'drift', { material: driftMaterial, ink: false });
   // It moves in the shader, a little beyond where it was built.
   mesh.geometry.computeBoundingSphere();
   mesh.geometry.boundingSphere.radius += DRIFT * 2;
-  return mesh;
+  return { mesh, shine };
 }
 
 /** The floe of a level and all that belongs to it. */
@@ -238,7 +247,9 @@ function frontOf(recipe, level, plan, preset, floating) {
   const pip = pipFloes(recipe, plan, d);
   object.add(...floes, pip.mesh, createFoam([...made.map((floe) => floe.outline), ...pip.outlines], plan.water, preset));
   const drift = drifting(recipe, plan, floating);
-  if (drift) object.add(drift);
+  if (drift.mesh) object.add(drift.mesh);
+  const glow = preset === 'saver' ? null : createGlow(drift.shine);
+  if (glow) object.add(glow);
   // The place lights the scene it is drawn in, so that no one has to be told.
   floes[0].children[0].onBeforeRender = (_renderer, scene) => lightScene(scene, recipe.light);
   return { object, floes };
@@ -261,9 +272,13 @@ export function createPlace(recipe) {
     if (job) return job;
     const d = DETAIL[preset];
     const parts = [];
-    job = { todo: [] };
+    job = { todo: [], shine: [] };
     job.todo.push(
-      ...recipe.far.map((part, n) => () => { parts.push(merge(part(d, random(5 + n)).flat())); }),
+      ...recipe.far.map((part, n) => () => {
+        const [solids, shine] = apart(part(d, random(5 + n)).flat());
+        parts.push(merge(solids));
+        job.shine.push(...shine);
+      }),
       () => { job.far = parts.length ? bright(join(parts), recipe.ice.glow) : null; },
       () => { floating(preset); },
     );
@@ -286,6 +301,8 @@ export function createPlace(recipe) {
       const group = new Group();
       group.name = 'place';
       if (job.far) group.add(solid(job.far, 'far'));
+      const glow = preset === 'saver' ? null : createGlow(job.shine);
+      if (glow) group.add(glow);
       return group;
     },
     front: (level, plan, preset) => frontOf(recipe, level, plan, preset, floating(preset)),
@@ -312,5 +329,6 @@ export function freeScenery(object) {
 /** A drifting floe: a small slab of the place's ice, lower than the one of the level. */
 export function smallFloe(ice, size, seed) {
   const outline = wobble(rectOutline(0, 0, size * 0.6, size * 0.45, { out: size * 0.3, step: 0.22, arc: 2 }), seed, size * 0.11);
-  return iceSlab(outline, ice, 0.6).map((geometry) => geometry.translate(0, 0.14, 0));
+  const slab = iceSlab(outline, ice, 0.6).map((geometry) => geometry.translate(0, 0.14, 0));
+  return ice.shine ? [...slab, shelf(outline, ice.shine, SHINE_LIFT)] : slab;
 }

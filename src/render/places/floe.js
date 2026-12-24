@@ -5,7 +5,8 @@
 
 import { FAR } from './anchors.js';
 import { createPlace, smallFloe } from './kit.js';
-import { berg, wobble } from './shapes.js';
+import { iceberg } from './icebergs.js';
+import { wobble } from './shapes.js';
 
 /** High enough that Pip, in front of the floe, throws no shadow over the spots. */
 export const SUNLIGHT = { from: [-6, 12, 5], sun: '#fff0d6', sky: '#f4fbff', ground: '#6f93c4' };
@@ -22,17 +23,22 @@ export const ICE = {
   line: '#4f9ccc',
   round: { out: 0.45, in: 0.22 },
   edge: (outline, seed) => wobble(outline, seed),
+  shine: { under: '#66dbe6', water: '#46b0dc', strength: 0.74 },
 };
 
-const SNOW = { dark: '#9dcbe8', light: '#ffffff' };
+const BERG = { light: '#ffffff', shade: '#4f97d6', foot: '#2fa9d0', shine: ICE.shine };
 
-/** Icebergs far off, two built in each step: [x, z, size]. */
+/** How high the sea stands below the top of the ice. */
+const SEA = -0.35;
+
+/** Icebergs far off, two built in each step: [x, z, size, a table].
+ * @type {[number, number, number, boolean?][]} */
 const BERGS = [
-  [-4.2, FAR.back - 3, 2.4], [4.6, FAR.back - 2.4, 2], [-FAR.x - 1.2, -4.6, 2.1], [FAR.x + 1.6, -5.8, 2.6],
-  [-FAR.x - 3, 2.6, 2.3], [FAR.x + 2.6, 1.2, 1.8], [-FAR.x - 1.4, FAR.front + 1, 1.5], [FAR.x + 1.8, FAR.front, 1.7],
+  [-4.2, FAR.back - 3, 2.4, true], [4.6, FAR.back - 2.4, 2], [-FAR.x - 1.2, -4.6, 2.1], [FAR.x + 1.6, -5.8, 2.6, true],
+  [-FAR.x - 3, 2.6, 2.3], [FAR.x + 2.6, 1.2, 1.8, true], [-FAR.x - 1.4, FAR.front + 1, 1.5], [FAR.x + 1.8, FAR.front, 1.7],
 ];
-const bergs = (first) => (d, rnd) => BERGS.slice(first, first + 2)
-  .map(([x, z, size]) => berg(d, rnd, size, SNOW).map((g) => g.translate(x, -0.4, z)));
+const bergs = (first) => (_d, rnd) => BERGS.slice(first, first + 2)
+  .flatMap(([x, z, size, table]) => iceberg(rnd, size * 1.05, BERG, { table }).map((g) => g.translate(x, SEA, z)));
 
 export default createPlace({
   name: 'floe',
@@ -47,7 +53,7 @@ export default createPlace({
       ['back', -0.15, 1.2], ['front', 0.85, 0.8], ['back', -0.78, 0.9, true], ['back', 0.72, 1.1, true],
     ],
     shape: (d, rnd, size, tall) => (tall
-      ? berg(d, rnd, size, SNOW).map((g) => g.translate(0, -0.05, 0))
+      ? iceberg(rnd, size, BERG, { table: size > 1 })
       : smallFloe(ICE, size, rnd() * 9)),
   },
 });

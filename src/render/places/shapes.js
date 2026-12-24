@@ -8,7 +8,7 @@
 import {
   BufferAttribute, BufferGeometry, CircleGeometry, Color, ShapeUtils, Vector2,
 } from 'three';
-import { blob, merge, paint } from '../engine/geo.js';
+import { merge, paint } from '../engine/geo.js';
 import { SQUARE, WOBBLE } from './anchors.js';
 
 /** Numbers that are the same on every visit, from 0 up to 1. */
@@ -160,7 +160,8 @@ export function rectOutline(x, z, halfX, halfZ, round = { out: 0.3 }) {
 
 /* -------------------------------------------------------------------- slabs */
 
-function geometryOf(position, colors, index) {
+/** A shape of ice from its points and colours, lit flat, ready to be merged. */
+export function geometryOf(position, colors, index) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
   geometry.setIndex(index);
@@ -249,22 +250,6 @@ export function disc(x, z, rx, rz, colour, lift, sides) {
 export function patch(x, z, wide, deep, colour, lift) {
   const geometry = lid(rectOutline(x, z, wide / 2, deep / 2, { out: 0.12, step: 9, arc: 2 }), 0, lift, colour);
   return geometry;
-}
-
-/* -------------------------------------------------------------- far scenery */
-
-/** A rounded iceberg with one or two peaks, about `size` wide, standing on y = 0. */
-export function berg(d, rnd, size, colour) {
-  const peak = (lean) => (v, u) => {
-    const up = Math.max(0, u.y);
-    v.x += lean * up * up * size;
-    v.y *= 1 + 0.6 * up * up * up;
-    v.multiplyScalar(1 + 0.09 * Math.sin(u.x * 5 + u.z * 4 + size));
-  };
-  const lump = (dx, dz, r, high) => blob({
-    c: [dx * size, 0, dz * size], r: [r * size, high * size, r * size * 0.8], seg: d.mid, shape: peak((rnd() - 0.5) * 0.3), rot: [0, rnd() * 3, 0],
-  }, colour);
-  return [lump(0, 0, 0.62, 0.5), lump(0.45, 0.22, 0.42, 0.28), lump(-0.42, 0.18, 0.36, 0.2)];
 }
 
 /** Shapes glued into one, with the way the ink line grows. */

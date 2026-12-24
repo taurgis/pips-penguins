@@ -12,7 +12,8 @@ import { sway } from '../water/clock.js';
 import { FAR } from './anchors.js';
 import { createHaze, hazeMaterials } from './haze.js';
 import { createPlace, smallFloe } from './kit.js';
-import { berg, random, wobble } from './shapes.js';
+import { iceberg } from './icebergs.js';
+import { random, wobble } from './shapes.js';
 
 const SEA = { deep: 0x0b1842, shallow: 0x1d3562, light: 0x9df3d0, wave: 0.35 };
 /** A high, cool moon, green from the sky and violet from below. */
@@ -57,17 +58,22 @@ export const ICE = {
   edge: facets,
 };
 
+/** The light water here is green, as the sky is that it lies under. */
+const SHINE = { under: '#3fd8b0', water: '#1f7a8c', strength: 0.5 };
 /** Dim ice for what is far off and drifts by. */
-const DIM = { dark: '#24386e', light: '#8fdcc4' };
-const DRIFTING = { top: '#8ea2d8', rim: '#8ce8c6', wall: '#3f4f96', foot: '#1b2457' };
+const BERG = { light: '#8fdcc4', shade: '#2b4078', foot: '#2f9c94', shine: SHINE };
+const DRIFTING = {
+  top: '#8ea2d8', rim: '#8ce8c6', wall: '#3f4f96', foot: '#1b2457', shine: SHINE,
+};
 
-/** Icebergs far off, two built in each step: [x, z, size]. */
+/** Icebergs far off, two built in each step: [x, z, size, a table].
+ * @type {[number, number, number, boolean?][]} */
 const BERGS = [
-  [-3.8, FAR.back - 3.6, 2], [4.4, FAR.back - 3, 1.7], [-FAR.x - 1.4, -5, 2.2], [FAR.x + 1.8, -5.2, 2.4],
-  [-FAR.x - 3, 3, 1.8], [FAR.x + 2.8, 0.6, 1.6], [-FAR.x - 1.6, FAR.front + 1.4, 1.3], [FAR.x + 2, FAR.front + 0.4, 1.4],
+  [-3.8, FAR.back - 3.6, 2], [4.4, FAR.back - 3, 1.7, true], [-FAR.x - 1.4, -5, 2.2, true], [FAR.x + 1.8, -5.2, 2.4],
+  [-FAR.x - 3, 3, 1.8], [FAR.x + 2.8, 0.6, 1.6], [-FAR.x - 1.6, FAR.front + 1.4, 1.3], [FAR.x + 2, FAR.front + 0.4, 1.4, true],
 ];
 const bergs = (first) => (d, rnd) => BERGS.slice(first, first + 2)
-  .map(([x, z, size]) => berg(d, rnd, size, DIM).map((g) => g.translate(x, -0.4, z)));
+  .flatMap(([x, z, size, table]) => iceberg(rnd, size, BERG, { table }).map((g) => g.translate(x, -0.35, z)));
 
 const place = createPlace({
   name: 'aurora',
