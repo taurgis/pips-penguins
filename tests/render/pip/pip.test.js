@@ -47,13 +47,19 @@ test('talking moves his mouth for a line and then stops', () => {
   assert.ok(pip.bones.mouth.scale.y < 0.1);
 });
 
-test('a cheer leaps twice, also when it is ended after the first leap, and brings his paws up', () => {
+test('a cheer leaps twice, also when it is ended after the first leap, his paws go up and the front ones land first', () => {
   const pip = createPip();
   const low = where(pip, 'pawL').y;
   pip.setPose('cheer');
   let top = 0;
-  run(pip, 1.3, () => { top = Math.max(top, where(pip, 'pawL').y); });
+  let lead = 0;
+  run(pip, 1.3, () => {
+    const front = where(pip, 'pawL').y;
+    top = Math.max(top, front);
+    lead = Math.max(lead, where(pip, 'toesL').y - front);
+  });
   assert.ok(top > low + 0.6, `a paw came to ${top}`);
+  assert.ok(lead > 0.05, `front paws under his hind paws by ${lead}`);
   pip.setPose(null);
   run(pip, 5);
   assert.equal(pip.landed, 2);
