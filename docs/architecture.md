@@ -284,7 +284,7 @@ The first sketch of this game's own look was in `reference/prototype/` until the
 - **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards. The ink of figures keeps what starts above 0 from going under it; a penguin on its belly and one in the water have to, so `render/figures/penguins.js` stores its shapes far under and lets the bones put them back.
 - **A floe that leans takes everybody on it along.** Positions on the floe are in its own coordinates. Who dives or is lifted by a finger is in those of the world. Change over without a jump.
-- **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu: a finger that holds still is part of this game.
+- **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu: a finger that holds still is part of this game. `touchmove` is prevented as well: after a quick drag Chromium otherwise flings the page and swallows the next tap, on a button too.
 - **A swipe from the edge** of an iPhone is the browser's own "back". Keep the floe at least 16 px from the sides.
 - **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.

@@ -127,6 +127,10 @@ export function createSwipeInput(canvas, handlers) {
   canvas.addEventListener('pointercancel', lost);
   canvas.addEventListener('lostpointercapture', lost);
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  // After a quick drag Chromium flings the page, though nothing scrolls, and keeps the next
+  // tap, on a button too, to stop it. Only the move itself can say no to that.
+  const still = (event) => event.preventDefault();
+  canvas.addEventListener('touchmove', still, { passive: false });
 
   /** @param {ScreenPoint} stop */
   function place(stop) {
@@ -199,6 +203,7 @@ export function createSwipeInput(canvas, handlers) {
     dispose() {
       release();
       mark.remove();
+      canvas.removeEventListener('touchmove', still);
       canvas.ownerDocument.removeEventListener('keydown', onKey);
     },
   };

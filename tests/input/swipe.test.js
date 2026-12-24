@@ -13,6 +13,7 @@ function setUp() {
     cancelAnimationFrame: () => { waiting.length = 0; },
   });
   const listeners = {};
+  const passive = {};
   const keys = {};
   const mark = { hidden: true, style: {}, setAttribute() {}, remove() {} };
   const body = { appendChild() {} };
@@ -23,7 +24,13 @@ function setUp() {
       addEventListener: (type, run) => { keys[type] = run; },
       removeEventListener() {},
     },
-    addEventListener: (type, run) => { listeners[type] = run; },
+    addEventListener: (type, run, options) => {
+      listeners[type] = run;
+      passive[type] = options?.passive;
+    },
+    removeEventListener: (type, run) => {
+      if (listeners[type] === run) delete listeners[type];
+    },
     setPointerCapture() {},
     releasePointerCapture() {},
   };
@@ -40,7 +47,7 @@ function setUp() {
   const finger = (type, pointerId, x = 0, y = 0, button = 0) => listeners[type]({ pointerId, clientX: x, clientY: y, button, preventDefault() {} });
   const key = (name, target = body) => keys.keydown({ key: name, target, preventDefault() {} });
   const frame = () => waiting.splice(0).forEach((run) => run(0));
-  return { heard, input, mark, finger, key, frame };
+  return { heard, input, mark, finger, key, frame, listeners, passive };
 }
 
 test('a tap, a drag that starts after 14 pixels, at once and then once a frame', () => {
@@ -70,6 +77,17 @@ test('a second finger and a second button change nothing, and a lost finger is s
   finger('pointercancel', 2);
   finger('lostpointercapture', 2);
   assert.deepEqual(heard, [['down', 50, 60], ['cancel']]);
+});
+
+// After a quick drag Chromium flings the page and keeps the next tap, on a button too, to stop it.
+test('a moving finger does not fling the page, so the next tap is not lost', () => {
+  const { input, listeners, passive } = setUp();
+  let prevented = false;
+  listeners.touchmove?.({ preventDefault: () => { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(passive.touchmove, false, 'a passive listener cannot prevent it');
+  input.dispose();
+  assert.equal(listeners.touchmove, undefined);
 });
 
 test('the arrows go the way they point, and round', () => {
