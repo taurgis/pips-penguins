@@ -15,7 +15,9 @@
  * `v` up from the middle of the room he stands in. `z` only says what hides what.
  */
 
-import { Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
+import {
+  Group, Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry,
+} from 'three';
 import { createPenguins, penguinSteps } from '../figures/index.js';
 import { TILT, WATER } from './layout.js';
 
@@ -110,6 +112,11 @@ export function createTraffic(scene, { random = Math.random, penguins: make = cr
   /** @type {any} Pip, as last seen */
   let pip = null;
 
+  // The sea is in the picture behind (backdrop.js) and hides nothing. This patch of
+  // it goes with each swimmer, unseen and drawn first: under it its belly is hidden.
+  // It reaches forward, for what is deep shows lower down on the screen.
+  const sheet = new PlaneGeometry(2, 2.1).rotateX(-Math.PI / 2).translate(0, 0, 0.65);
+  const hides = new MeshBasicMaterial({ colorWrite: false });
   const flat = new RingGeometry(0.72, 1, 24).rotateX(-Math.PI / 2);
   const rings = [0, 1].map(() => {
     const mesh = new Mesh(flat, new MeshBasicMaterial({ color: '#eaf8ff', transparent: true, depthWrite: false, toneMapped: false }));
@@ -127,6 +134,10 @@ export function createTraffic(scene, { random = Math.random, penguins: make = cr
     const holder = new Group();
     holder.name = `passer ${hat}`;
     holder.add(figure.object);
+    const water = new Mesh(sheet, hides);
+    water.name = 'waterline';
+    water.renderOrder = -2;
+    holder.add(water);
     figure.set(0, swimming(0, 1));
     holder.position.set(AWAY, 0, 0);
     holder.traverse((node) => { node.frustumCulled = false; });
@@ -310,6 +321,8 @@ export function createTraffic(scene, { random = Math.random, penguins: make = cr
     },
     dispose() {
       empty();
+      sheet.dispose();
+      hides.dispose();
       flat.dispose();
       for (const { mesh } of rings) {
         mesh.removeFromParent();

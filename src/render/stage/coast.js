@@ -3,8 +3,10 @@
  * journey. The seven differ in shape as well as in colour: a shelf of ice with a
  * cliff, round snow hills with flags, crystals between the peaks, dark rock with
  * a glacier, low hills under the northern lights, crags lost in snow, and hills
- * with warm lamps. Light comes from the left and is painted in, so the land takes
- * one drawing without a lamp, and what is soft takes one more.
+ * with warm lamps. Light comes from the left and is painted in, so none of it
+ * needs a lamp. What stands still and what moves are kept apart (backdrop.js):
+ * the land and the far ice, with what is soft on them; the floes and the near
+ * ice, past which penguins swim; and the clouds.
  */
 
 import { createBrush } from './coast-brush.js';
@@ -190,8 +192,12 @@ const CLOUD_COLOURS = { floe: '#ffffff', slide: '#ffffff', bay: '#f4fffb', party
 /** The veils of the storm do not move: [x, height, width]. */
 const VEILS = [[-4.6, 0.62, 2.6], [-1.6, 0.5, 2.2], [1.9, 0.75, 2.6], [5.6, 0.55, 2.4]];
 
+/** Ice this far forward can have a penguin behind it: it is not part of the picture. */
+const NEARBY = -3;
+
 /**
- * The land of a place and what is soft on it, ready for two meshes.
+ * The coast of a place, ready for its meshes. `land` and `soft` stand still;
+ * `ice` bobs; `clouds` drift, and is null in a place without them.
  * @param {string} place
  * @param {{ deep: string, far: string }} sea
  */
@@ -199,20 +205,28 @@ export function paintCoast(place, sea) {
   const name = place in LAND ? place : 'floe';
   const tone = COASTS[name];
   const brush = createBrush();
+  const near = createBrush();
   const sky = [];
+  const veils = [];
   const shine = [];
   let seed = 61;
   const glows = [];
   LAND[name](brush, tone, (x, wide, high) => mirrored(brush, tone, sea, { x, wide: wide * 0.8, high, seed: seed += 1 }), (part) => glows.push(part));
   BERGS.forEach(([x, z, size, table], i) => {
+    const to = z > NEARBY ? near : brush;
     // In the grotto the ice in the water is crystal too.
-    if (name === 'crystal' && !table) crystals(brush, tone, { x, z, high: size * 1.35, haze: 0.12, base: 0.02 });
-    else berg(brush, shine, tone, { x, z, size, table, seed: i + 41 });
+    if (name === 'crystal' && !table) crystals(to, tone, { x, z, high: size * 1.35, haze: 0.12, base: 0.02 });
+    else berg(to, shine, tone, { x, z, size, table, seed: i + 41 });
   });
-  FLOES.forEach(([x, z, size], i) => floe(brush, shine, tone, { x, z, size, seed: i + 71 }));
+  FLOES.forEach(([x, z, size], i) => floe(near, shine, tone, { x, z, size, seed: i + 71 }));
   if (CLOUD_COLOURS[name]) {
     CLOUDS.forEach(([x, high, wide, speed], i) => sky.push(cloud({ x, high, wide, speed, colour: CLOUD_COLOURS[name], seed: i + 2 })));
   }
-  if (name === 'storm') VEILS.forEach(([x, high, wide], i) => sky.push(cloud({ x, high, wide, colour: '#dce6ee', thick: 0.55, seed: i + 9 })));
-  return { land: brush.geometry(), soft: gather([...glows, ...sky, ...shine]) };
+  if (name === 'storm') VEILS.forEach(([x, high, wide], i) => veils.push(cloud({ x, high, wide, colour: '#dce6ee', thick: 0.55, seed: i + 9 })));
+  return {
+    land: brush.geometry(),
+    ice: near.geometry(),
+    soft: gather([...glows, ...veils, ...shine]),
+    clouds: sky.length ? gather(sky) : null,
+  };
 }

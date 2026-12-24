@@ -13,6 +13,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { merge, paint } from '../engine/geo.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
 import { shelf, SHINE_LIFT } from '../places/icebergs.js';
+import { STILL } from './backdrop.js';
 import { seaAt } from './coast-ice.js';
 import { gather, softMaterial } from './coast-sky.js';
 import { COASTS, paintCoast } from './coast.js';
@@ -64,6 +65,9 @@ function layer(scale, height, top, colour) {
 
 /** How thick the snow on Pip's floe is; its blue side begins a little above its lower edge. */
 const SNOW = 0.08;
+/** The sea is part of the picture behind (backdrop.js) and hides nothing that is drawn
+ *  over it: ice ends here, just under the water. */
+const DRAUGHT = WATER - 0.02;
 
 /** The light water round Pip's floe, from the wall of the ice out. */
 function around(shine) {
@@ -75,7 +79,7 @@ function around(shine) {
   return shelf(loop, shine, WATER + SHINE_LIFT);
 }
 
-/** The land bobs where it floats: `bob` holds each corner's own time and how far it goes. */
+/** Ice bobs where it floats: `bob` holds each corner's own time and how far it goes. */
 function landMaterial(time) {
   const material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
@@ -94,7 +98,7 @@ export function createScenery() {
   const floe = new Group();
 
   const snow = layer(1, SNOW, 0, '#f6fcff');
-  const side = layer(1.035, FLOE.thick - SNOW, 0.03 - SNOW, '#8fd0f2');
+  const side = layer(1.035, 0.03 - SNOW - DRAUGHT, 0.03 - SNOW, '#8fd0f2');
   const snowPoints = snow.attributes.position.count;
   const ice = merge([snow, side]);
   const slab = new Mesh(ice, plainMaterial);
@@ -113,7 +117,8 @@ export function createScenery() {
   // Short streaks of light, spread by a fixed rule, not by chance.
   const streaks = Array.from({ length: 60 }, (_, i) => {
     const x = (((i * 37) % 60) / 60 - 0.5) * WIDE;
-    const z = HORIZON + 0.35 + (((i * 23) % 60) / 60) * 8;
+    // Not so far that one lies over a berg in the picture behind them.
+    const z = HORIZON + 0.9 + (((i * 23) % 60) / 60) * 8;
     return new CircleGeometry(1, 8).rotateX(-Math.PI / 2).scale(0.17 + (i % 3) * 0.06, 1, 0.022).translate(x, WATER + 0.008, z);
   });
   const glints = new Mesh(mergeGeometries(streaks, false), flat('#ffffff', 0.34));
@@ -125,22 +130,33 @@ export function createScenery() {
   function coastOf(place) {
     let made = coasts.get(place);
     if (!made) {
-      const { land, soft } = paintCoast(place, SEAS[place]);
-      coasts.set(place, made = { land, soft: gather([soft, around(COASTS[place].shine)]) });
+      const painted = paintCoast(place, SEAS[place]);
+      coasts.set(place, made = { ...painted, soft: gather([painted.soft, around(COASTS[place].shine)]) });
     }
     return made;
   }
-  const coast = new Mesh(undefined, landMaterial(time));
-  coast.name = 'coast';
-  const soft = new Mesh(undefined, softMaterial(time));
-  soft.name = 'soft';
+  const solid = landMaterial(time);
+  const seeThrough = softMaterial(time);
+  /** A mesh of the coast, on the layer of what stands still or of what moves; `look` gives it its shape. */
+  function part(name, material, on) {
+    const mesh = new Mesh(undefined, material);
+    mesh.name = name;
+    mesh.layers.set(on);
+    // Clouds drift in the shader, far from where they were built.
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+  const coast = part('coast', solid, STILL);
+  const floes = part('floes', solid, 0);
+  const soft = part('soft', seeThrough, STILL);
+  const clouds = part('clouds', seeThrough, 0);
   // Over the sea, under the glints.
   soft.renderOrder = -1;
-  // Clouds drift in the shader, far from where they were built.
-  coast.frustumCulled = false;
-  soft.frustumCulled = false;
-
-  group.add(sea, glints, coast, soft, floe);
+  clouds.renderOrder = -1;
+  sea.layers.set(STILL);
+  group.add(sea, glints, coast, floes, soft, clouds, floe);
+  let fine = true;
+  let drifts = false;
 
   /** @param {string} name */
   function look(name) {
@@ -155,7 +171,11 @@ export function createScenery() {
     colour.needsUpdate = true;
     const made = coastOf(place);
     coast.geometry = made.land;
+    floes.geometry = made.ice;
     soft.geometry = made.soft;
+    drifts = made.clouds !== null;
+    if (made.clouds) clouds.geometry = made.clouds;
+    clouds.visible = fine && drifts;
     // The side of Pip's floe in the blue of the place.
     const blue = new Color(COASTS[place].floe[0]);
     const painted = ice.attributes.color;
@@ -173,8 +193,10 @@ export function createScenery() {
     /** The ink line and what is soft (clouds, snow veils, glows), which Battery saver
      *  goes without. @param {boolean} wanted */
     setFine(wanted) {
+      fine = wanted;
       line.visible = wanted;
       soft.visible = wanted;
+      clouds.visible = wanted && drifts;
     },
     /** The floes ride on the water, clouds and light drift; in calm motion all lies still.
      *  @param {number} dt @param {boolean} calm */
@@ -187,8 +209,7 @@ export function createScenery() {
     dispose() {
       for (const mesh of [slab, sea, glints]) mesh.geometry.dispose();
       for (const made of coasts.values()) {
-        made.land.dispose();
-        made.soft.dispose();
+        for (const shape of Object.values(made)) shape?.dispose();
       }
       coasts.clear();
       for (const mesh of [sea, glints, coast, soft]) mesh.material.dispose();

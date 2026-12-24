@@ -184,7 +184,7 @@ test('in calm motion everyone is there at once and the picture stands still', ()
 test('the floe and its sea are a handful of meshes, whatever the place', () => {
   const content = stage();
   content.resize(343, 260);
-  assert.equal(drawn(content.scene).length, 6, 'sea, glints, icebergs, foam, floe and its ink line');
+  assert.equal(drawn(content.scene).length, 8, 'sea, land, its soft light, glints, floes, clouds, floe and its ink line');
   content.setQuality('saver');
-  assert.equal(drawn(content.scene).length, 4, 'no ink line and nothing see-through of the coast on Battery saver');
+  assert.equal(drawn(content.scene).length, 5, 'no ink line and nothing see-through of the coast on Battery saver');
 });

@@ -85,7 +85,8 @@ export function floe(brush, shine, tone, { x, z, size, seed }) {
   const outline = piece(x, z, size, seed);
   const [top, wall] = tone.floe.map((colour) => new Color(colour));
   const high = WATER + 0.075 + size * 0.09;
-  const low = WATER - 0.04;
+  // Barely under the water: nothing in the picture behind hides what is (backdrop.js).
+  const low = WATER - 0.015;
   const white = new Color(tone.berg[0]);
   brush.bob = [seed * 1.7, 0.014];
   const points = outline.map(([px, pz]) => new Vector2(px, pz));

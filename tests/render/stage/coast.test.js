@@ -22,15 +22,15 @@ const corners = (geometry) => {
 test('every place of the journey has a coast, and no corner of it is without a colour', () => {
   for (const place of PLACES) {
     assert.ok(COASTS[place] && SEAS[place], place);
-    const { land, soft } = paintCoast(place, SEAS[place]);
-    for (const [geometry, colour, size] of [[land, 'color', 3], [soft, 'tone', 4]]) {
+    const { land, ice, soft, clouds } = paintCoast(place, SEAS[place]);
+    for (const [geometry, colour, size] of [[land, 'color', 3], [ice, 'color', 3], [soft, 'tone', 4], ...(clouds ? [[clouds, 'tone', 4]] : [])]) {
       const { position, [colour]: painted } = geometry.attributes;
       assert.equal(painted.count, position.count, place);
       assert.equal(painted.itemSize, size, place);
       for (const value of painted.array) assert.ok(value >= 0 && value <= 1.2, `${place} colour ${value}`);
       for (const value of position.array) assert.ok(Number.isFinite(value), `${place} position`);
     }
-    assert.equal(land.attributes.bob.count, land.attributes.position.count, place);
+    assert.equal(ice.attributes.bob.count, ice.attributes.position.count, place);
   }
 });
 
@@ -72,13 +72,36 @@ test('no ice of a coast stands where a penguin swims past', () => {
   figure.dispose();
   assert.ok(half > 0.2 && half < 0.6, `half a penguin is ${half}`);
   for (const place of PLACES) {
-    const { land } = paintCoast(place, SEAS[place]);
+    const { land, ice } = paintCoast(place, SEAS[place]);
     for (const { z, size } of Object.values(DEPTHS)) {
       // What lies flat on the water is paint; anything higher can be swum into.
-      const inside = corners(land).filter(([, y, at]) => y > WATER + 0.02 && Math.abs(at - z) < half * size);
+      const inside = [...corners(land), ...corners(ice)].filter(([, y, at]) => y > WATER + 0.02 && Math.abs(at - z) < half * size);
       assert.deepEqual(inside.slice(0, 3), [], `${place}, lane at ${z}`);
     }
   }
+});
+
+test('what is in the picture behind Pip does not move, and no penguin passes behind what is', () => {
+  const farthest = Math.min(...Object.values(DEPTHS).map(({ z }) => z));
+  for (const place of PLACES) {
+    const { land, soft } = paintCoast(place, SEAS[place]);
+    const { bob } = land.attributes;
+    for (let i = 0; i < bob.count; i += 1) assert.equal(bob.getY(i), 0, `${place} bobs`);
+    for (let i = 0; i < soft.attributes.drift.count; i += 1) assert.equal(soft.attributes.drift.getY(i), 0, `${place} drifts`);
+    for (const [, y, z] of corners(land)) assert.ok(y <= WATER + 0.02 || z < farthest, `${place} at ${z}`);
+  }
+});
+
+test('the sea hides nothing from the picture, so no ice of Pip or the coast goes deep', () => {
+  const scenery = createScenery();
+  for (const place of PLACES) {
+    scenery.look(place);
+    const low = Math.min(...corners(scenery.group.getObjectByName('floes').geometry).map(([, y]) => y));
+    assert.ok(low > WATER - 0.05, `${place}: ${low}`);
+  }
+  const floe = new Box3().setFromObject(scenery.floe);
+  assert.ok(floe.min.y > WATER - 0.05 && floe.min.y < WATER, `Pip's floe reaches ${floe.min.y}`);
+  scenery.dispose();
 });
 
 test('the coast of a place is made once, and lies still in calm motion', () => {

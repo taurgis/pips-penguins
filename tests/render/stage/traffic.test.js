@@ -182,3 +182,17 @@ test('on the start screen a penguin passes once Pip is in, and not before', () =
   assert.ok(passed);
   content.dispose();
 });
+
+test('a swimmer takes a patch of sea along that hides what is under water', () => {
+  const { scene, traffic } = setup();
+  run(traffic, null, 4);
+  const holder = scene.children.find((node) => node.name.startsWith('passer'));
+  const patch = /** @type {any} */ (holder.getObjectByName('waterline'));
+  assert.equal(patch.material.colorWrite, false, 'unseen');
+  assert.ok(patch.renderOrder < 0 && !patch.material.transparent, 'and drawn before the penguin');
+  patch.geometry.computeBoundingBox();
+  const { min, max } = patch.geometry.boundingBox;
+  assert.ok(max.y - min.y < 1e-9 && Math.abs(max.y) < 1e-9, 'flat on the water');
+  assert.ok(min.x <= -0.8 && max.x >= 0.8 && max.z >= 1.5, 'and well past the penguin, towards the child');
+  traffic.dispose();
+});
