@@ -12,6 +12,7 @@ A 3D puzzle game for children of about 7. Penguins with hats stand on an ice flo
 
 | Document | What it answers |
 | --- | --- |
+| [docs/how-to.md](docs/how-to.md) | Where each kind of change lives and what checks it |
 | [docs/plan.md](docs/plan.md) | The work packages, their order, who owns which file and what "done" means |
 | [docs/design.md](docs/design.md) | What the game is: rules, ideas, places, animals, Pip, screens |
 | [docs/onboarding.md](docs/onboarding.md) | How the first levels teach rows, leaning and order, and when Pip helps |
