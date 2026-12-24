@@ -56,6 +56,7 @@ export const ICE = {
   line: '#4f8fd0',
   round: { out: 0.45, in: 0.22 },
   edge: heaped,
+  shine: { under: '#9ce2f0', water: '#6fc0e4', strength: 0.66 },
 };
 
 /** A heap of snow, `size` wide, its foot at [x, 0, z]. */

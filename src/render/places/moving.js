@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sway } from '../water/clock.js';
+import { apart, createGlow } from './icebergs.js';
 import { createPlace, keepOut } from './kit.js';
 
 /** How a vertex moves. */
@@ -193,6 +194,15 @@ export function placeOf({ side, along, out }, box) {
   return [side === 'left' ? box.minX - off : box.maxX + off, along * box.maxZ];
 }
 
+/** The light water of each thing, where that thing floats, drifting with it. */
+function shineOf(things, shapes, plan) {
+  const box = keepOut(plan);
+  return things.flatMap((thing, n) => {
+    const [x, z] = placeOf(thing, box);
+    return shapes[n].shine.map((part) => bob(part.clone().rotateY(thing.turn ?? 0).translate(x, plan.water, z), thing.with ?? n));
+  });
+}
+
 /**
  * Everything that floats round one level, as one drawing. Things with the same
  * `with` bob as one, so that a string between them stays tied.
@@ -283,7 +293,10 @@ export function createStirredPlace(recipe, { things, rim, more }, details) {
   const shape = (preset, n) => {
     let list = made.get(preset);
     if (!list) made.set(preset, list = []);
-    list[n] ??= prepare(things[n].make(details[preset]), recipe.ice.glow);
+    if (!list[n]) {
+      const [solids, shine] = apart(things[n].make(details[preset]));
+      list[n] = { solid: prepare(solids, recipe.ice.glow), shine };
+    }
     return list[n];
   };
   return {
@@ -295,7 +308,10 @@ export function createStirredPlace(recipe, { things, rim, more }, details) {
     front(level, plan, preset) {
       const front = base.front(level, plan, preset);
       if (rim) for (const floe of front.floes) addToIce(floe, rim(floe, preset), recipe.ice.glow);
-      front.object.add(afloat(things, things.map((_, n) => shape(preset, n)), plan, more && ((box) => more(box, plan, preset))));
+      const shapes = things.map((_, n) => shape(preset, n));
+      front.object.add(afloat(things, shapes.map(({ solid }) => solid), plan, more && ((box) => more(box, plan, preset))));
+      const glow = preset === 'saver' ? null : createGlow(shineOf(things, shapes, plan));
+      if (glow) front.object.add(glow);
       return front;
     },
   };
