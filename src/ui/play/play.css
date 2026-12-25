@@ -116,6 +116,22 @@
   .play-bubble { font-size: 15px; }
 }
 
+/* On an upright phone the camera also keeps room for two lines of Pip under the
+ * top row, so that he never lies over a hat. It is a fixed room: the floe does
+ * not jump when he starts to speak. */
+@media (orientation: portrait) {
+  :root { --hud-top: 134px; }
+}
+@media (orientation: portrait) and (max-width: 359px) {
+  :root { --hud-top: 130px; }
+}
+/* A very low phone (the smallest, in Safari): his words come closer to the top
+ * row and are smaller, so that the floe keeps more of the screen. */
+@media (orientation: portrait) and (max-height: 500px) {
+  :root { --hud-top: 114px; }
+  .play-bubble { top: calc(max(var(--space-2), var(--safe-top)) + 58px); padding-top: 2px; padding-bottom: 2px; font-size: 14px; }
+}
+
 /* A tablet has room for larger words and buttons. */
 @media (min-width: 700px) and (min-height: 600px) {
   /* The room the buttons take, which the camera keeps free (ui/base/layout.js). */
