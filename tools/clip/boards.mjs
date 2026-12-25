@@ -8,6 +8,7 @@ import { findRows } from '../../src/core/rows.js';
 import { read } from '../../src/core/board.js';
 import { moves, start } from '../../src/core/rules.js';
 import { EXAMPLES, LEVELS } from '../../docs/reference/rules/levels.mjs';
+import { planFor, play } from '../levels/play.js';
 import { random } from './ways.mjs';
 
 export const REFERENCE = [...LEVELS, ...EXAMPLES];
@@ -71,11 +72,17 @@ function playable(level) {
   return !findRows(floe, codes).length && moves(level, start(level)).length > 0;
 }
 
+/**
+ * A draft of the research with a way that wins under today's rule, as far as there is one: the plans
+ * there were made for the rule of the first version.
+ */
+const todays = (level) => (play(level, level.plan).won ? level : { ...level, plan: planFor(level) ?? [] });
+
 /** Fifty of every size. */
 export function sized(count = 50) {
   const all = drafts();
   return SIZES.flatMap((size, index) => {
-    const found = all.filter((level) => sizeOfLevel(level) === sizeName(size)).slice(0, count);
+    const found = all.filter((level) => sizeOfLevel(level) === sizeName(size)).slice(0, count).map(todays);
     for (let seed = 100_000 * (index + 1); found.length < count; seed += 1) {
       const level = draw(size, seed);
       if (playable(level)) found.push(level);
