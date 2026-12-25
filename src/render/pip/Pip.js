@@ -28,6 +28,7 @@ const ahead = new Map();
 /**
  * The longest part of making Pip, in steps of one picture each. Run them all,
  * then `createPip` of the same quality takes what they made.
+ * @internal
  * @param {import('../../contracts.js').QualityPreset} [preset]
  * @returns {(() => void)[]}
  */
@@ -38,17 +39,19 @@ export function pipSteps(preset = 'balanced') {
 
 /**
  * Place and turn `group`; its origin is the floor under him. `chin`: how far he holds it up, in
- * radians, for a camera that looks down on him.
- * @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number, chin?: number }} [options]
+ * radians, for a camera that looks down on him. `sits`: he points without getting up, for a game
+ * in which what he points at lies behind him.
+ * @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number, chin?: number,
+ *           sits?: boolean }} [options]
  */
-export function createPip({ preset = 'balanced', seed = 7, chin = 0 } = {}) {
+export function createPip({ preset = 'balanced', seed = 7, chin = 0, sits = false } = {}) {
   const figure = createFigure({ preset, geometry: ahead.get(preset) ?? pipGeometry(preset) });
   ahead.delete(preset);
   const motion = createMotion({ seed });
   // The caller places `group`; inside it he hops and turns.
   const group = new Group();
   group.add(figure.group);
-  const moves = createMoves(figure, motion, chin, group);
+  const moves = createMoves(figure, motion, chin, group, sits);
   const spot = new Vector3();
 
   let calm = false;
@@ -84,7 +87,7 @@ export function createPip({ preset = 'balanced', seed = 7, chin = 0 } = {}) {
       if (motion.pose === rest) take(next);
       rest = next;
     },
-    /** @param {import('../../contracts.js').PipMood|null} mood null is sitting as usual */
+    /** @param {string|null} mood a mood of the contract or a pose of gestures.js; null is sitting as usual */
     setPose(mood) {
       const next = mood === null || mood === 'talk' ? rest : POSE_OF[mood] ?? mood;
       // Ending a cheer early would leave out a leap.
