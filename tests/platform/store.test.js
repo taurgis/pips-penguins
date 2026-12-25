@@ -83,6 +83,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     playToday: { day: '', seconds: 0, bonus: 0, levels: 0, sinceBreak: 0 },
     crashReports: false,
     crashPromptDismissed: false,
+    halfway: null,
   });
   assert.equal(storage.map.size, 0);
 });
@@ -107,9 +108,40 @@ test('every field survives saving and loading', () => {
     playToday: { day: '2026-12-21', seconds: 90, bonus: 15, levels: 4, sinceBreak: 2 },
     crashReports: true,
     crashPromptDismissed: true,
+    halfway: {
+      level: 12,
+      of: '0123abcd',
+      to: 'ef456789',
+      made: [{ a: 1, b: 2 }, { again: true, pip: 'left' }, { a: 3, b: 9, pip: 'right' }],
+      pip: 'left',
+      stuck: true,
+      seen: { turns: 3, walked: true, returned: true, step: 2, stuck: 1 },
+    },
   };
   assert.equal(saveStore(save), true);
   assert.deepEqual(loadStore(), save);
+});
+
+test('a doubtful half-played level is dropped and the progress stays', () => {
+  installStorage();
+  const sound = {
+    level: 3, of: '0123abcd', to: 'ef456789', made: [{ a: 1, b: 2 }], pip: null, stuck: false,
+    seen: { turns: 1, walked: false, returned: false, step: 0, stuck: 0 },
+  };
+  for (const halfway of [
+    'level 3', { ...sound, level: 0 }, { ...sound, level: 1.5 }, { ...sound, of: 'x' }, { ...sound, to: undefined },
+    { ...sound, made: [] }, { ...sound, made: [{ a: -1, b: 2 }] }, { ...sound, made: [{ a: 1, b: 2, pip: 'up' }] },
+    { ...sound, made: ['again'] }, { ...sound, made: Array(501).fill({ a: 1, b: 2 }) },
+  ]) {
+    saveStore(/** @type {any} */ ({ ...loadStore(), solved: [1, 2], halfway }));
+    assert.equal(loadStore().halfway, null, JSON.stringify(halfway).slice(0, 60));
+    assert.deepEqual(loadStore().solved, [1, 2]);
+  }
+  // Only the fields of the game are kept.
+  saveStore(/** @type {any} */ ({ ...loadStore(), halfway: { ...sound, name: 'x', made: [{ a: 1, b: 2, more: 3 }] } }));
+  assert.deepEqual(loadStore().halfway, sound);
+  assert.equal(resetProgress(loadStore()).halfway, null);
+  assert.equal(loadStore().halfway, null);
 });
 
 test('a half-written save loads the backup, and saving again keeps that backup', () => {

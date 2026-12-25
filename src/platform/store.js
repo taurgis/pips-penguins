@@ -25,6 +25,12 @@ const HIGHEST_PART = Math.ceil(HIGHEST_LEVEL / LEVELS_PER_PART);
 /** The name of an idea (`Lesson.idea`). Any such name is kept, also one of a newer version. */
 const IDEA = /^[a-z][a-z0-9-]{0,23}$/;
 const HIGHEST_HELP = 9;
+/** Far above the moves of any level, so only a damaged save has more. */
+const MOST_MADE = 500;
+/** Far above the spots of any floe. */
+const HIGHEST_SPOT = 999;
+/** A short mark of a board or of a position (`app/kept-level.js`). */
+const MARK = /^[0-9a-f]{8}$/;
 
 /** @typedef {import('../contracts.js').Earned} Earned */
 
@@ -48,6 +54,7 @@ const HIGHEST_HELP = 9;
  * @property {{ day: string, seconds: number, bonus: number, levels: number, sinceBreak: number }} playToday today's counters
  * @property {boolean} crashReports an adult switched crash reports on
  * @property {boolean} crashPromptDismissed an adult said no to the invitation
+ * @property {import('../contracts.js').Halfway | null} halfway the level that was left half played
  */
 
 /** A save that could not be written, so that export still holds this visit's progress. */
@@ -105,6 +112,42 @@ function helpByIdea(input) {
     .map(([idea, times]) => [idea, count(times, HIGHEST_HELP)]));
 }
 
+const side = (value) => value === 'left' || value === 'right';
+
+const spot = (value) => Number.isInteger(value) && value >= 0 && value <= HIGHEST_SPOT;
+
+/** One entry of `Halfway.made`, with nothing else in it, or null. */
+function madeStep(step) {
+  if (!isObject(step) || (step.pip !== undefined && !side(step.pip))) return null;
+  const pip = step.pip ? { pip: step.pip } : {};
+  if (step.again === true) return { again: true, ...pip };
+  return spot(step.a) && spot(step.b) ? { a: step.a, b: step.b, ...pip } : null;
+}
+
+/** The half-played level. A doubtful one is dropped: the level then starts fresh. */
+function halfPlayed(input) {
+  if (!isObject(input) || !Number.isInteger(input.level) || input.level < 1 || input.level > HIGHEST_LEVEL) return null;
+  if (!MARK.test(input.of) || !MARK.test(input.to) || !Array.isArray(input.made)) return null;
+  const made = input.made.length > MOST_MADE ? [] : input.made.map(madeStep);
+  if (!made.length || !made.every(Boolean)) return null;
+  const seen = isObject(input.seen) ? input.seen : {};
+  return {
+    level: input.level,
+    of: input.of,
+    to: input.to,
+    made,
+    pip: side(input.pip) ? input.pip : null,
+    stuck: input.stuck === true,
+    seen: {
+      turns: count(seen.turns, 9999),
+      walked: seen.walked === true,
+      returned: seen.returned === true,
+      step: count(seen.step, 3),
+      stuck: count(seen.stuck, 9999),
+    },
+  };
+}
+
 /** Any value in, a complete and safe save out. A bad field falls back on its own. */
 function sanitize(input) {
   const raw = isObject(input) ? input : {};
@@ -128,6 +171,7 @@ function sanitize(input) {
     playToday: playToday(raw.playToday),
     crashReports: raw.crashReports === true,
     crashPromptDismissed: raw.crashPromptDismissed === true,
+    halfway: halfPlayed(raw.halfway),
   };
 }
 
@@ -262,7 +306,7 @@ export function importSave(text) {
 
 /** Progress is gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
-  const next = { ...save, solved: [], feats: [], newest: null, help: {} };
+  const next = { ...save, solved: [], feats: [], newest: null, help: {}, halfway: null };
   saveStore(next);
   return next;
 }

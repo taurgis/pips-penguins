@@ -108,7 +108,7 @@ The rules know all ten from the first version. The board, the sounds, the words 
 
 Never a buzzer, a cross or "wrong".
 
-**Step back** takes back one swap with everything that followed from it, without limit, and puts Pip where he stood. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position.
+**Step back** takes back one swap with everything that followed from it, without limit, and puts Pip where he stood. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position. The last level that was left half way is also kept in the save, so it is still there after the page was closed or loaded again, as an iPad does with a page in the background: the floe, Pip and Step back are as they were. Has the level been changed since, it starts fresh.
 
 **When it can no longer be won** the game says so at once: Pip says "This won't work any more. One step back!", and Step back lights up. The child may go on trying. Boards are small, so the game always knows in time.
 
@@ -224,7 +224,9 @@ At most one of all these after a level. A level that was solved before never cou
 | Colony | The guests and treasures that were earned, on one island with a beach, stones and snow. Tapping one makes it do something and says what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games |
 
-**A button that has only just appeared,** on a new level or a card, waits 0.6 s before a finger counts, so that a child who taps again does not press what came in its place. Home and keys do not wait.
+**A button that has only just appeared,** on a new level or a card, waits 0.6 s before a finger counts, so that a child who taps again does not press what came in its place. A card comes by itself, so its buttons also wait until there was no tap for 0.5 s, at most 2 s: a child who keeps on tapping sees what was earned. Home and keys do not wait. A quick second tap where another button has just come is dropped on every screen.
+
+**A tap that slides a little** on a button still counts, up to 30 px: a browser gives up near 15 px, which a child's finger often passes.
 
 **Which level is open.** Nobody has to solve a level to go on.
 - A part opens when eight of the ten levels of the part before it are solved.

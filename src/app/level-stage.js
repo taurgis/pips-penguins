@@ -41,6 +41,7 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
       solved: () => state().save.solved,
       leftHanded: () => state().save.leftHanded,
       known: (idea) => state().save.help[idea] ?? 0,
+      halfway: { get: () => state().save.halfway, set: (next) => state().keepHalfway(next) },
       onKnown: (idea, times) => state().change({ help: { ...state().save.help, [idea]: times } }),
       releaseFingers: () => input.release(),
     });

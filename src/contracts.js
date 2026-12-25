@@ -32,6 +32,18 @@
  *  stand for it, only in levels where he can walk. Walking itself is free and is never a move. */
 /** @typedef {{ a: Spot, b: Spot, pip?: Side }} Move */
 
+/** One thing that was done on the floe and can be taken back: a swap, or everything put back to the
+ *  start. `pip`: where he stood then, only in levels where he can walk. */
+/** @typedef {Move | { again: true, pip?: Side }} Made */
+
+/**
+ * The level that was left half played, as the save keeps it (`app/kept-level.js`). `of` marks the board
+ * and `to` the position, so that a level which changed since then starts fresh. `made`: what led there,
+ * `pip`: where he stands now, `stuck` and `seen`: what the visit counted for Pip and the treasures.
+ */
+/** @typedef {{ level: number, of: string, to: string, made: Made[], pip: Side|null, stuck: boolean,
+ *              seen: { turns: number, walked: boolean, returned: boolean, step: number, stuck: number } }} Halfway */
+
 /** @typedef {'show'|'use'|'twist'|'choice'|'breather'|'think'|'peak'|'feast'} Role */
 
 /**
@@ -111,14 +123,15 @@
  * everything back to the start and can itself be undone. `hopeless`: it cannot be won from here,
  * wherever Pip stands. `because`: the idea that needs its own words for that ('hole', 'basket'), else
  * null. `look(ms)` works on the answer for at most that long and says whether it is there; `hopeless`
- * is null until then. `best`: the first move of a shortest way.
+ * is null until then. `best`: the first move of a shortest way. `made`: what `undo` can take back, the
+ * oldest first.
  */
 /** @typedef {{ level: Level, crew: readonly Figure[], readonly state: State, readonly solved: boolean,
  *              peek(a: Spot, b: Spot): Peek, why(spot: Spot): Why|null,
  *              play(move: Move): Turn | null, walk(side: Side): boolean, undo(): boolean, again(): boolean,
  *              look(ms: number): boolean, readonly hopeless: boolean|null, readonly because: string|null,
  *              best(): Move|null, help(): Help, readonly helped: number, readonly turns: number,
- *              readonly backs: number, readonly canUndo: boolean }} Session */
+ *              readonly backs: number, readonly canUndo: boolean, readonly made: readonly Made[] }} Session */
 
 /* ---------------------------------------------------------------- the picture */
 

@@ -9,6 +9,7 @@ import { act, start } from './rules.js';
 /** @typedef {import('../contracts.js').Level} Level */
 /** @typedef {import('../contracts.js').Turn} Turn */
 /** @typedef {import('../contracts.js').Earned} Earned */
+/** @typedef {import('../contracts.js').Halfway} Halfway */
 
 /**
  * Every clever moment, the rarest first: of the moments of one visit, the first that is new to the
@@ -31,7 +32,7 @@ const firstDive = (/** @type {Turn} */ turn) => turn.links[0].out.map((who) => w
 /**
  * The game tells a visit what happens: `turned` for every swap that was played, Pip's too, `walked`
  * when Pip walks, `back` and `again` when the session took them, `helped` with the step of each help,
- * `stuck` each time it becomes hopeless.
+ * `stuck` each time it becomes hopeless. `seen` and `restore` carry it over a reload.
  * @param {Level} level @param {{ replay?: boolean }} [options] `replay`: it was solved before this
  *   visit, so nothing in it counts
  */
@@ -75,6 +76,15 @@ export function createVisit(level, options = {}) {
     },
     stuck() {
       stuck += 1;
+    },
+    /** What was counted and cannot be told from the moves that are left.
+     * @returns {Halfway['seen']} */
+    seen() {
+      return { turns, walked, returned, step, stuck };
+    },
+    /** After the moves of a kept level were made again. @param {Halfway['seen']} was */
+    restore(was) {
+      ({ turns, walked, returned, step, stuck } = was);
     },
     /** @returns {string[]} the moments of this visit, in the order of `FEATS`; none before it is solved */
     moments() {

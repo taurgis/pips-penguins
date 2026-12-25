@@ -115,6 +115,7 @@ Key `pip-penguins.v1`, with `pip-penguins.v1.backup`.
 | `feats: string[]` | Clever moments, in the order they were earned |
 | `newest: Earned \| null` | What was earned last |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9 ([onboarding.md](onboarding.md) section 4) |
+| `halfway: Halfway \| null` | The last level that was left half played (`app/kept-level.js`): what was done on the floe, not the floe itself. It is made again when the level is opened. A mark of the board and one of the position have to fit, else the level starts fresh, so a changed level or rule never gets an old floe |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
 - **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
@@ -287,6 +288,8 @@ The first sketch of this game's own look was in `reference/prototype/` until the
 - **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards. The ink of figures keeps what starts above 0 from going under it; a penguin on its belly and one in the water have to, so `render/figures/penguins.js` stores its shapes far under and lets the bones put them back.
 - **A floe that leans takes everybody on it along.** Positions on the floe are in its own coordinates. Who dives or is lifted by a finger is in those of the world. Change over without a jump.
+- **A dropped page.** iOS throws away a page in the background and loads it again. What a child would miss goes into the save at once, not when the page is hidden.
+- **A finger on a button.** Safari gives up a tap that slides about 15 px (`ui/base/slid-taps.js`), and a tap that follows another one quickly can land on the screen that has just come (`ui/base/ghost-taps.js`). A browser test that presses another button on the same spot at once has to wait half a second, as a person would.
 - **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu: a finger that holds still is part of this game. `touchmove` is prevented as well: after a quick drag Chromium otherwise flings the page and swallows the next tap, on a button too.
 - **A swipe from the edge** of an iPhone is the browser's own "back". Keep the floe at least 16 px from the sides.
 - **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
