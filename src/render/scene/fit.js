@@ -45,10 +45,10 @@ const CLOSE = Object.freeze({ beyond: 0.05, back: 0.1, front: 0.3 });
 /**
  * The corners of what has to be seen, on the ice and above it.
  * @param {import('../../contracts.js').FloePlan} plan
- * @param {{ close: boolean, roomy: boolean, low?: boolean }} how `close`: the floe and Pip, not all
- *   of the lane
+ * @param {{ close: boolean, roomy: boolean, low?: boolean, cheer?: boolean }} how `close`: the floe
+ *   and Pip, not all of the lane; `cheer`: the lane as they swim it round Pip's cheer
  */
-function cornersOf(plan, { close, roomy, low = false }) {
+function cornersOf(plan, { close, roomy, low = false, cheer = false }) {
   const [hx, hz] = plan.half;
   const box = { minX: -hx, maxX: hx, minZ: -hz, maxZ: hz };
   if (close) {
@@ -61,7 +61,7 @@ function cornersOf(plan, { close, roomy, low = false }) {
   } else {
     const lane = createLane(plan);
     for (let s = 0; s < lane.length; s += 0.4) {
-      const [x, z] = lane.along(s);
+      const { x, z } = lane.ride(s, cheer ? 1 : 0);
       box.minX = Math.min(box.minX, x - SWIMMER);
       box.maxX = Math.max(box.maxX, x + SWIMMER);
       box.minZ = Math.min(box.minZ, z - SWIMMER);
@@ -165,7 +165,7 @@ export function createFit(engine) {
     const roomX = freeX - 4;
     const roomY = freeY - 4;
     const roomy = Math.min(width, height) >= ROOMY;
-    let points = cornersOf(plan, { close: false, roomy });
+    let points = cornersOf(plan, { close: false, roomy, cheer: Boolean(party) });
     let at = nearest(points, roomX, roomY);
     if (!party && !roomy && stepOf(at) < WANTED) {
       points = cornersOf(plan, { close: true, roomy: false, low: bottom < LOW });

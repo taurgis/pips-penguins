@@ -148,7 +148,7 @@ Pip travels from the sunny sea to the big penguin party.
 
 ![Eighteen penguins swim one behind the other round the empty floe and round Pip](pictures/swimming.jpg)
 
-- **One lane.** All swimmers go round the floe and Pip in one closed lane, in the same direction. Each has a place of its own in it, and there are always at least two places more than penguins.
+- **One lane.** All swimmers go round the floe and Pip in one closed lane, in the same direction. Each has a place of its own in it, and there are always at least two places more than penguins. At the party those who pass Pip swim a little round him, so that nobody comes through him while he cheers.
 - **On a phone the floe comes first.** The lane keeps closer to the ice and the camera comes near, so that a finger has room. Whoever dives off is still seen to splash, and may swim out of view further on.
 - **Who comes in** takes a free place near to where it landed and swims to it along the lane under water, never across.
 - **Who dives** lands where nobody else lands at that moment. A swimmer who is there ducks under for a moment.

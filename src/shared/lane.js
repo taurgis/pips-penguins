@@ -5,6 +5,8 @@
  * ice at the sides, where a phone has no room, and passes in front of Pip's floes.
  */
 
+import { HOLD_FRONT, HOLD_OUT } from './floe.js';
+
 /** @typedef {import('../contracts.js').FloePlan} FloePlan */
 /** @typedef {import('../contracts.js').Lane} Lane */
 /** @typedef {import('../contracts.js').Tip} Tip */
@@ -26,6 +28,15 @@ export const SPEED = 0.7;
 const SPARE = 2;
 /** Where a diver can come down on the side and at the back: points this far apart along the lane. */
 const BETWEEN = 0.45;
+/** At the party Pip turns his flank to the child and leaps: from where he stands to the middle of a
+ *  swimmer who passes him, leaping too, this far keeps them apart. */
+const CHEER_ROOM = 1.45;
+/** Swimmers give way as far as that from this far behind where he stands to this far in front of it,
+ *  and come back to the lane over `EASE`. */
+const BERTH = Object.freeze({ behind: 1.3, before: 0.8, ease: 1.2 });
+const ease = (/** @type {number} */ k) => k * k * (3 - 2 * k);
+
+const clamp = (/** @type {number} */ v) => Math.max(0, Math.min(1, v));
 
 /** @param {FloePlan} plan */
 function shape(plan) {
@@ -74,15 +85,36 @@ export function createLane(plan) {
   /** How far along the lane a place is at time `t`. */
   const arc = (/** @type {number} */ place, /** @type {number} */ t) => (place * length) / places + t * SPEED;
 
-  /** The place on the lane, and which way it goes there: `ahead` is an angle about the upright. */
-  function ride(/** @type {number} */ s) {
+  // Where the lane passes Pip too closely for his cheer, at one side of him or the other.
+  const berths = Object.values(plan.seats).map(([x, z]) => {
+    const two = Object.keys(plan.seats).length > 1;
+    const out = Math.abs(x) + (two ? HOLD_OUT : 0);
+    return { side: Math.sign(x), z: two ? plan.half[1] + HOLD_FRONT : z, by: Math.max(0, out + CHEER_ROOM - right) };
+  }).filter((berth) => berth.side && berth.by);
+
+  /** The point after `s` units, moved out round Pip as far as `wide` (0 to 1) says. @returns {[number, number]} */
+  function around(/** @type {number} */ s, /** @type {number} */ wide) {
     const [x, z] = along(s);
-    const [x0, z0] = along(s - 0.55);
-    const [x1, z1] = along(s + 0.55);
+    let out = 0;
+    for (const { side, z: at, by } of wide ? berths : []) {
+      // only the side of the lane and its corners, on the side where he is
+      const sideways = clamp((x * side - (right - corner)) / corner);
+      const past = Math.max(at - BERTH.behind - z, z - at - BERTH.before, 0);
+      out += side * by * ease(sideways) * ease(clamp(1 - past / BERTH.ease));
+    }
+    return [x + out * wide, z];
+  }
+
+  /** The place on the lane, and which way it goes there: `ahead` is an angle about the upright.
+   * @param {number} s @param {number} [wide] 0 to 1: how far they give way to Pip's cheer */
+  function ride(s, wide = 0) {
+    const [x, z] = around(s, wide);
+    const [x0, z0] = around(s - 0.55, wide);
+    const [x1, z1] = around(s + 0.55, wide);
     return { x, z, ahead: Math.atan2(x1 - x0, z1 - z0) };
   }
 
-  const at = (/** @type {number} */ place, /** @type {number} */ t) => ride(arc(place, t));
+  const at = (/** @type {number} */ place, /** @type {number} */ t, /** @type {number} */ wide = 0) => ride(arc(place, t), wide);
 
   /** The distance along the lane to the point of it nearest to (x, z). */
   function nearest(/** @type {number} */ x, /** @type {number} */ z) {

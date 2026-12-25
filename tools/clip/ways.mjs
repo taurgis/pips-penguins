@@ -152,11 +152,13 @@ export function game(level, { report = createReport(), tamper = null, calm = fal
     party(state, seconds, way, step = FRAME, leaping = true) {
       swim.settle(swimmersOf(stage, state), now);
       swim.party(leaping);
+      swim.giveWay(-Infinity);
       for (let t = 0; t < seconds; t += step) {
         const poses = new Map(stage.crew.map((_, id) => [id, state.spots.includes(id) ? stage.standing(state.spots.indexOf(id)) : swim.pose(id, now + t)]));
         measure({ stage, poses, leans: stage.plan.floes.map(() => ({ x: 0, z: 0 })), ice: state.ice, pip: state.pip, report, when: { level: level.id, way, t: +t.toFixed(1) } });
       }
       swim.party(false);
+      swim.giveWay(null);
       now += seconds;
     },
   };
