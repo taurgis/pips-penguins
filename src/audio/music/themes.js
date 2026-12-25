@@ -35,42 +35,42 @@ const song = (id, { band, level = 1, reverb, home }) => {
 export const THEMES = deepFreeze({
   // Start screen: marimba over a felt piano, small bells.
   menu: song('menu', {
-    reverb: 0.4, level: 1.16,
+    reverb: 0.4, level: 1.809,
     band: { lead: 'marimba', lead2: 'celesta', keys: 'pizz', arp: 'kalimba', counter: 'clarinet', top: 'celesta', shaker: true, swing: 0.05, pad: true, low: 0.62 },
   }),
   // Sunny floe: a waddling clarinet, plucked strings, a wood block.
   floe: song('floe', {
-    reverb: 0.34, level: 0.88,
+    reverb: 0.34, level: 1.201,
     band: { lead: 'clarinet', lead2: 'marimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', wood: true, pad: true, swing: 0.08, low: 0.66 },
   }),
   // Snow slide: the celesta as a glockenspiel, a brush.
   slide: song('slide', {
-    reverb: 0.36, level: 1.29,
+    reverb: 0.36, level: 1.914,
     band: { lead: 'celesta', lead2: 'marimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', shaker: true, swing: 0.12, pad: true, low: 0.62 },
   }),
   // Ice crystals: celesta and thumb piano in a wide echo.
   crystal: song('crystal', {
-    reverb: 0.52, level: 1,
+    reverb: 0.52, level: 1.566,
     band: { lead: 'celesta', lead2: 'kalimba', keys: 'pizz', arp: 'kalimba', counter: 'felt', top: 'celesta', pad: true, low: 0.55 },
   }),
   // Whale bay, three quarter time: flute, a small organ as an accordion.
   bay: song('bay', {
-    reverb: 0.48, level: 0.72,
+    reverb: 0.48, level: 0.895,
     band: { lead: 'flute', lead2: 'organ', keys: 'pizz', arp: 'pizz', counter: 'clarinet', top: 'celesta', pad: true, low: 0.58 },
   }),
   // Northern lights: the celesta as a music box over a pad.
   aurora: song('aurora', {
-    reverb: 0.52, level: 1.1,
+    reverb: 0.52, level: 1.448,
     band: { lead: 'celesta', lead2: 'felt', keys: 'pad', arp: 'kalimba', counter: 'clarinet', top: 'celesta', low: 0.55 },
   }),
   // Snowstorm: a marching clarinet for the bassoon, short strings, a wood block.
   storm: song('storm', {
-    reverb: 0.34, level: 0.9,
+    reverb: 0.34, level: 1.166,
     band: { lead: 'clarinet', lead2: 'organ', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', wood: true, pad: true, low: 0.66 },
   }),
   // Penguin party: the organ as an accordion, marimba for the xylophone.
   party: song('party', {
-    reverb: 0.34, level: 1,
+    reverb: 0.34, level: 1.067,
     band: { lead: 'organ', lead2: 'marimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', shaker: true, wood: true, swing: 0.05, pad: true, low: 0.62 },
   }),
 });
