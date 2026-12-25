@@ -29,6 +29,10 @@ const SEAT_DEEP = 0.6;
 /** Half the width of the one floe, and of each of the two where he can walk. */
 const SEAT_ONE = 0.85;
 const SEAT_TWO = 0.8;
+/** Where he holds a floe he stands this far outwards of the middle of his small floe. */
+export const HOLD_OUT = 0.3;
+/** And this far in front of the floe he holds. */
+export const HOLD_FRONT = 0.6;
 
 const sizeOf = (/** @type {Level} */ level) => [level.rows[0].length, level.rows.length];
 

@@ -4,7 +4,7 @@
  */
 
 import { crewOf, readLevel } from '../../core/board.js';
-import { planOf, spotAt } from '../../shared/floe.js';
+import { HOLD_FRONT, HOLD_OUT, planOf, spotAt } from '../../shared/floe.js';
 import { createLane } from '../../shared/lane.js';
 import { BLOCK, PIP, ballsOf } from './body.js';
 import { bodyOf } from './gap.js';
@@ -14,10 +14,8 @@ import { placed, stand } from './pose.js';
 /** @typedef {import('../../contracts.js').State} State */
 /** @typedef {import('./gap.js').Box} Box */
 
-/** Where Pip is while he holds a floe: on the corner of his small floe that is nearest the ice, this
- *  far outwards of its middle, and this far in front of the floe he holds. */
-const HOLD_OUT = 0.3;
-const HOLD_FRONT = 0.6;
+/** Where Pip is while he holds a floe: on the corner of his small floe that is nearest the ice,
+ *  `HOLD_OUT` outwards of its middle, and `HOLD_FRONT` in front of the floe he holds. */
 /** He is turned to the floe: this many radians from facing the front, away from the side he is on. */
 export const HOLD_TURN = 2.62;
 /** Leaning on the edge he reaches forward, over the floe. @type {import('../../contracts.js').Balls} */

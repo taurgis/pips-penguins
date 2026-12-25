@@ -28,6 +28,8 @@ const DEEP = 1.4;
 /** Under water they make this many units a second to their place, and need this long to come up. */
 const UNDERWAY = 3.5;
 const RISE = 0.45;
+/** In this many seconds they make room for Pip's cheer. */
+const GIVE_WAY = 0.4;
 /** Somebody coming down within this distance sends a swimmer under; all the way inside the inner one. */
 const DUCK_NEAR = 1.6;
 const DUCK_FAR = 2.1;
@@ -46,6 +48,10 @@ export function createSwim(lane, { calm = false } = {}) {
   const swimmers = new Map();
   /** @type {Landing[]} */
   let landings = [];
+  /** Since when they give way to Pip's cheer, or null. */
+  let gave = /** @type {number|null} */ (null);
+  /** How far out of his way they are, 0 to 1: quick off the mark, because he swings round at once. */
+  const wide = (/** @type {number} */ t) => (gave === null ? 0 : calm ? 1 : 1 - (1 - clamp((t - gave) / GIVE_WAY)) ** 2);
   let party = false;
   const clock = (/** @type {number} */ t) => (calm ? 0 : t);
 
@@ -100,10 +106,10 @@ export function createSwim(lane, { calm = false } = {}) {
     if (t < s.up) {
       // out of sight on the way to their place
       const k = clamp((t - s.join) / Math.max(1e-3, s.up - s.join));
-      const spot = lane.ride(s.from + s.down * k);
+      const spot = lane.ride(s.from + s.down * k, wide(t));
       return lying(spot.x, spot.z, spot.ahead, t, 1, id);
     }
-    const spot = lane.at(s.place, clock(t));
+    const spot = lane.at(s.place, clock(t), wide(t));
     const rising = 1 - ease((t - s.up) / RISE);
     return lying(spot.x, spot.z, spot.ahead, t, Math.max(rising, ducked(spot.x, spot.z, t, more)), id);
   }
@@ -167,10 +173,13 @@ export function createSwim(lane, { calm = false } = {}) {
     ids: () => [...swimmers.keys()],
     /** The party after a level: now and then somebody leaps. */
     party(/** @type {boolean} */ on) { party = on; },
+    /** From `t` on those who pass Pip swim round his cheer; null: in the lane as it is. */
+    giveWay(/** @type {number|null} */ t) { gave = t; },
     clear() {
       swimmers.clear();
       landings = [];
       party = false;
+      gave = null;
     },
     /** For the stand-in board of A0: where somebody swims, without the lie of the body. */
     at: (/** @type {number} */ id, /** @type {number} */ t) => {

@@ -164,6 +164,7 @@ export function createBoard(engine, { random } = {}) {
     if (!now.level) return;
     partying = true;
     fit.wide(now.calm);
+    now.swim.giveWay(now.clock);
     host.mood('cheer');
     const [half, deep] = now.stage.plan.half;
     safely('effects', () => effects.confetti(half, deep));
@@ -252,6 +253,7 @@ export function createBoard(engine, { random } = {}) {
     show(state) {
       partying = false;
       now.swim?.party(false);
+      now.swim?.giveWay(null);
       show(state);
     },
     /** @param {Turn} turn @param {OnCue} [onCue] */

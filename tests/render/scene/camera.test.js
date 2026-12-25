@@ -90,7 +90,8 @@ test('for the party the camera eases out until the whole lane is in view', () =>
     }
     assert.ok(seconds > 0.8 && seconds < 5, `level ${level.id}: ${seconds.toFixed(1)} s`);
     for (let s = 0; s < lane.length; s += 0.5) {
-      const [x, z] = lane.along(s);
+      // as they swim it round his cheer
+      const { x, z } = lane.ride(s, 1);
       assert.ok(onScreen(fit.toScreen(x, WATER, z), phone), `level ${level.id}: ${x.toFixed(2)}, ${z.toFixed(2)}`);
     }
   }
