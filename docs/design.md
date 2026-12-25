@@ -90,7 +90,7 @@ The rules know all ten from the first version. The board, the sounds, the words 
 - **Tap, tap:** a tap picks a penguin, which spreads its flippers, a tap on a spot beside it swaps. A tap on another one picks that one instead. A tap beside the floe lets go.
 - A tap counts for the nearest spot within reach. The child never has to aim.
 - **A finger is answered at once.** If something still moves, everything is where it belongs in that same frame, and the tap counts.
-- One finger plays. A palm or a second finger changes nothing. When the system takes the finger away, the penguin goes back.
+- One finger plays. A palm or a second finger changes nothing, and a hand that rests on the sea does not keep the next finger from playing. When the system takes the finger away, the penguin goes back.
 
 | Something that cannot be done | What happens |
 | --- | --- |

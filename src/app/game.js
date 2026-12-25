@@ -316,9 +316,9 @@ export function createGame({
     mapAhead: (here) => ahead.places(here, onTheMap()),
     /** A finger on the board. A tap on a turn that still moves counts all the same. */
     down(x, y) {
-      if (ending.skip() || !ready()) return;
+      if (ending.skip() || !ready()) return false;
       guard(() => board.hand(null));
-      touch.down(x, y);
+      return touch.down(x, y);
     },
     move(x, y) {
       if (play && !done) touch.move(x, y);

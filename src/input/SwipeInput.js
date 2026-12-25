@@ -1,6 +1,7 @@
 /**
  * @file One finger on the board, and the keyboard through the same calls (contracts.js,
- * `SwipeHandlers`). A second finger changes nothing. The arrows move a ring to the next spot that
+ * `SwipeHandlers`). A second finger changes nothing, unless the first came down on nothing, as a hand
+ * that rests on the sea does: then the second one plays. The arrows move a ring to the next spot that
  * way. Enter picks there, and then an arrow swaps with the neighbour it points at; Enter once more,
  * or Escape, puts down what was picked.
  */
@@ -62,7 +63,8 @@ function nearest(stops, at) {
  */
 export function createSwipeInput(canvas, handlers) {
   let enabled = true;
-  /** @type {{ id: number, x: number, y: number, at: PointerEvent, moved: boolean }|null} */
+  /** `idle`: it came down on nothing.
+   *  @type {{ id: number, x: number, y: number, at: PointerEvent, moved: boolean, idle: boolean }|null} */
   let finger = null;
   let frame = 0;
   /** The finger moved since it was told. */
@@ -91,13 +93,18 @@ export function createSwipeInput(canvas, handlers) {
   }
 
   canvas.addEventListener('pointerdown', (event) => {
-    // Only the first finger, and of a mouse only the first button.
-    if (!enabled || finger || event.button > 0) return;
+    // Only one finger, and of a mouse only the first button.
+    if (!enabled || (finger && !finger.idle) || event.button > 0) return;
+    if (finger) {
+      release();
+      handlers.onCancel();
+    }
     mark.hidden = true;
     armed = false;
-    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event, moved: false };
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event, moved: false, idle: false };
     canvas.setPointerCapture?.(event.pointerId);
-    handlers.onDown(event.clientX, event.clientY);
+    const mine = finger;
+    mine.idle = handlers.onDown(event.clientX, event.clientY) === false;
   });
   canvas.addEventListener('pointermove', (event) => {
     if (finger?.id !== event.pointerId) return;
@@ -129,9 +136,11 @@ export function createSwipeInput(canvas, handlers) {
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   // After a quick drag Chromium flings the page, though nothing scrolls, and keeps the next
   // tap, on a button too, to stop it. Only the move itself can say no to that.
-  // Two fingers are left to the style sheet: they may pinch a zoomed page back.
+  // On a zoomed page two fingers are left to the style sheet: they may pinch it back.
   const still = (event) => {
-    if (!(event.touches?.length > 1)) event.preventDefault();
+    const zoomed = canvas.ownerDocument.documentElement?.hasAttribute('data-zoomed');
+    // Once the browser pinches or scrolls there is nothing left to stop, and asking is an error.
+    if (event.cancelable !== false && !(zoomed && event.touches?.length > 1)) event.preventDefault();
   };
   canvas.addEventListener('touchmove', still, { passive: false });
 

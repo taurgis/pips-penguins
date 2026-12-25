@@ -126,3 +126,24 @@ test('taps that come after Next, or with the card, touch nothing', { timeout: 12
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+test('a hand that rests on the sea does not keep a finger from swapping', { timeout: 90_000 }, async () => {
+  const { context, page, problems } = await game.open(PORTRAIT, { solved: [1, 2, 3, 4, 5, 6, 7, 8, 9] });
+  const { send } = await hands(page);
+  await page.click(key('play'));
+  await arrived(page, 10);
+  const [move] = LEVELS[9].plan;
+  const [from, to] = await page.evaluate((spots) => spots.map((spot) => window.__pip.screenOf({ spot })), [move.a, move.b]);
+  // The palm: low on the screen, beside the buttons, on the sea.
+  const palm = { x: 8, y: 540, id: 0 };
+  assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, palm), 'scene');
+  const along = (k) => ({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, id: 1 });
+  await send('touchStart', [palm]);
+  await send('touchStart', [palm, along(0)]);
+  for (let k = 1; k <= 5; k += 1) await send('touchMove', [palm, along(k / 5)]);
+  await send('touchEnd', [palm]);
+  await send('touchEnd');
+  await page.waitForFunction(() => !document.querySelector('[data-key="undo"]').disabled);
+  assert.deepEqual(problems, []);
+  await context.close();
+});
