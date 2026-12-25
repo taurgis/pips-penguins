@@ -38,11 +38,11 @@ async function onFromCard(page, id) {
   await page.click(key('map'));
 }
 
-/** Ten levels by swiping.
+/** Ten levels by swiping, or a stretch of them on a device whose save has the ones before.
  * @param {Awaited<ReturnType<ReturnType<typeof import('./game.mjs').serveGame>['open']>>} device */
-export async function journey({ page, problems }, name) {
+export async function journey({ page, problems }, name, levels = FIRST_TEN) {
   await page.click(key('play'));
-  for (const level of FIRST_TEN) {
+  for (const level of levels) {
     await arrived(page, level.id);
     const first = fromPenguin(createSession(level), level.plan[0]);
 
@@ -83,6 +83,9 @@ export async function journey({ page, problems }, name) {
     if (level.id === 4 || level.id === 10) await shot(page, `solved-${level.id}-${name}`);
     await onFromCard(page, level.id);
   }
-  await page.waitForSelector(key('part-1'));
+  // Where the last card led: the map after the tenth, the next level after any other.
+  const last = levels[levels.length - 1].id;
+  if (last === FIRST_TEN.length) await page.waitForSelector(key('part-1'));
+  else await arrived(page, last + 1);
   assert.deepEqual(problems, []);
 }
