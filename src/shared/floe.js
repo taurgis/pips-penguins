@@ -22,8 +22,8 @@ export const LEAN_DEEP = 0.175;
 export const LEAN_HELD = 0.42;
 /** As far down as the outermost spot of a leaning floe goes. */
 const DIP = 0.36;
-/** A floe at rest stays down on its heavier side: this much of a lean when that side is three
- *  penguins heavier or more, and less for fewer. */
+/** A floe at rest stays down on its heavier side: this much of a lean when that side weighs six more
+ *  or more (penguins times columns from the middle), and less for less. */
 const REST = 0.5;
 
 /** Pip's small floes stand in front: their middle this far beyond the ice, and half their depth. */
@@ -64,14 +64,16 @@ export function leanOf(tip, k = 1, half = 0) {
 }
 
 /**
- * How a floe lies at rest when the side of `tip` is `more` penguins heavier.
+ * How a floe lies at rest when the side of `tip` weighs `more` more (penguins times columns from the middle).
  * @param {Tip} tip @param {number} more @param {number} [half] half the width of the floe
  */
-export const restLean = (tip, more, half = 0) => leanOf(tip, REST * Math.min(1, 0.4 + 0.2 * more), half);
+export const restLean = (tip, more, half = 0) => leanOf(tip, REST * Math.min(1, 0.4 + 0.6 * (more / 6)), half);
+/** World units a floe comes up when everybody is gone. */
+export const RISE = 0.1;
 
 /** On a phone the lane keeps closer to the sides of the ice, so that the camera can come nearer: from
  *  the side of the ice to the middle of the lane. Less would let a swimmer touch a floe that leans. */
-const NEAR_ASIDE = 0.66;
+const NEAR_ASIDE = 0.7;
 /** Where Pip's floes stick out at the side, the near lane stays this far from their outer edge. */
 const SEAT_CLEAR = 0.65;
 

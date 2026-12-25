@@ -30,17 +30,17 @@ export const LEVELS = [
 
   // A hole near the back and two heaps of snow: one has to go through first.
   { id: 144, place: 'aurora', role: 'choice', dots: 2,
-    rows: ['by..bb', '...bby', 'y.y..b', 'b...yy'],
+    rows: ['yy..yr', '...yry', 'y.y..r', 'y...yy'],
     floor: ['..o...', '......', '....~.', '...~..'],
-    plan: [{ a: 10, b: 11 }, { a: 12, b: 18 }, { a: 22, b: 23 }],
+    plan: [{ a: 0, b: 6 }, { a: 16, b: 17 }, { a: 16, b: 17 }, { a: 17, b: 23 }],
   },
 
   // A snow fort with the basket inside: two swaps clear it all.
   { id: 145, place: 'aurora', role: 'breather', dots: 1,
-    rows: ['..gb..', 'yyb.gy', '.gbF..'],
-    floor: ['......', '......', '.....~'],
+    rows: ['.r.rF.', 'brb.rb', '...rr.'],
+    floor: ['x....x', '...~..', 'x....x'],
     goal: 'right',
-    plan: [{ a: 2, b: 3 }, { a: 4, b: 5 }],
+    plan: [{ a: 9, b: 10 }, { a: 8, b: 9 }],
   },
 
   // A treasure chest with the fish and the rainbow hat in it.
@@ -53,9 +53,9 @@ export const LEVELS = [
   // A tug of war with the sea elephant in the middle: Pip walks over and holds, and at last the sleeper
   // pulls.
   { id: 147, place: 'aurora', role: 'think', dots: 2,
-    rows: ['yr.yr', 'brEby', 'b.b.r', '.r.b.', 'b...r'],
+    rows: ['yg.yg', 'ygEgy', 'r.y.g', '.g.r.', 'y...r'],
     pip: 'right',
-    plan: [{ a: 11, b: 16, pip: 'right' }, { a: 4, b: 9 }, { a: 18, b: 23, pip: 'left' }, { a: 19, b: 24, pip: 'left' }, { a: 15, b: 20 }],
+    plan: [{ a: 11, b: 16, pip: 'right' }, { a: 1, b: 6 }, { a: 8, b: 9, pip: 'left' }, { a: 18, b: 23, pip: 'right' }],
   },
 
   // Ice fishing: a hole in the ice, and one has to go through it.

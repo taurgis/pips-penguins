@@ -49,7 +49,7 @@ export function* glideSteps(stage, from, to, { swim, t0 = 0, calm = false }) {
   const pip = to.pip;
   // everybody goes their way over level floes
   const level = stage.rests(from).map((lean, floe) => {
-    if (!lean.x && !lean.z) return true;
+    if (!lean.x && !lean.z && !lean.y) return true;
     line.rested(floe, t0, FLAT, SETTLE_S);
     return false;
   }).every(Boolean);
@@ -172,7 +172,7 @@ export function* glideSteps(stage, from, to, { swim, t0 = 0, calm = false }) {
   for (const id of to.ice) if (!from.ice.includes(id)) line.freeze(id, now);
   let end = now;
   stage.rests(to).forEach((lean, floe) => {
-    if (!lean.x && !lean.z) return;
+    if (!lean.x && !lean.z && !lean.y) return;
     line.rested(floe, now, lean, SETTLE_S);
     end = now + SETTLE_S;
   });

@@ -25,9 +25,9 @@ export const LEVELS = [
 
   // A shoal of penguins with the basket at its head.
   { id: 133, place: 'aurora', role: 'twist', dots: 2,
-    rows: ['F...y.', '..rryy', 'yy..ry'],
-    goal: 'right',
-    plan: [{ a: 4, b: 5 }, { a: 8, b: 14 }],
+    rows: ['....bF', 'yybyrr', '..r.bb', '..b..b'],
+    goal: 'left',
+    plan: [{ a: 8, b: 9 }, { a: 4, b: 10 }, { a: 10, b: 11 }],
   },
 
   // A sledge with fresh snow under both runners, and the fish on board.
@@ -55,9 +55,9 @@ export const LEVELS = [
 
   // A fishing boat with its sail up, and the catch has to end up on the left.
   { id: 137, place: 'aurora', role: 'think', dots: 2,
-    rows: ['.by..', '.rr..', 'rbFy.', 'bggyg'],
+    rows: ['F.r', 'r.r', 'rb.', 'brr', 'b..'],
     goal: 'left',
-    plan: [{ a: 5, b: 10 }, { a: 0, b: 5 }, { a: 18, b: 19 }, { a: 4, b: 9 }],
+    plan: [{ a: 9, b: 10 }, { a: 10, b: 11 }, { a: 8, b: 11 }],
   },
 
   // A round table with the fish and the rainbow hat as guests of honour.

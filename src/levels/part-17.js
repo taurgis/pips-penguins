@@ -17,10 +17,10 @@ export const LEVELS = [
 
   // A snowflake with snow to stop in: every swap tips the floe to the front or the back.
   { id: 162, place: 'storm', role: 'use', dots: 1,
-    rows: ['..r..', '.ybb.', 'br.yb', '.bbr.', '..y..'],
+    rows: ['..y..', '.gyr.', 'bb.yr', '.rbg.', '..g..'],
     floor: ['.....', '.....', '.....', '~....', '.~...'],
     four: true,
-    plan: [{ a: 9, b: 14 }, { a: 16, b: 21 }, { a: 17, b: 22 }],
+    plan: [{ a: 12, b: 13 }, { a: 16, b: 21 }, { a: 21, b: 22 }],
   },
 
   // A diamond on one floe and a cross on the other, with the hat for everybody at its foot.
@@ -57,17 +57,17 @@ export const LEVELS = [
   // A wheel of penguins round a hole: one has no two friends, and the floe tips to the front and to both
   // sides.
   { id: 167, place: 'storm', role: 'think', dots: 2,
-    rows: ['.byr.', 'r.g.g', 'rb.gg', 'b.y.y', '.ygg.'],
+    rows: ['.byg.', 'b.b.r', 'ry.yg', 'r.r.r', '.ryg.'],
     floor: ['.....', '.....', '..o..', '.....', '.....'],
     four: true,
-    plan: [{ a: 8, b: 13 }, { a: 19, b: 24 }, { a: 23, b: 24 }, { a: 20, b: 21 }],
+    plan: [{ a: 1, b: 6 }, { a: 17, b: 22 }, { a: 18, b: 19 }],
   },
 
   // A horseshoe of friends round the sleeping sea elephant, as a shelter from the storm.
   { id: 168, place: 'storm', role: 'think', dots: 2,
-    rows: ['ygyby', '....b', '..E.b', 'yygyg'],
+    rows: ['yybyb', '....r', '..E.r', 'ryyby'],
     four: true,
-    plan: [{ a: 17, b: 18 }, { a: 3, b: 4 }, { a: 1, b: 2 }, { a: 16, b: 17 }],
+    plan: [{ a: 2, b: 3 }, { a: 18, b: 19 }, { a: 18, b: 19 }, { a: 4, b: 9 }],
   },
 
   // A cross and a cup: the hardest of this part, with the hat for everybody on the cup's rim.

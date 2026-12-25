@@ -1,8 +1,9 @@
 /**
- * @file Which way each floe leans. **The heavier side sinks:** every penguin on it counts one, the
- * sea elephant six, the fish basket nothing, and the middle column (with front and back the middle
- * row too) belongs to no side. After a dive everybody slides to the heavier side; with both sides
- * equal, the side they jumped from comes up. Pip holds his side down.
+ * @file Which way each floe leans, as a seesaw does: **weight times distance from the middle.** A
+ * penguin weighs one, the sea elephant six, the fish basket nothing. Who stands further out weighs
+ * more; in the middle column (with front and back the middle row) nobody weighs on either side.
+ * After a dive everybody slides to the side that weighs more. In balance, the side they jumped from
+ * comes up: it was the one that hung down. Pip holds his side down.
  */
 
 import { BASKET, ELEPHANT, NOBODY, codesOf, readLevel } from './board.js';
@@ -33,15 +34,25 @@ function sidesOf(/** @type {Floe} */ floe, /** @type {Half} */ { from, to }) {
   });
 }
 
-/** How much more weighs on the right than on the left (`x`), and at the front than at the back (`y`). */
+/** How far a spot is from the middle of its floe, in half columns and half rows: whole numbers. */
+function armsOf(/** @type {Floe} */ floe, /** @type {Half} */ { from, to }) {
+  const { width, height, four } = floe;
+  return (/** @type {Spot} */ spot) => ({
+    x: 2 * (spot % width) - (from + to - 1),
+    y: four ? 2 * Math.floor(spot / width) - (height - 1) : 0,
+  });
+}
+
+/** How much more weighs on the right than on the left (`x`), and at the front than at the back (`y`):
+ *  every weight counted by how far out it is. */
 function balance(/** @type {Floe} */ floe, /** @type {readonly number[]} */ codes, /** @type {Half} */ half) {
-  const side = sidesOf(floe, half);
+  const arm = armsOf(floe, half);
   let x = 0;
   let y = 0;
   codes.forEach((code, spot) => {
     const column = spot % floe.width;
     if (column < half.from || column >= half.to) return;
-    const at = side(spot);
+    const at = arm(spot);
     x += weightOf(code) * at.x;
     y += weightOf(code) * at.y;
   });
@@ -62,17 +73,17 @@ function down(/** @type {number} */ x, /** @type {number} */ y, /** @type {Tip} 
   return jump === deep ? deep : across;
 }
 
-/** Whether the sea elephant did it: the floe goes down where one lies although no more penguins are there. */
+/** Whether the sea elephant did it: the floe goes down where one lies although the others do not weigh more there. */
 function byElephant(/** @type {Floe} */ floe, /** @type {readonly number[]} */ codes, /** @type {Half} */ { from, to }, /** @type {Tip} */ tip) {
   if (!tip) return false;
-  const side = sidesOf(floe, { from, to });
+  const arm = armsOf(floe, { from, to });
   const axis = tip === 'left' || tip === 'right' ? 'x' : 'y';
   const way = tip === 'right' || tip === 'front' ? 1 : -1;
   let lies = false;
   let more = 0;
   codes.forEach((code, spot) => {
     const column = spot % floe.width;
-    const at = side(spot)[axis] * way;
+    const at = arm(spot)[axis] * way;
     if (column < from || column >= to || !at) return;
     if (code === ELEPHANT) lies ||= at > 0;
     else more += weightOf(code) * at;
@@ -127,14 +138,19 @@ export function weigh(floe, codes, out, pip) {
 /**
  * How each floe lies at rest: down on its heavier side, level when both are equal or Pip holds it.
  * @param {Floe} floe @param {readonly number[]} codes @param {Side|null} pip
- * @returns {{ tip: Tip, more: number }[]} `more`: how many penguins heavier that side is
+ * @returns {{ tip: Tip, more: number, load: number }[]} `more`: by how much that side weighs more, in penguins
+ *   times half columns; `load`: all the weight on the floe
  */
 export function restOf(floe, codes, pip) {
   return floe.floes.map((half) => {
     const { x, y } = balance(floe, codes, half);
     const tip = down(x, y);
     const more = Math.max(Math.abs(x), Math.abs(y));
-    return pipHolds(floe, half, tip, pip) ? { tip: null, more: 0 } : { tip, more };
+    const load = codes.reduce((sum, code, spot) => {
+      const column = spot % floe.width;
+      return column < half.from || column >= half.to ? sum : sum + weightOf(code);
+    }, 0);
+    return pipHolds(floe, half, tip, pip) ? { tip: null, more: 0, load } : { tip, more, load };
   });
 }
 

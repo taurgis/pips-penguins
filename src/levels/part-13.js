@@ -59,15 +59,16 @@ export const LEVELS = [
 
   // A sailing boat: Pip holds it level, crosses over, and holds again.
   { id: 128, place: 'aurora', role: 'think', dots: 2,
-    rows: ['r..r', '..yy', '.y*r', '..rr'],
+    rows: ['.r.', 'r*b', '..r', '.gb', '.gb'],
+    floor: ['..x', '...', '...', '...', 'x..'],
     pip: 'left',
-    plan: [{ a: 5, b: 9 }, { a: 3, b: 7, pip: 'right' }, { a: 3, b: 7 }],
+    plan: [{ a: 4, b: 7, pip: 'left' }, { a: 5, b: 8, pip: 'right' }, { a: 1, b: 4 }],
   },
 
   // Two shores across the water with the sea elephant asleep on one: three big jumps, and it never lets its side up.
   { id: 129, place: 'aurora', role: 'peak', dots: 3,
-    rows: ['r..Ey', 'gr.b*', 'rb.yg', '.b.g.'],
-    plan: [{ a: 13, b: 14 }, { a: 8, b: 9 }, { a: 8, b: 9 }],
+    rows: ['b..Er', 'gb.b*', 'bg.gb', '.r.b.'],
+    plan: [{ a: 13, b: 14 }, { a: 7, b: 8 }, { a: 14, b: 19 }],
   },
 
   // An ice palace with a frozen guard: a feast of chains.

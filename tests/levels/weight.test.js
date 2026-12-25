@@ -15,9 +15,10 @@ function downhill(level, spots, floe, tip) {
   return spots.reduce((sum, id, spot) => {
     const x = spot % width;
     if (id === null || x < from || x >= to) return sum;
+    // weight times distance from the middle, as on a seesaw
     const away = tip === 'left' || tip === 'right' ? x - (from + to - 1) / 2 : Math.floor(spot / width) - (level.rows.length - 1) / 2;
     const towards = tip === 'right' || tip === 'front' ? 1 : -1;
-    return sum + towards * Math.sign(away) * WEIGHT[crew[id].kind];
+    return sum + towards * away * WEIGHT[crew[id].kind];
   }, 0);
 }
 

@@ -16,9 +16,9 @@ export const LEVELS = [
 
   // A little floe with frozen friends and a hole: the first jump melts one and sends one down.
   { id: 102, place: 'bay', role: 'use', dots: 1,
-    rows: ['..g.gG', 'g...gg', '..gG.g', '.ygyy.'],
+    rows: ['..g.yG', 'g...gg', '..gG.g', '.gygy.'],
     floor: ['......', '..o...', '......', '......'],
-    plan: [{ a: 16, b: 17 }, { a: 18, b: 19 }, { a: 0, b: 6 }],
+    plan: [{ a: 14, b: 20 }, { a: 3, b: 4 }, { a: 5, b: 11 }],
   },
 
   // An S of penguins: the first slide drops one down the hole at the front, and after it the sleeper keeps
@@ -31,9 +31,9 @@ export const LEVELS = [
 
   // Snow and a hole at the back: the first slide drops one down and catches another in the snow.
   { id: 104, place: 'bay', role: 'choice', dots: 2,
-    rows: ['rr.r', '..rr', 'rb..', 'br..', 'b...'],
+    rows: ['gg.r', '..gg', 'gr..', 'gr..', 'r...'],
     floor: ['..o.', '.~..', '....', '.~..', '....'],
-    plan: [{ a: 8, b: 9 }, { a: 9, b: 13 }, { a: 4, b: 5 }],
+    plan: [{ a: 1, b: 5 }, { a: 0, b: 4 }, { a: 12, b: 13 }],
   },
 
   // A rest with Pip: he holds at the first jump, and the second sets off another.
@@ -45,10 +45,10 @@ export const LEVELS = [
 
   // Front and back with a hole at the back: two tips to the left, and the last slide goes down it.
   { id: 106, place: 'bay', role: 'think', dots: 2,
-    rows: ['...', 'rby', 'b.y', 'byr', 'rb.'],
+    rows: ['...', 'ygg', 'y.r', 'rrg', 'yg.'],
     floor: ['.o.', '...', '...', '...', '...'],
     four: true,
-    plan: [{ a: 10, b: 11 }, { a: 12, b: 13 }, { a: 3, b: 6 }],
+    plan: [{ a: 8, b: 11 }, { a: 9, b: 12 }, { a: 11, b: 14 }],
   },
 
   // The sleeper in the back corner: the first slide ends in the snow, and at last its weight takes its side
@@ -61,23 +61,23 @@ export const LEVELS = [
 
   // Two ice blocks and a hole: the first slide sends the spare one down.
   { id: 108, place: 'bay', role: 'think', dots: 2,
-    rows: ['bg.g.b', 'yg...y', 'by...b', 'bb...b'],
-    floor: ['......', '......', '...##.', '....o.'],
-    plan: [{ a: 0, b: 6 }, { a: 5, b: 11 }, { a: 5, b: 11 }],
+    rows: ['....y', 'y.yyb', '..b.y', 'y.b..', 'by.yy'],
+    floor: ['...#.', '.....', '...o.', '.....', '.....'],
+    plan: [{ a: 5, b: 6 }, { a: 9, b: 14 }, { a: 14, b: 19 }],
   },
 
   // Pip walks over and holds three times, and when he walks back the floe tips.
   { id: 109, place: 'bay', role: 'peak', dots: 3,
-    rows: ['.yyEy', 'gyy..', 'y.ggy', '..ygy', 'gg...'],
+    rows: ['.byEy', 'rby..', 'y.bgy', '..yrg', 'gr...'],
     pip: 'right',
-    plan: [{ a: 4, b: 9, pip: 'left' }, { a: 10, b: 11, pip: 'left' }, { a: 12, b: 17, pip: 'left' }, { a: 17, b: 22, pip: 'right' }],
+    plan: [{ a: 11, b: 12, pip: 'left' }, { a: 12, b: 17, pip: 'right' }, { a: 18, b: 19 }, { a: 9, b: 14, pip: 'right' }],
   },
 
   // A wide grin round a hole and the sleeper: the first jump sends one down and sets off another, and then
   // the floe stays down on the right.
   { id: 110, place: 'bay', role: 'feast', dots: 1,
-    rows: ['rb.rr', 'b...y', 'bg.gg', 'r.E.y', 'rr.yr'],
+    rows: ['rb.rb', 'b...r', 'gb.gg', 'b.E.b', 'gg.gb'],
     floor: ['.....', '.....', '.....', '.o...', '.....'],
-    plan: [{ a: 0, b: 1 }, { a: 23, b: 24 }, { a: 9, b: 14 }],
+    plan: [{ a: 5, b: 6 }, { a: 4, b: 9 }, { a: 9, b: 14 }],
   },
 ];

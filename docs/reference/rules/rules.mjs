@@ -16,14 +16,15 @@ export const left = (s) => s.c.filter((v) => v > 0 && v < 15).length;
 const boxSide = (s) => { const i = s.c.indexOf(BOX); return i < 0 ? 0 : Math.sign((i % s.w) - (s.w - 1) / 2); };
 export const won = (s) => !left(s) && (!s.goal || boxSide(s) === s.goal);
 export const parts = (s) => (s.split ? [[0, s.split], [s.split, s.w]] : [[0, s.w]]);
-/** Which way every floe tips when the penguins on `hit` have jumped off (they are gone from s.c): the heavier side sinks. A penguin counts 1, a sea elephant 6, the basket nothing, the middle row or column belongs to no side.
- *  Both sides equal: the side they jumped from comes up. As much across as in depth: the way that agrees with that, else across. Pip holds his side down: would it come up, the floe stays level. A floe that nobody jumped from stays level. */
+/** Which way every floe tips when the penguins on `hit` have jumped off (they are gone from s.c), as a seesaw does: weight times distance from the middle of the floe, in half columns. A penguin weighs 1, a sea elephant 6, the basket nothing; in the middle row or column nobody weighs on either side. The side that weighs more sinks.
+ *  In balance: the side they jumped from comes up. As much across as in depth: the way that agrees with that, else across. Pip holds his side down: would it come up, the floe stays level. A floe that nobody jumped from stays level. */
 export const WEIGHT = (v) => (!v || v === BOX ? 0 : v === BIG ? 6 : 1);
 export function tipOf(s, hit) {
   return parts(s).map(([a, b]) => { const mx = (a + b - 1) / 2; const my = (s.h - 1) / 2; const X = (i) => Math.sign((i % s.w) - mx); const Y = (i) => (s.four ? Math.sign(Math.floor(i / s.w) - my) : 0); const on = (i) => i % s.w >= a && i % s.w < b;
     const mine = [...hit].filter(on); if (!mine.length) return [0, 0];
     let x = 0; let y = 0; for (const i of mine) { x += X(i); y += Y(i); } const jump = Math.abs(x) > Math.abs(y) ? [-Math.sign(x), 0] : Math.abs(y) > Math.abs(x) ? [0, -Math.sign(y)] : [0, 0];
-    let wx = 0; let wy = 0; s.c.forEach((v, i) => { if (on(i)) { wx += WEIGHT(v) * X(i); wy += WEIGHT(v) * Y(i); } });
+    const armX = (i) => 2 * (i % s.w) - (a + b - 1); const armY = (i) => (s.four ? 2 * Math.floor(i / s.w) - (s.h - 1) : 0);
+    let wx = 0; let wy = 0; s.c.forEach((v, i) => { if (on(i)) { wx += WEIGHT(v) * armX(i); wy += WEIGHT(v) * armY(i); } });
     const across = [Math.sign(wx), 0]; const deep = [0, Math.sign(wy)];
     const tip = !wx && !wy ? jump : Math.abs(wx) > Math.abs(wy) ? across : Math.abs(wy) > Math.abs(wx) ? deep : jump[1] === deep[1] ? deep : across;
     if (s.pip && tip[0] === -s.pip && (s.pip < 0 ? a === 0 : b === s.w)) return [0, 0]; return [tip[0] || 0, tip[1] || 0]; });

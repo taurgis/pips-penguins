@@ -35,11 +35,12 @@ export const LEVELS = [
     plan: [{ a: 7, b: 13, pip: 'left' }, { a: 20, b: 21, pip: 'left' }, { a: 0, b: 6 }],
   },
 
-  // An ice lolly: one swap, and it comes apart front, front and back.
+  // A flag on its pole: one swap, and it comes apart to the left, to the back and to the front.
   { id: 185, place: 'party', role: 'breather', dots: 1,
-    rows: ['.y.', 'Bby', 'ryr', '.b.', '.R.'],
+    rows: ['b...', 'ggbb', 'G.gg', 'g...'],
+    floor: ['....', '....', '....', '...x'],
     four: true,
-    plan: [{ a: 4, b: 5 }],
+    plan: [{ a: 5, b: 9 }],
   },
 
   // Two balloons on their strings, with the hat for everybody in one of them.
@@ -58,10 +59,10 @@ export const LEVELS = [
 
   // A picnic round the fish basket, and Pip moves to the other side and back.
   { id: 188, place: 'party', role: 'think', dots: 2,
-    rows: ['.gr..', 'ygFby', 'b..yr', '.gbr.'],
+    rows: ['.yg..', 'ryFgb', 'r..gb', '.ryb.'],
     pip: 'left',
     goal: 'left',
-    plan: [{ a: 11, b: 16, pip: 'right' }, { a: 4, b: 9, pip: 'left' }, { a: 12, b: 13, pip: 'left' }],
+    plan: [{ a: 2, b: 3, pip: 'right' }, { a: 18, b: 19, pip: 'left' }, { a: 10, b: 15, pip: 'left' }],
   },
 
   // The sea elephant under a party hat made of friends, with the hat for everybody as its badge.
@@ -76,6 +77,6 @@ export const LEVELS = [
     rows: ['g.g.g', 'bgybb', '.G.y.', 'rgyrr'],
     floor: ['.~...', '.....', '.....', '.....'],
     pip: 'left',
-    plan: [{ a: 12, b: 13, pip: 'left' }, { a: 10, b: 11, pip: 'right' }],
+    plan: [{ a: 12, b: 13, pip: 'right' }, { a: 1, b: 2 }],
   },
 ];

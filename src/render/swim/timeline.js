@@ -27,13 +27,14 @@ export function timeline(stage, state, swim) {
     const standing = spot === undefined ? null : stage.standing(spot);
     moves.set(id, [{ from: -Infinity, floe: spot === undefined ? null : stage.floeOf(spot), pose: standing && (() => standing) }]);
   });
-  /** @type {{ floe: number, from: number, to: number, at: (t: number) => { x: number, z: number } }[]} */
+  /** @type {{ floe: number, from: number, to: number, at: (t: number) => import('../../contracts.js').Lean }[]} */
   const leans = [];
   /** How each floe lies when nothing moves it, from which moment, and how long it takes to get there. */
   const rests = stage.rests(state).map((lean) => [{ from: -Infinity, lean, long: 0 }]);
-  const restAt = (/** @type {number} */ floe, /** @type {number} */ t) => {
+  /** `known`: only those that were booked first. */
+  const restAt = (/** @type {number} */ floe, /** @type {number} */ t, known = rests[floe].length) => {
     const list = rests[floe];
-    let i = list.length - 1;
+    let i = known - 1;
     while (i > 0 && list[i].from > t) i -= 1;
     const { from, lean, long } = list[i];
     return !i || t >= from + long ? lean : mixLean(list[i - 1].lean, lean, ease((t - from) / long));
@@ -54,8 +55,15 @@ export function timeline(stage, state, swim) {
     for (let i = list.length - 1; i >= 0; i -= 1) if (list[i].from <= t) return list[i];
     return list[0];
   };
-  const leanAt = (/** @type {number} */ floe, /** @type {number} */ t) =>
-    leans.find((lean) => lean.floe === floe && t >= lean.from && t <= lean.to)?.at(t) ?? restAt(floe, t);
+  /** The newest that moves it now. `known`: only those that were booked first, for how it would go on. */
+  const leanAt = (/** @type {number} */ floe, /** @type {number} */ t, known = leans.length,
+    /** @type {number|undefined} */ rested = undefined) => {
+    for (let i = known - 1; i >= 0; i -= 1) {
+      const lean = leans[i];
+      if (lean.floe === floe && t >= lean.from && t <= lean.to) return lean.at(t);
+    }
+    return restAt(floe, t, rested);
+  };
 
   /** @returns {Pose|null} where a figure is at `t`, or null when it is nowhere to be seen */
   function pose(id, t, landing) {
@@ -109,10 +117,16 @@ export function timeline(stage, state, swim) {
       leans.push({ floe, from, to, at });
     },
     /** A floe lies like this from `from` on, and takes `long` seconds to get there. */
-    rested(floe, /** @type {number} */ from, /** @type {{ x: number, z: number }} */ lean, long = 0) {
+    rested(floe, /** @type {number} */ from, /** @type {import('../../contracts.js').Lean} */ lean, long = 0) {
       rests[floe].push({ from, lean, long });
     },
     restAt,
+    /** How the floes would go on if nothing more were booked. */
+    going() {
+      const known = leans.length;
+      const rested = rests.map((list) => list.length);
+      return (/** @type {number} */ floe, /** @type {number} */ t) => leanAt(floe, t, known, rested[floe]);
+    },
     leanAt,
     cue(t, cue, detail) {
       cues.push({ t, cue, detail });

@@ -7,6 +7,7 @@ import { BOARD_IDEAS } from '../../../src/render/scene/ideas/index.js';
 import { lay, stageOf } from '../../../src/render/swim/index.js';
 import { drag, onBoard, playOut, run } from './fake.js';
 import { standsAs } from './wrong.js';
+import { RISE } from '../../../src/shared/floe.js';
 
 const [FIRST, , THIRD] = LEVELS;
 const spotsOf = (picture) => JSON.stringify([...picture.poses], (_, value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 + 0 : value));
@@ -67,7 +68,8 @@ test('in calm motion nothing sways, and a turn still ends right', async () => {
   for (let i = 0; i < 20; i += 1) {
     board.update(0.13);
     assert.equal(spotsOf(board.picture), still);
-    assert.deepEqual(board.picture.leans, [{ x: 0, z: 0 }]);
+    // level, and as high out of the water as an empty floe floats
+    assert.deepEqual(board.picture.leans, [{ x: 0, y: RISE, z: 0 }]);
   }
   await board.arrive();
   board.dispose();

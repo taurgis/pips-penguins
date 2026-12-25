@@ -9,25 +9,25 @@
 export const LEVELS = [
   // Two pillars of ice in the grotto: whoever slides against them stops there.
   { id: 71, place: 'crystal', role: 'show', dots: 1,
-    rows: ['.rg.r', 'r..rg', '..r.r', '..g..'],
-    floor: ['...#.', '.....', '...#.', '.....'],
+    rows: ['.r.rr', '.b...', 'b..r.', '..rbr'],
+    floor: ['.....', '..##.', '.....', '.....'],
     four: true,
-    plan: [{ a: 8, b: 9 }, { a: 2, b: 7 }, { a: 7, b: 12 }],
+    plan: [{ a: 13, b: 18 }, { a: 1, b: 2 }],
   },
 
   // A ladder with two cubes, one above the other: each melts at its own jump.
   { id: 72, place: 'crystal', role: 'use', dots: 1,
-    rows: ['.yb.', '.By.', '.bY.', '.gg.', 'g...'],
+    rows: ['.yb.', '.By.', '.bY.', '.yy.', 'y...'],
     four: true,
     plan: [{ a: 12, b: 16 }, { a: 1, b: 2 }],
   },
 
   // A tunnel: the floe tips to the front and to the side, and Pip holds the last jump.
   { id: 73, place: 'crystal', role: 'twist', dots: 2,
-    rows: ['y...b', 'bb..b', '.ybyy', '.y.yb'],
+    rows: ['y...b', 'rb..b', '.bybr', '.r.by'],
     four: true,
     pip: 'right',
-    plan: [{ a: 7, b: 12 }, { a: 11, b: 12, pip: 'right' }, { a: 14, b: 19 }],
+    plan: [{ a: 8, b: 9, pip: 'left' }, { a: 10, b: 11, pip: 'left' }, { a: 10, b: 11, pip: 'left' }, { a: 0, b: 5 }],
   },
 
   // Two heaps of snow that look out of the dark like eyes: one wrong first swap.
@@ -55,25 +55,26 @@ export const LEVELS = [
 
   // Two ice blocks make a gate, and the floe tips to the back and to both sides.
   { id: 77, place: 'crystal', role: 'think', dots: 2,
-    rows: ['gb.gb', 'g...g', 'bb.bb', '.gg..'],
+    rows: ['gg.gb', 'b...b', 'bb.gg', '.gb..'],
     floor: ['.....', '.#.#.', '.....', '.....'],
     four: true,
-    plan: [{ a: 12, b: 13 }, { a: 10, b: 11 }, { a: 4, b: 9 }],
+    plan: [{ a: 2, b: 3 }, { a: 12, b: 17 }, { a: 16, b: 17 }],
   },
 
   // A den with a friend frozen on either side: both have to melt before the last jump.
   { id: 78, place: 'crystal', role: 'think', dots: 2,
-    rows: ['bbgby', '.g.g.', 'YY.yy', '.y...'],
+    rows: ['rRr..', 'r.y.r', 'R.rry', 'rr...', '.yrr.'],
+    floor: ['.....', '.....', '.....', '.....', 'x...x'],
     four: true,
-    plan: [{ a: 2, b: 7 }, { a: 16, b: 17 }, { a: 7, b: 12 }, { a: 17, b: 18 }],
+    plan: [{ a: 12, b: 17 }, { a: 2, b: 7 }, { a: 3, b: 4 }],
   },
 
   // A maze of little groups: Pip has to go over before the fourth jump.
   { id: 79, place: 'crystal', role: 'peak', dots: 3,
-    rows: ['br.bb', '..r..', 'rr.ry', 'b.y.y', 'rb..b'],
+    rows: ['rr.gr', '..b..', 'bb.bb', 'g.r.r', 'bg..r'],
     four: true,
     pip: 'left',
-    plan: [{ a: 12, b: 13 }, { a: 15, b: 20 }, { a: 22, b: 23 }, { a: 23, b: 24, pip: 'right' }, { a: 9, b: 14 }],
+    plan: [{ a: 11, b: 12, pip: 'left' }, { a: 2, b: 3, pip: 'right' }, { a: 15, b: 20 }, { a: 22, b: 23 }],
   },
 
   // A feast round one heap of snow, with five swaps that tip the floe to three sides.

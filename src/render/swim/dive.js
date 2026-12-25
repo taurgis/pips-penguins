@@ -125,15 +125,16 @@ export function clear({ pose, balls, from, to, others, stage, pip, leanAt }) {
  * @param {(t: number, landing: { x: number, z: number, t: number }, near: Pose) => Body[]} what.others
  * @param {string|null|undefined} what.pip
  * @param {(floe: number, t: number) => { x: number, z: number }} [what.leanAt] how the floes lie then
- * @param {{ x: number, z: number }} [what.lean] how their floe lies as they take off
+ * @param {import('../../contracts.js').Lean} [what.lean] how their floe lies as they take off
  */
 export function* planDive({ stage, spot, side, balls, earliest, taken, others, pip, leanAt, lean }) {
   const [sx, sz] = stage.ground(spot);
   const { middle } = stage.plan.floes[stage.floeOf(spot)];
   /** They take off from the floe as it lies, and are free of it a moment later. */
-  const freed = (/** @type {Pose} */ pose, /** @type {number} */ t) => {
+  const freed = (/** @type {Pose} */ pose, /** @type {number} */ t,
+    /** @type {import('../../contracts.js').Lean|undefined} */ lies) => {
     const k = 1 - ease(t / 0.3);
-    return lean && k > 0 && (lean.x || lean.z) ? onFloe(pose, { x: lean.x * k, z: lean.z * k }, middle) : pose;
+    return lies && k > 0 && (lies.x || lies.z || lies.y) ? onFloe(pose, { x: lies.x * k, z: lies.z * k, y: (lies.y ?? 0) * k }, middle) : pose;
   };
   const points = stage.lane.landings(side)
     .sort((a, b) => Math.hypot(a[0] - sx, a[1] - sz) - Math.hypot(b[0] - sx, b[1] - sz));
@@ -149,7 +150,8 @@ export function* planDive({ stage, spot, side, balls, earliest, taken, others, p
         const k = meets(path);
         const at = path(k);
         const landing = { x: lx, z: lz, t: start + long * k };
-        const pose = (/** @type {number} */ t) => freed(path(clamp((t - start) / long)), t - start);
+        const lies = leanAt ? leanAt(stage.floeOf(spot), start) : lean;
+        const pose = (/** @type {number} */ t) => freed(path(clamp((t - start) / long)), t - start, lies);
         const found = { start, end: start + long, landing, pose, from: /** @type {[number, number]} */ ([at.x, at.z]), tight: false };
         fallback ??= { ...found, tight: true };
         if (taken.some((old) => Math.abs(old.t - landing.t) < APART_S && Math.hypot(old.x - lx, old.z - lz) < APART)) continue;

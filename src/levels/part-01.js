@@ -39,7 +39,7 @@ export const LEVELS = [
     lesson: { idea: 'middle', say: 'level7.say', win: 'level7.win' } },
 
   // Rest: one jump after which it goes on by itself.
-  { id: 8, place: 'floe', rows: ['yb.ry', 'ybry.', '.y.by', 'rr.rr'], plan: [{ a: 16, b: 17 }, { a: 14, b: 19 }],
+  { id: 8, place: 'floe', rows: ['yr.rr', 'bygb.', '.b.gb', 'by.gb'], plan: [{ a: 10, b: 11 }, { a: 10, b: 15 }],
     role: 'breather', dots: 1, lesson: { idea: 'order', say: 'level8.say', win: 'level8.win' } },
 
   // The hardest of the ten: a row may wait.

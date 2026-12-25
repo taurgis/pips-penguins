@@ -15,7 +15,7 @@ import { standsAs } from '../wrong.js';
 const SIZES = [[375, 667], [667, 375]];
 const EXAMPLE = EXAMPLES.find((level) => level.id === 61);
 /** Ten drafts that tip four ways: with Pip, a block, a cube and a hole among them. */
-const DRAFTS = [61, 62, 71, 79, 103, 127, 168, 180, 185, 200].map((id) => playableDrafts().find((level) => level.id === id));
+const DRAFTS = [61, 63, 71, 79, 103, 121, 127, 180, 185, 200].map((id) => playableDrafts().find((level) => level.id === id));
 
 test('the example and ten drafts tip to the front and the back without anybody touching', async () => {
   const report = createReport();

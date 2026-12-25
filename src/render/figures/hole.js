@@ -19,7 +19,7 @@ import { merge } from '../engine/geo.js';
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 /** A hole where it is on a level floe, and the floe it is in. */
 /** @typedef {{ x: number, z: number, middle: number, floe: number }} Spot */
-/** @typedef {{ x: number, z: number }} Lean */
+/** @typedef {import('../../contracts.js').Lean} Lean */
 
 /** The water, and the lip round it. All of it stays inside the spot. */
 export const WATER_R = 0.36;
@@ -166,13 +166,13 @@ export function createHoles(spots, { preset = 'balanced', ice, sea }) {
   function onFloe(at, x, y, z, scale) {
     const spot = spots[at];
     const lean = leans[spot.floe] ?? { x: 0, z: 0 };
-    floor.makeRotationFromEuler(tip.set(lean.x, 0, lean.z)).setPosition(spot.middle, 0, 0);
+    floor.makeRotationFromEuler(tip.set(lean.x, 0, lean.z)).setPosition(spot.middle, lean.y ?? 0, 0);
     back.compose(place.set(spot.x - spot.middle + x, y, spot.z + z), still, size.setScalar(scale));
     return matrix.multiplyMatrices(floor, back);
   }
 
   function writeIce() {
-    const now = spots.map(({ floe }) => `${leans[floe]?.x ?? 0},${leans[floe]?.z ?? 0}`).join();
+    const now = spots.map(({ floe }) => `${leans[floe]?.x ?? 0},${leans[floe]?.y ?? 0},${leans[floe]?.z ?? 0}`).join();
     if (now === placed) return;
     placed = now;
     spots.forEach((_, i) => {

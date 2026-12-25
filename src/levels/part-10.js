@@ -41,9 +41,9 @@ export const LEVELS = [
   // A long low floe with two penguins in ice and the hole at its end: the second jump melts the ice and sends
   // a penguin down.
   { id: 95, place: 'bay', role: 'breather', dots: 1,
-    rows: ['g.gG..', 'bBgbr.', '..rr..'],
-    floor: ['.....o', '......', '......'],
-    plan: [{ a: 10, b: 16 }, { a: 2, b: 8 }],
+    rows: ['...y.y', '.yg.y.', '.gy..y', 'G.y...'],
+    floor: ['x.....', '......', '....o.', '.....x'],
+    plan: [{ a: 4, b: 10 }, { a: 6, b: 7 }],
   },
 
   // A ladder of penguins above a hole: the first jump already sends somebody down.
@@ -56,18 +56,18 @@ export const LEVELS = [
   // Front and back: the first jump tips to the front and sends one through the hole, the last one to the
   // back.
   { id: 97, place: 'bay', role: 'think', dots: 2,
-    rows: ['.r.b.', 'brr.r', 'rg.gg', 'gbr..', 'gbg..'],
+    rows: ['.r.y.', 'ryg.g', 'ry.gr', 'bbr..', 'yrb..'],
     floor: ['.....', '...o.', '.....', '.....', '.....'],
     four: true,
-    plan: [{ a: 5, b: 10 }, { a: 10, b: 11 }, { a: 20, b: 21 }],
+    plan: [{ a: 0, b: 1 }, { a: 17, b: 22 }, { a: 18, b: 23 }, { a: 23, b: 24 }],
   },
 
   // A shoal of herring between a hole and two heaps of snow: the snow catches some of them, the
   // hole takes one.
   { id: 98, place: 'bay', role: 'think', dots: 2,
-    rows: ['.gb..g', 'gbbgb.', '.gg...'],
-    floor: ['...o~.', '.....~', '......'],
-    plan: [{ a: 6, b: 7 }, { a: 8, b: 9 }, { a: 4, b: 5 }],
+    rows: ['yyb..g', 'g.y.by', '.gygyb', 'g..b.g'],
+    floor: ['......', '......', '......', '.~..o.'],
+    plan: [{ a: 1, b: 2 }, { a: 13, b: 19 }, { a: 16, b: 17 }, { a: 4, b: 5 }, { a: 17, b: 23 }],
   },
 
   // A ring of sleepy penguins with two blocks and a hole: only the right order gets the spare one down.
@@ -79,8 +79,8 @@ export const LEVELS = [
 
   // The big splash: a wide floe with bitten corners and a hole, where one more has to go through.
   { id: 100, place: 'bay', role: 'feast', dots: 1,
-    rows: ['.gg.g.', '.bb..b', '.rbrr.'],
-    floor: ['x....x', '....o.', 'x....x'],
-    plan: [{ a: 3, b: 4 }, { a: 8, b: 14 }],
+    rows: ['.r..', 'rgy.', 'rg.y', 'g.bb', 'yb.b'],
+    floor: ['....', '....', '....', '.o..', '....'],
+    plan: [{ a: 14, b: 18 }, { a: 12, b: 16 }],
   },
 ];

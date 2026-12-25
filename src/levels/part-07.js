@@ -24,9 +24,9 @@ export const LEVELS = [
 
   // A stalagmite with a cube on its side: the floe tips to the back, and then back and front in one go.
   { id: 63, place: 'crystal', role: 'twist', dots: 2,
-    rows: ['..g..', '.rrR.', 'gb.bb', '.g...'],
+    rows: ['..r..', '.rrR.', 'yy.yr', '.r...'],
     four: true,
-    plan: [{ a: 11, b: 12 }, { a: 1, b: 6 }],
+    plan: [{ a: 12, b: 13 }, { a: 3, b: 4 }],
   },
 
   // A window with one friend looking in from outside: back, back and then front.
@@ -38,24 +38,24 @@ export const LEVELS = [
 
   // Waves in the grotto: a rest in which the floe rocks sideways, to the front and to the back.
   { id: 65, place: 'crystal', role: 'breather', dots: 1,
-    rows: ['gr.gg', '..y..', 'ry.rr', '..y..', '..rr.'],
+    rows: ['gr.rr', '..g..', 'yy.yy', '..g..', '..yy.'],
     four: true,
-    plan: [{ a: 11, b: 12 }, { a: 1, b: 2 }, { a: 21, b: 22 }],
+    plan: [{ a: 12, b: 13 }, { a: 1, b: 2 }],
   },
 
   // A well with two frozen friends on its walls: one melts, and then the other.
   { id: 66, place: 'crystal', role: 'think', dots: 2,
-    rows: ['rgrrg', 'gR.Rr', 'r....', 'rr...'],
+    rows: ['.brb.', '.b.rb', 'br.Bb', '..bb.'],
     four: true,
-    plan: [{ a: 4, b: 9 }, { a: 0, b: 5 }, { a: 2, b: 3 }],
+    plan: [{ a: 14, b: 19 }, { a: 1, b: 2 }, { a: 10, b: 11 }],
   },
 
   // A pond with a heap of snow in it: it stops whoever slides to it.
   { id: 67, place: 'crystal', role: 'think', dots: 2,
-    rows: ['.y.g', '.b.g', 'b.yb', '.gg.', '.ygg'],
+    rows: ['.y.g', '.y.y', 'g.yg', '.yr.', '.rry'],
     floor: ['x...', '..~.', '....', '....', '....'],
     four: true,
-    plan: [{ a: 13, b: 17 }, { a: 5, b: 6 }, { a: 10, b: 11 }, { a: 1, b: 2 }],
+    plan: [{ a: 9, b: 13 }, { a: 15, b: 19 }, { a: 10, b: 11 }, { a: 2, b: 6 }],
   },
 
   // A ring of friends with Pip beside it: he walks over and back between the jumps.

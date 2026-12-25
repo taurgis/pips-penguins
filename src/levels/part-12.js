@@ -28,15 +28,15 @@ export const LEVELS = [
 
   // A window round two patches of fresh snow: four jumps, and not every first swap is right.
   { id: 114, place: 'aurora', role: 'choice', dots: 2,
-    rows: ['yrbb', 'brb*', 'r..y', '.bb.', '....'],
+    rows: ['rrby', 'bbr*', 'y..r', '.yr.', '....'],
     floor: ['....', '....', '.~~.', '....', '....'],
-    plan: [{ a: 10, b: 14 }, { a: 8, b: 9 }, { a: 6, b: 7 }, { a: 11, b: 15 }],
+    plan: [{ a: 14, b: 15 }, { a: 2, b: 6 }, { a: 0, b: 4 }],
   },
 
   // An igloo with two friends frozen into it: each jump thaws one of them.
   { id: 115, place: 'aurora', role: 'breather', dots: 1,
-    rows: ['.gGg.', 'bg*Bb', 'rr.rg', '.....'],
-    plan: [{ a: 7, b: 12 }, { a: 6, b: 7 }],
+    rows: ['*.gBg', '.gbgG', '...g.'],
+    plan: [{ a: 2, b: 7 }],
   },
 
   // A necklace with the rainbow hat in it: Pip holds, walks over, and holds again.

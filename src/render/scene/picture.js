@@ -13,9 +13,9 @@ import { onFloe } from '../swim/pose.js';
 
 /** What the board draws of one moment. `poses`: by the number of the figure, null when it cannot be
  *  seen. `leans`: for each floe `rotation.x` and `rotation.z`. `ice`: who is in a cube.
- *  @typedef {{ poses: Map<number, Pose|null>, leans: { x: number, z: number }[], ice: number[] }} Picture */
+ *  @typedef {{ poses: Map<number, Pose|null>, leans: import('../../contracts.js').Lean[], ice: number[] }} Picture */
 
-export const FLAT = Object.freeze({ x: 0, z: 0 });
+export const FLAT = Object.freeze({ x: 0, y: 0, z: 0 });
 
 /** A pose that stands on floe `floe`, seen from the world. @param {Stage} stage */
 export const onLean = (stage, /** @type {Pose} */ pose, /** @type {number} */ floe, leans) =>
@@ -23,7 +23,7 @@ export const onLean = (stage, /** @type {Pose} */ pose, /** @type {number} */ fl
 
 /**
  * @param {Stage} stage @param {State} state @param {Swim} swim @param {number} t
- * @param {{ x: number, z: number }[]} leans
+ * @param {import('../../contracts.js').Lean[]} leans
  * @returns {Picture}
  */
 export function paint(stage, state, swim, t, leans) {

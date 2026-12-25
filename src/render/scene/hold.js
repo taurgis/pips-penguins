@@ -21,12 +21,12 @@ const LEAN_RATE = 9;
 export function createHold() {
   /** @type {{ grip: Grip, state: State, finger: Finger|null, peek: Peek|null, up: boolean }|null} */
   let held = null;
-  /** The floes as they lean for the finger, and coming back. @type {{ x: number, z: number }[]} */
+  /** The floes as they lean for the finger, and coming back. @type {import('../../contracts.js').Lean[]} */
   let leans = [];
   let still = false;
   let moving = false;
   /** How the floes lie for the state that was seen last. */
-  let lain = { state: /** @type {State|null} */ (null), leans: /** @type {{ x: number, z: number }[]} */ ([]) };
+  let lain = { state: /** @type {State|null} */ (null), leans: /** @type {import('../../contracts.js').Lean[]} */ ([]) };
   const rest = (/** @type {Stage} */ stage, /** @type {State} */ state) => {
     if (lain.state !== state) lain = { state, leans: stage.rests(state) };
     return lain.leans;
@@ -48,7 +48,7 @@ export function createHold() {
       held = null;
       moving = false;
       lain = { state: null, leans: [] };
-      leans = Array.from({ length: floes }, () => ({ x: 0, z: 0 }));
+      leans = Array.from({ length: floes }, () => ({ x: 0, z: 0, y: 0 }));
     },
     /** The floes lie at once as they do in `state`. @param {Stage} stage @param {State} state */
     settle(stage, state) {
@@ -91,9 +91,13 @@ export function createHold() {
       moving = false;
       leans.forEach((lean, floe) => {
         const goal = goals[floe];
+        const height = goal.y ?? 0;
         lean.x = calm ? goal.x : toward(lean.x, goal.x, LEAN_RATE, dt);
+        lean.y = calm ? height : toward(lean.y ?? 0, height, LEAN_RATE, dt);
         lean.z = calm ? goal.z : toward(lean.z, goal.z, LEAN_RATE, dt);
-        if (Math.abs(lean.x - goal.x) + Math.abs(lean.z - goal.z) > 0.002) moving = true;
+        // as good as there is there: it may not stop a hair short
+        if (Math.abs(lean.x - goal.x) + Math.abs(lean.z - goal.z) + Math.abs((lean.y ?? 0) - height) > 0.002) moving = true;
+        else Object.assign(lean, { x: goal.x, y: height, z: goal.z });
       });
     },
     /** Who is carried and who makes room, laid over the picture. @param {Stage} stage @param {import('./picture.js').Picture} out */

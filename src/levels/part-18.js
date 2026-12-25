@@ -23,9 +23,9 @@ export const LEVELS = [
 
   // A hammock of friends, with the sea elephant already asleep at one end.
   { id: 173, place: 'party', role: 'twist', dots: 2,
-    rows: ['g.r..', 'rr.y.', '..Eyg', '.gy..'],
-    floor: ['.~...', '.....', '.....', 'x..~x'],
-    plan: [{ a: 2, b: 7 }, { a: 8, b: 9 }, { a: 1, b: 6 }],
+    rows: ['r..y.', 'y.rgy', 'gyr..', 'yg..y', '..E..'],
+    floor: ['....~', '.....', '...~.', '.....', 'x...x'],
+    plan: [{ a: 10, b: 11 }, { a: 7, b: 8 }, { a: 14, b: 19 }],
   },
 
   // A present with a block of ice at its corner and two loops of ribbon on top.
@@ -37,17 +37,17 @@ export const LEVELS = [
 
   // The snack basket: one swap, and three rows jump one after the other.
   { id: 175, place: 'party', role: 'breather', dots: 1,
-    rows: ['g.brF', 'gb..r', 'G..br', '.g.gg', '.....'],
+    rows: ['g.bbF', 'gb..b', 'G..bb', '.g.gg', '.....'],
     floor: ['.....', '.....', '.....', '.....', 'x...x'],
     goal: 'right',
-    plan: [{ a: 16, b: 17 }],
+    plan: [{ a: 8, b: 9 }],
   },
 
   // A ring of dancers round the sleeping guest: the floe goes down at the front, again and again.
   { id: 176, place: 'party', role: 'think', dots: 2,
-    rows: ['.y.b.', 'rryrr', 'r.E.g', 'ygbgb', '..r..'],
+    rows: ['.y.y.', 'rbyrr', 'y.E.y', 'rrybr', '..b..'],
     four: true,
-    plan: [{ a: 6, b: 7 }, { a: 19, b: 24 }, { a: 21, b: 22 }, { a: 20, b: 21 }],
+    plan: [{ a: 2, b: 7 }, { a: 18, b: 19 }, { a: 16, b: 21 }, { a: 15, b: 16 }],
   },
 
   // A fishing line that runs down past the hole to the basket in its middle.
@@ -68,16 +68,16 @@ export const LEVELS = [
 
   // A crown with a rainbow jewel: Pip has to change sides before the first jump.
   { id: 179, place: 'party', role: 'peak', dots: 3,
-    rows: ['b.g.b', 'y*.by', 'gb.by', '..g..'],
+    rows: ['b.g.b', 'r*.br', 'gb.br', '..g..'],
     pip: 'right',
     plan: [{ a: 0, b: 1, pip: 'left' }, { a: 3, b: 4, pip: 'left' }, { a: 0, b: 5, pip: 'left' }],
   },
 
   // A birthday cake with two candles of penguins and a block of ice for the cherry.
   { id: 180, place: 'party', role: 'feast', dots: 1,
-    rows: ['.g.y.', '.y.b.', 'gr.rg', 'rgyyb', 'ygygb'],
+    rows: ['.y.b.', '.r.y.', 'by.yb', 'bygby', 'gbrrg'],
     floor: ['.....', '.....', '..#..', '.....', '.....'],
     four: true,
-    plan: [{ a: 10, b: 11 }, { a: 9, b: 14 }, { a: 17, b: 22 }, { a: 21, b: 22 }, { a: 22, b: 23 }],
+    plan: [{ a: 1, b: 6 }, { a: 16, b: 21 }, { a: 20, b: 21 }, { a: 23, b: 24 }, { a: 19, b: 24 }],
   },
 ];

@@ -47,8 +47,8 @@ test('rule 2: the plan wins, is a shortest way and names Pip only where it has t
   assert.match(says(THINK.plan.slice(0, 2)), /does not win/);
   assert.match(says([]), /does not win/);
   // Pip is named on a move that either side would win
-  const named = USE.plan.map((move) => ({ pip: 'right', ...move }));
-  assert.match(textsOf({ ...USE, plan: named }, 'plan'), /names Pip's side, but either side wins/);
+  const named = THINK.plan.map((move) => ({ pip: 'right', ...move }));
+  assert.match(says(named), /names Pip's side, but either side wins/);
   // nobody can win this one
   assert.match(textsOf({ ...USE, rows: ['r...', '....', 'y...', '....', '...r'], plan: [] }, 'plan'), /cannot be won/);
 });
@@ -96,7 +96,7 @@ test('rule 7: each hat fits in rows of three, and a hole has one too many', () =
 test('rule 8: not too alike, also mirrored and with other hats', () => {
   const hats = { r: 'y', y: 'b', b: 'g', g: 'r', '.': '.' };
   const turned = {
-    ...USE, id: 22, place: 'slide', pip: 'left', plan: [{ a: 14, b: 15, pip: 'left' }, { a: 9, b: 10 }],
+    ...USE, id: 22, place: 'slide', pip: 'right', plan: [{ a: 0, b: 1, pip: 'right' }, { a: 10, b: 11, pip: 'right' }],
     rows: USE.rows.map((row) => [...row].reverse().map((letter) => hats[letter]).join('')),
   };
   assert.ok(refusedBy(turned, [USE]).has('alike'), faultLines(checkLevels([USE, turned])).join('\n'));

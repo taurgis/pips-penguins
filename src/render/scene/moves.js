@@ -116,8 +116,10 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
     help.show(null);
     teach.hand(null);
     now.gaze = 0;
-    compose();
     const from = now.state;
+    // the way back starts from floes at rest, also where a finger caught them rocking
+    hold.settle(now.stage, from);
+    compose();
     const t0 = now.clock;
     // While the way back is worked out, everybody stays as they were. The floes too: the lean of the
     // picture is the one that is kept up to date for the finger, so it is copied.

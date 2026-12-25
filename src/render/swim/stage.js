@@ -5,7 +5,8 @@
 
 import { codesOf, crewOf, readLevel } from '../../core/board.js';
 import { restOf } from '../../core/tip.js';
-import { HOLD_FRONT, HOLD_OUT, LEAN_HELD, leanOf, planOf, restLean, spotAt } from '../../shared/floe.js';
+import { start } from '../../core/rules.js';
+import { HOLD_FRONT, HOLD_OUT, LEAN_HELD, RISE, leanOf, planOf, restLean, spotAt } from '../../shared/floe.js';
 import { createLane } from '../../shared/lane.js';
 import { BLOCK, PIP, ballsOf } from './body.js';
 import { bodyOf } from './gap.js';
@@ -15,7 +16,7 @@ import { placed, stand } from './pose.js';
 /** @typedef {import('../../contracts.js').State} State */
 /** @typedef {import('./gap.js').Box} Box */
 /** @typedef {import('../../contracts.js').Peek} Peek */
-/** @typedef {{ x: number, z: number }} Lean */
+/** @typedef {import('../../contracts.js').Lean} Lean */
 
 /** Where Pip is while he holds a floe: on the corner of his small floe that is nearest the ice,
  *  `HOLD_OUT` outwards of its middle, and `HOLD_FRONT` in front of the floe he holds. */
@@ -61,9 +62,15 @@ export function stageOf(level, near = false) {
     return /** @type {import('./gap.js').Body} */ (bodyOf(balls, stand({ x, y: 0, z }), -1));
   };
 
-  /** How the floes lie while nothing moves: down on their heavier side. @param {State} state @returns {Lean[]} */
-  const rests = (state) => restOf(floe, codesOf(level, state), state.pip)
-    .map(({ tip, more }, i) => restLean(tip, more, plan.floes[i].half));
+  const weighed = (/** @type {State} */ state) => restOf(floe, codesOf(level, state), state.pip);
+  const full = weighed(start(level)).map(({ load }) => Math.max(1, load));
+
+  /** How the floes lie while nothing moves: down on their heavier side, and higher in the water the fewer
+   *  they carry. Not where Pip holds them. @param {State} state @returns {Lean[]} */
+  const rests = (state) => weighed(state).map(({ tip, more, load }, i) => ({
+    // `more` is in half columns
+    ...restLean(tip, more / 2, plan.floes[i].half), y: level.pip ? 0 : RISE * (1 - load / full[i]),
+  }));
 
   return {
     rests,
@@ -74,9 +81,9 @@ export function stageOf(level, near = false) {
       return rest.map((lean, i) => {
         const tip = found.tips[i];
         // nobody dives from this floe, or it stays level
-        if (!tip) return found.held[i] ? { x: 0, z: 0 } : lean;
+        if (!tip) return found.held[i] ? { x: 0, z: 0, y: lean.y } : lean;
         const goal = leanOf(tip, LEAN_HELD, plan.floes[i].half);
-        return goal.x * lean.x + goal.z * lean.z > 0 ? { x: goal.x * FURTHER, z: goal.z * FURTHER } : goal;
+        return goal.x * lean.x + goal.z * lean.z > 0 ? { x: goal.x * FURTHER, z: goal.z * FURTHER, y: lean.y } : { ...goal, y: lean.y };
       });
     },
     level,

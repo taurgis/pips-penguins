@@ -3,8 +3,8 @@
 /** @type {import('../../src/contracts.js').Level} */
 export const USE = {
   id: 12, place: 'floe', role: 'use', dots: 1,
-  rows: ['r.yr', 'ryr.', 'ybrr', 'b...', '.b..'], pip: 'right',
-  plan: [{ a: 12, b: 13, pip: 'right' }, { a: 9, b: 10 }],
+  rows: ['r.yr', 'ryr.', 'ybrr', 'b...', '.b..'], pip: 'left',
+  plan: [{ a: 2, b: 3, pip: 'left' }, { a: 8, b: 9, pip: 'left' }],
 };
 /** @type {import('../../src/contracts.js').Level} */
 export const TWIST = {

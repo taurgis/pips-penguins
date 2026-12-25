@@ -16,16 +16,16 @@ export const LEVELS = [
   },
   // A winding slide, with a block of ice in one bend and two heaps of snow.
   { id: 42, place: 'slide', role: 'use', dots: 1,
-    rows: ['yy.y.', 'ybb..', 'b.b..', '..y.b', '..yb.'],
+    rows: ['yb.r.', 'yrb..', 'r.y..', '..b.g', '..gg.'],
     floor: ['.~..x', '.....', '...~.', '#....', 'x....'],
-    plan: [{ a: 5, b: 10 }, { a: 12, b: 13 }, { a: 13, b: 14 }],
+    plan: [{ a: 19, b: 24 }, { a: 10, b: 11 }, { a: 11, b: 16 }, { a: 0, b: 1 }],
   },
   // A ski jump with a block at its foot: Pip holds one side while the others come down.
   { id: 43, place: 'slide', role: 'twist', dots: 2,
-    rows: ['yrrb.', '..ry.', '...by', '...b.'],
+    rows: ['rrbr.', '..gb.', '...gg', '...b.'],
     floor: ['.....', '.....', '..#..', '.....'],
     pip: 'left',
-    plan: [{ a: 3, b: 8, pip: 'left' }, { a: 0, b: 5, pip: 'right' }],
+    plan: [{ a: 2, b: 3, pip: 'left' }, { a: 13, b: 18, pip: 'right' }],
   },
   // A helter-skelter in two hats: Pip walks over before the first jump.
   { id: 44, place: 'slide', role: 'choice', dots: 2,
@@ -41,9 +41,9 @@ export const LEVELS = [
   },
   // A snow monster with a block of ice and two heaps of snow: what stops whom decides the order.
   { id: 46, place: 'slide', role: 'think', dots: 2,
-    rows: ['.bgyg.', '..ygby', '.yby.y'],
+    rows: ['.yrby.', '..bryy', '.rby.y'],
     floor: ['.....~', '......', '#...~.'],
-    plan: [{ a: 3, b: 9 }, { a: 14, b: 15 }, { a: 4, b: 5 }],
+    plan: [{ a: 2, b: 3 }, { a: 10, b: 11 }, { a: 16, b: 17 }],
   },
   // A sailing boat: one jump first, and then Pip has to walk over to the other side.
   { id: 47, place: 'slide', role: 'think', dots: 2,
@@ -53,22 +53,22 @@ export const LEVELS = [
   },
   // A queue for the slide: one stops in the snow, and Pip changes sides after the first jump.
   { id: 48, place: 'slide', role: 'think', dots: 2,
-    rows: ['bbyby.', '..rybb', 'brr...'],
+    rows: ['rrbrb.', '..bryy', 'yrr...'],
     floor: ['......', '......', '...~.~'],
     pip: 'right',
-    plan: [{ a: 2, b: 3, pip: 'right' }, { a: 3, b: 9, pip: 'left' }, { a: 6, b: 12 }, { a: 14, b: 15 }],
+    plan: [{ a: 2, b: 3, pip: 'left' }, { a: 2, b: 8, pip: 'left' }, { a: 6, b: 12 }],
   },
   // A throne with a block for a footstool: the hardest of the snow slide.
   { id: 49, place: 'slide', role: 'peak', dots: 3,
-    rows: ['r...g', 'r...g', 'brgbb', 'g...g', 'rr.gr'],
+    rows: ['b...r', 'g...r', 'rbgbg', 'b...b', 'gg.gb'],
     floor: ['.....', '.....', '.....', '..#..', '.....'],
     pip: 'right',
-    plan: [{ a: 10, b: 11, pip: 'right' }, { a: 23, b: 24 }, { a: 11, b: 12, pip: 'left' }, { a: 14, b: 19, pip: 'left' }],
+    plan: [{ a: 13, b: 14, pip: 'left' }, { a: 10, b: 11, pip: 'left' }, { a: 5, b: 10 }, { a: 10, b: 15 }],
   },
   // A long sledge loaded to the brim, with ice and snow as cargo: the feast that ends the slide.
   { id: 50, place: 'slide', role: 'feast', dots: 1,
-    rows: ['rrgyrr', 'yrbgbb', '.g..y.', '...r..'],
+    rows: ['yryyrg', 'rbbgrb', '.r..g.', '...r..'],
     floor: ['......', '......', '..##..', '.~..~.'],
-    plan: [{ a: 8, b: 9 }, { a: 13, b: 19 }, { a: 12, b: 13 }, { a: 2, b: 3 }],
+    plan: [{ a: 0, b: 1 }, { a: 16, b: 22 }, { a: 10, b: 11 }],
   },
 ];
