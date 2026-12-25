@@ -246,7 +246,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       render();
       hud.node.append(card.node);
       settle(card.node.querySelectorAll('button'));
-      card.primary.focus();
+      // Without scrolling: on a low screen the heading would leave the card.
+      card.primary.focus({ preventScroll: true });
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
       else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? own?.mood ?? 'cheer');
     },

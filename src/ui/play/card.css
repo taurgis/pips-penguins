@@ -73,6 +73,13 @@
 /* A phone on its side is low: the picture gets less, the buttons stay in view. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-picture { height: 96px; }
+  /* With a word about a break, that is what the card says: Pip's line makes room. */
+  .play-card--break { gap: 4px; }
+  .play-card--break h2 { font-size: 18px; }
+  .play-card--break .play-pip-line { display: none; }
+  .play-card--break .play-rest { gap: 6px; font-size: 15px; line-height: 1.25; }
+  .play-card--break .play-rest .play-icon:first-child { width: 24px; height: 24px; }
+  .play-card--break.play-card--part .play-picture { height: 64px; }
 }
 
 /* A tablet has room for larger words and buttons. */
