@@ -16,6 +16,8 @@ import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createPartEnd } from './part-end.js';
 import { guardSettling, settle } from './settle.js';
+// Last, so that its rules win.
+import './words.css';
 
 registerMessages('play', messages);
 
