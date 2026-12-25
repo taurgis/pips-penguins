@@ -80,7 +80,7 @@ A level has at most about 120 positions, and the reference looks at all of them 
 | `glide.js` | A new level: the floe rises out of the sea with everybody on it |
 | `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
 | `cast.js`, `scenery.js`, `things.js` | What a level is made of on the screen, made again when the quality changes; `things.js` for what the ideas add |
-| `host.js` | Pip in front of the floe: leaping across, looking, his moods. While the board says that he holds a floe (a thing with `userData.holds`, `ideas/pip.js`) he holds its edge down with his front paws, and turns round to the child to cheer (3.1 s: two pounces with a play bow), then takes hold again. A leap across takes 1.1 s: gathered for a third of it, stretched out in the air, down on his front paws |
+| `host.js` | Pip in front of the floe: leaping across, looking, his moods. While the board says that he holds a floe (a thing with `userData.holds`, `ideas/pip.js`) he holds its edge down with his front paws, and turns round to the child to cheer (3.3 s: two pounces with a play bow, turned aside), then takes hold again. A leap across takes 1.1 s: gathered for a third of it, stretched out in the air, down on his front paws |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a swipe |
 | `tumbles.js` | How rarely somebody may slip (`planTurn`'s `tumble`), and the stars over the head of who did |
 | `effects.js`, `prepare.js`, `rehearse.js` | Splashes and confetti; work done ahead, with the first turn worked out once unseen; the first level drawn once behind the start screen |

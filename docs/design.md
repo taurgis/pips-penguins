@@ -166,8 +166,8 @@ He moves as a fox does ([research/fox-motion.md](research/fox-motion.md)). A paw
 - **Across the water** he gathers with his ears forward, leaps stretched out to his other floe and lands on his front paws.
 - **Holding** he presses the ice down with both front paws.
 - **Pointing** his whole body turns, nose out and one front paw up, as a dog that points, and then he looks back at the child.
-- **Cheering** he pounces twice, with a play bow after each. **Waving** is a paw held out before him.
-- **Sorry** he shrinks back, ears down, and rubs his nose over his wrist. **Tired** he yawns and lies down, chin on his paws and tail round to his nose.
+- **Cheering** he pounces twice, with a play bow after each, his body turned aside and his face to the child: from the front it is all behind his head. **Waving** is a paw held out before him.
+- **Sorry** he shrinks back, ears down, and rubs his nose over his wrist, then looks up at the child over that paw. **Tired** he yawns and lies down, chin on his paws and tail round to his nose.
 
 In calm motion he goes to one still pose and stays there; on his way across the water he is simply there.
 

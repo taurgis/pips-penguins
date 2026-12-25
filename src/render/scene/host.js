@@ -24,7 +24,7 @@ const NOSE = 0.3;
 /** The board is seen from above, so he holds his chin up. */
 const CHIN = 0.3;
 /** Seconds after which a mood that would go on for ever is over. */
-const ENDS = { cheer: 3.1, talk: 2.6, heave: 1 };
+const ENDS = { cheer: 3.3, talk: 2.6, heave: 1 };
 /** Where the child's eyes are, seen from him: above and in front. */
 const CHILD = { up: 2.2, front: 5 };
 const LEANS = new Set(['lean', 'heave']);
