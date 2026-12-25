@@ -161,7 +161,16 @@ In calm motion swimmers lie still in their places and move their flippers a litt
 
 Pip guides and cheers, in a scarf. He is a playing piece only where he can hold a side. He never blames the child. His lines have at most six words where possible, and at most twelve when he explains something; a test counts this in every language that writes spaces between words. Everything he says is also shown.
 
-He moves as a fox does. He sits; he gathers, leaps stretched out to his other floe and lands on his front paws; he holds the ice down with both front paws; and where he points, his whole body turns, nose out and one front paw up, as a dog that points, and then he looks back at the child. In calm motion he is simply there.
+He moves as a fox does ([research/fox-motion.md](research/fox-motion.md)). A paw on the floor never slides: it steps. His feelings are in his ears, tail, back and mouth, and he waves no arm beside his head.
+
+- **Waiting** he sits and breathes, and by himself tilts his head, sniffs, shakes, washes a paw, stretches or wags.
+- **Across the water** he gathers with his ears forward, leaps stretched out to his other floe and lands on his front paws.
+- **Holding** he presses the ice down with both front paws.
+- **Pointing** his whole body turns, nose out and one front paw up, as a dog that points, and then he looks back at the child.
+- **Cheering** he pounces twice, with a play bow after each, his body turned aside and his face to the child: from the front it is all behind his head. **Waving** is a paw held out before him.
+- **Sorry** he shrinks back, ears down, and rubs his nose over his wrist, then looks up at the child over that paw. **Tired** he yawns and lies down, chin on his paws and tail round to his nose.
+
+In calm motion he goes to one still pose and stays there; on his way across the water he is simply there.
 
 - **Ordinary level.** Everybody swims and leaps, a low card with one large Next and a small Again. No prize, no counter.
 - **The colony.** When all ten levels of a part are solved, a guest comes to live on Pip's island. A tap makes it do something of its own.

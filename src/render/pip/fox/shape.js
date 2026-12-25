@@ -19,7 +19,7 @@ const SCARF = '#19b8d0';
 const REST = restJoints();
 const at = (/** @type {number[]} */ p) => /** @type {[number, number, number]} */ ([p[0] * SIZE, p[1] * SIZE, p[2] * SIZE]);
 /** A place of the shared head, in model units on his neck. */
-export const onHead = (/** @type {readonly number[]} */ p) => p.map((v, i) => REST.head[i] + (v - HEAD_CENTRE[i]) * HEAD_SCALE);
+const onHead = (/** @type {readonly number[]} */ p) => p.map((v, i) => REST.head[i] + (v - HEAD_CENTRE[i]) * HEAD_SCALE);
 
 /** Where his scarf goes round his neck, and where its end hangs from. */
 const COLLAR = REST.neck.map((v, i) => v + (REST.head[i] - v) * 0.34);
@@ -139,8 +139,10 @@ export function pipShapes(preset) {
       () => { made.push(...extraParts(d).map(([bone, part]) => tie(part, bone))); },
     ],
     join() {
-      const line = made.slice(0, 3).reduce((sum, { index }) => sum + index.count, 0);
-      const geometry = mergeGeometries(made, false);
+      // What gets an ink line comes first: all but the eyes, blush, nose, pupils, lids and mouth.
+      const order = [...made.slice(0, 3), ...made.slice(4), made[3]];
+      const line = order.slice(0, -1).reduce((sum, { index }) => sum + index.count, 0);
+      const geometry = mergeGeometries(order, false);
       for (const part of made) part.dispose();
       geometry.userData.line = line;
       return geometry;
