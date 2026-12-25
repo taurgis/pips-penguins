@@ -41,6 +41,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `shared/lane.js` | `createLane(plan)` → `Lane` |
 | `shared/{play-time,pace,settings}.js` | As in Starfish |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
+| `render/engine/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createPenguins(crew, { preset })` → `Penguins`, `createMarks` (rings, the hand, the signs of help). No board logic |
 | `render/figures/jointed.js` | `createJointed(parts, material, name)`: parts that move on their own and cost one drawing (the fish basket and its signs) |
 | `render/swim/index.js` | `stageOf(level, near)` → what stands still (`near`: on a phone, where the lane keeps closer to the ice); `createSwim(lane, { calm })` → who swims in which place and who ducks; `planTurn(stage, turn, …)` and `planGlide(stage, from, to, …)` → a plan with `end`, `cues` and `sample(t)` (every pose, the lean of each floe, who is still frozen), and from `planTurn` also `fell`: who fell, when it lands and when it is up; `carry.js`: a penguin under a finger, a small step of time at a time; `planSwap(stage, state, a, b, { picked, from, calm })`, `planBack` and `planTry` run the same steps ahead, from where the finger was. Numbers only, no Three.js |
