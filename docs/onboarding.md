@@ -6,11 +6,11 @@ This document leads for levels 1 to 10, Pip's lines and when help comes. It take
 
 ## 1. What a child should know afterwards
 
-> Three equal hats jump. Everybody else slides away from where they jumped. Sometimes it is clever to let a row wait.
+> Three equal hats jump. The heavy side sinks, and everybody slides to it. Sometimes it is clever to let a row wait.
 
 1. **One new thing per level.** Level 1 asks for one swipe and nothing else.
 2. **Show the gesture, not the solution.** A hand shows the first swipe once. After that only the child swipes.
-3. **The floe explains itself.** Every dive answers with the side that comes up. Pip only gives it a name, afterwards.
+3. **The floe explains itself.** It lies a little down where it is heavy, and every dive answers with the side that sinks. Pip only gives it a name, afterwards.
 4. **Picture first, words second.** With the sound off and nothing read, it still has to work.
 5. **Being stuck is never the child's fault, and never lasts.** The game sees it first, says it kindly and offers the way out.
 6. **Help fades and comes back,** counted per idea and not per level.
@@ -23,13 +23,13 @@ A button appears when it is first of use. A child that comes back to a solved le
 | --- | --- | --- | --- | --- | --- |
 | 1 | Swipes one penguin, shown by a hand. Three jump | Swipe. Three equal hats jump | 1 | 100% | none |
 | 2 | One swap: three jump, the floe leans, and by themselves three more jump | The others slide, and can make a row | 1 | 100% | none |
-| 3 | Makes the floe lean three times, to and fro | **Where they jump, it comes up** | 3 | 100% | Step back |
+| 3 | Sends everybody to the heavy side, more each time | **The heavy side sinks** | 3 | 100% | Step back |
 | 4 | Chooses who goes first. One of the two is wrong. **Here it can get stuck for the first time** | The order counts | 3 | 50% | and Help |
 | 5 | Rest: one jump becomes a chain of three | A chain | 2 | 100% | and Again |
-| 6 | Chooses between six swaps | Holding a penguin over the next spot shows what will happen | 3 | 67% | all |
-| 7 | Jumps from the middle, so that the floe stays level | **The middle does not lean** | 4 | 50% | all |
-| 8 | Rest: looks for the jump after which it goes on by itself | Nothing new | 2 | 100% | all |
-| 9 | The hardest of the ten | A row may wait | 5 | 38% | all |
+| 6 | Chooses between six swaps | Holding a penguin over the next spot shows what will happen | 3 | 60% | all |
+| 7 | Jumps from the middle, and the heavy side still sinks | **The weight decides** | 3 | 33% | all |
+| 8 | Rest: looks for the jump after which it goes on by itself | Nothing new | 2 | 67% | all |
+| 9 | The hardest of the ten | A row may wait | 5 | 25% | all |
 | 10 | A feast: 18 penguins, four hats | Nothing new | 3 | 100% | all |
 
 "Wins without a step back" is a simulated player who looks one move ahead. It says which level is harder than another, not what a child does.
@@ -46,11 +46,11 @@ Dutch leads. At most six words where possible, twelve when he explains. Every li
 | --- | --- | --- |
 | 1 | Veeg de pinguïn naar beneden! · *Swipe the penguin down!* | Drie dezelfde mutsen, en plons! · *Three of the same hats, and splash!* |
 | 2 | Kijk wat de schots doet. · *Watch what the ice does.* | De rest glijdt vanzelf weg! · *The others slide away!* |
-| 3 | Waar ze springen, komt het omhoog. · *Where they jump, it comes up.* | Heen en weer, dat kan jij! · *To and fro, you can do it!* |
+| 3 | De zwaarste kant zakt. · *The heavy side goes down.* | Allemaal naar de zware kant! · *All to the heavy side!* |
 | 4 | Wie laat je eerst springen? · *Who do you let jump first?* | De volgorde telt. Goed gezien! · *The order counts. Well spotted!* |
 | 5 | Eén sprong kan een feestje worden. · *One jump can start a party.* | Drie rijtjes in één keer! · *Three rows in one go!* |
 | 6 | Houd je vinger even stil. Wat gebeurt er? · *Hold your finger still. What happens?* | Eerst kijken, dan loslaten. Slim! · *Look first, then let go. Clever!* |
-| 7 | Uit het midden? Dan blijft hij recht. · *From the middle? Then it stays level.* | Mooi recht gehouden! · *Nicely kept level!* |
+| 7 | Uit het midden? Het gewicht beslist. · *From the middle? Weight decides.* | Goed gewogen! · *Well weighed!* |
 | 8 | Zoek de sprong die vanzelf doorgaat. · *Find the jump that keeps going.* | Dat ging vanzelf! · *It went all by itself!* |
 | 9 | Een lastige! Terug mag altijd. · *A tricky one! You can always go back.* | Wauw, dat was goed bedacht! · *Wow, that was well planned!* |
 | 10 | Iedereen is er. Zwemfeest! · *Everybody is here. Swimming party!* | Allemaal in het water! · *Everyone is in the water!* |
@@ -59,14 +59,14 @@ While playing, and only while the idea is fresh (section 4):
 
 | Moment | Pip says |
 | --- | --- |
-| The floe leans right · left | De schots kantelt. Glijden maar! · *The ice tips. Off they slide!* |
-| It stays level after a dive from the middle | Recht gebleven. Niemand glijdt. · *Still level. Nobody slides.* |
+| Somebody slides | Daar is het zwaarst. Glijden maar! · *That side is heavier. Off they slide!* |
+| It stays level: both sides as heavy | Even zwaar. Niemand glijdt. · *Both the same. Nobody slides.* |
 | Two rows or more after one swap | Twee rijtjes in één keer! · *Two rows in one go!* (three, four: the same; five or more: Heel veel rijtjes in één keer! · *So many rows in one go!*) |
 | A swap that makes no row | Zo staan er geen drie naast elkaar. · *That makes no row of three.* |
 | Two equal hats | Die twee zijn hetzelfde. · *Those two are the same.* |
 | It cannot be won any more, always | Zo lukt het niet meer. Eén stap terug! · *This won't work any more. One step back!* |
 
-One remark for a swap, the first that fits and is fresh: the rows (`party`), the floe that stayed level (`middle`), the floe that leaned (`tip`). Making no row and two equal hats are explained while `row` is fresh.
+One remark for a swap, the first that fits and is fresh: the rows (`party`), the floe that stayed level (`middle`), the slide (`tip`). Making no row and two equal hats are explained while `row` is fresh.
 
 | With a step of help | Pip says |
 | --- | --- |
@@ -75,7 +75,7 @@ One remark for a swap, the first that fits and is fresh: the rows (`party`), the
 
 ## 3. Getting stuck
 
-In levels 1 to 3 it is impossible. In level 4 two of the seven positions are dead, in level 9 almost half. That is on purpose: one or two steps back mend it.
+In levels 1 to 3 it is impossible. In level 4 two of the seven positions are dead, in level 9 more than half. That is on purpose: one or two steps back mend it.
 
 1. The game knows it as soon as the swap is made, and waits for the picture to end before it says so.
 2. The penguins that are left look up at Pip. Pip shakes his head kindly and says the line.
@@ -118,8 +118,8 @@ First level of a part, up to half full, that idea alone, no other new thing, **n
 | | A tap on it, the first time in a level: Dat ijsblok blijft staan. · *That ice block stays put.* | | |
 | Frozen | The first dive is right beside the cube: it melts | Spring vlak naast het ijs! · *Jump right beside the ice!* | Hè hè, lekker warm! · *Ah, nice and warm!* |
 | Front and back | The first dive is from the back row: everybody slides to the front | Nu kan het vier kanten op. · *Now it tips four ways.* | Naar voren en terug! · *To the front and back!* |
-| Sea elephant | A dive from its side: nothing leans, it only yawns | Die is veel te zwaar! · *That one is far too heavy!* | Hij heeft niets gemerkt. · *It didn't notice a thing.* |
-| | After a swap in which it kept its side down: Zie je? Niemand schuift. · *See? Nobody slides.* A tap that cannot move it: Veel te zwaar! · *Much too heavy!* | | |
+| Sea elephant | A dive on the other side: fewer penguins stay by the elephant, and its side still goes down | Die is veel te zwaar! · *That one is far too heavy!* | Hij heeft niets gemerkt. · *It didn't notice a thing.* |
+| | After a swap in which only its weight took that side down: Zie je? Hij is het zwaarst. · *See? It is the heaviest.* A tap that cannot move it: Veel te zwaar! · *Much too heavy!* | | |
 | Hole | The one without friends slides through it | Eén past nergens bij. Door het gat! · *One has no match. Through the hole!* | Plons, die is er ook! · *Splash, that one made it too!* |
 | | After somebody plunged: Plons, door het gat! · *Splash, through the hole!* A tap on the hole, the first time in a level: Daar kun je niet staan. · *Nobody can stand there.* | | |
 | Rainbow hat | It helps out a pair at the first swap | Die muts past bij iedereen. · *That hat goes with everyone.* | Bij hen paste hij het best! · *That's where it fitted best!* |
@@ -135,9 +135,9 @@ The Dutch lines are proposals. Whoever builds an idea may improve them, within t
 | | Test |
 | --- | --- |
 | Levels 1 and 2 | The first swap that is possible wins |
-| Level 3 | It leans three times, never twice in a row to the same side. No position is dead |
+| Level 3 | Every slide goes to the side where more stand. No position is dead |
 | Level 4 | It can become hopeless, and one step back can always win |
-| Level 7 | At least one dive leaves the floe level, and without that it cannot be won in as few swaps |
+| Level 7 | After a jump from the middle the heavy side still goes down, and every first swap that wins takes its jumpers from the middle |
 | All ten | The whole check of [level-plan.md](level-plan.md) section 4, with the exceptions for part 1 |
 | The coach | Every row of the table in section 4 |
 | Words | At most six, or twelve where Pip explains, in nl and en. No line holds "fout", "wrong", "bijna" or "almost" |
@@ -148,7 +148,7 @@ One adult, one child of about 7, no explanation beforehand. **Say nothing during
 
 | Watch | It landed | It did not |
 | --- | --- | --- |
-| Level 3 | Says or points which side goes up, before it lets go | Is surprised by every slide |
+| Level 3 | Says or points which side goes down, before it lets go | Is surprised by every slide |
 | Level 4, stuck | Taps Step back and goes on | Stops, or asks whether it did something wrong |
 | Level 6 | Holds a penguin over the next spot, and sometimes puts it back | Swipes whatever is possible |
 | Level 9 | Chooses another first swap after a step back | Makes the same swap again |
@@ -156,13 +156,13 @@ One adult, one child of about 7, no explanation beforehand. **Say nothing during
 
 | Ask afterwards | A good answer holds |
 | --- | --- |
-| Waarom glijden ze die kant op? · *Why do they slide that way?* | Anything about where the others jumped, or a hand that shows the leaning |
+| Waarom glijden ze die kant op? · *Why do they slide that way?* | Anything about where it is heavy or where most of them stand, or a hand that shows the leaning |
 | Wat kun je doen als het niet meer lukt? · *What can you do when it won't work any more?* | Going back |
 | Leg het spel eens uit aan Pip. · *Explain the game to Pip.* | Three equal hats, and the ice that tips |
 | Wat was stom of moeilijk? · *What was silly or hard?* | Anything |
 
 **What to do with it**
-- It does not see why they slide: the floe leans as soon as a penguin is touched, and the first twenty levels become smaller.
+- It does not see why they slide: the floe leans further as soon as a penguin is touched, and the first twenty levels become smaller.
 - It is upset at being stuck in level 4: put a level that cannot go wrong in its place, and let the first dead end come in 6.
 - It takes every row at once and never waits: more levels like 4, before 9 asks it.
 - Levels 3 and 4 feel the same (our numbers say they are the most alike): replace 4.

@@ -39,7 +39,9 @@ These are exact. [`reference/rules/`](reference/rules/README.md) implements them
 
 **A row** is three or more equal hats next to each other, across or in depth. All rows on the floe dive at the same moment. A penguin in two rows dives once.
 
-**Leaning.** Count of all who dive how many stood left of the middle and how many right. The side with most comes up, and the floe leans the other way. The middle column belongs to neither side. As many from both sides, or only from the middle: the floe stays level, and nobody slides. On a floe with an even number of columns there is no middle column.
+**Leaning. The heavier side sinks.** After a dive, count who is still on the floe, left and right of the middle: a penguin counts one, also frozen or with a rainbow hat, the sea elephant six, the fish basket nothing. The middle column belongs to neither side; on a floe with an even number of columns there is none. The heavier side sinks and everybody slides to it, also after a jump from the middle. Both sides as heavy: the side they jumped from comes up, and after a jump from the middle, or as many from both sides, the floe stays level and nobody slides.
+
+**At rest** a floe stays a little down on its heavier side, more when the difference is bigger, and level when both are equal. So a child sees before a swap where the weight is. This is only the picture: nobody slides before a dive.
 
 **Sliding.** Everybody slides in that direction until the edge or somebody else stops them, those in front first. Then the rows are looked at again. This goes on until there is no row.
 
@@ -49,7 +51,9 @@ Nothing else counts: no points, no number of swaps.
 
 ### Why these rules
 Measured by a program ([research/best-practices.md](research/best-practices.md) section 5):
-- When the side with the most penguins sinks, as in the first sketch, the floe leans to more than one side on 0 to 1% of the boards. When the side they jump from comes up it is 95 to 98%, and a child does not have to count. **Do not go back to counting.**
+- **Weight decides,** since 2026-12-25. Before, the side they jumped from came up, whoever stayed. Then the floe could rise on a side where nobody was left, and everybody slid there from the side where they all stood. In play that looked wrong: a child expects the heavy side of a floe to go down.
+- The price is less to and fro, because after one slide everybody is on one side. The first sketch, where the side with the most penguins sank, leaned to more than one side on 0 to 1% of the boards, against 95 to 98% for the side they jumped from. Two things soften it now: with both sides as heavy the jump decides, and the boards are searched for ones that do go both ways. In the 200 levels the floe goes more than one way in 95 solutions; before the change it did in 143.
+- A penguin counts one wherever it stands: there is no lever. Young children judge a balance by number and hardly by distance ([research/best-practices.md](research/best-practices.md)).
 - Without leaning hardly any board can be solved. Leaning is the puzzle, not decoration.
 - How full the floe is, is the main dial for how hard it is: with 12 penguins on 20 spots one board in five asks for thought, with 15 three in four.
 - No simple trick wins everything.
@@ -66,17 +70,17 @@ Without ideas 200 levels grow alike ([research/level-variety.md](research/level-
 | Fresh snow | 21 | `~` | Who comes to it stays on it and does not slide any more. A penguin can still be swapped off it | A soft round heap with footprints. Looks sticky, where ice looks smooth |
 | Ice block | 31 | `#` | Stops who slides against it. Nobody can stand there | A clear blue block with a smaller one on top |
 | Frozen | 51 | A capital | Cannot be swapped, slides with nobody and is in no row, until somebody dives from a spot right beside it. Then it is an ordinary penguin | A penguin in a clear cube, blinking. The cube cracks and melts |
-| Front and back | 61 | `four` | The floe also leans to the front and the back. The side with the larger difference counts; equal: it stays level | Two dashed lines, one across |
-| Sea elephant | 81 | `E` | Its side does not come up, like Pip's. It slides along, stops at a hole, cannot be swapped and does not have to go | Large, brown, lying down. Wobbles over the ice like a big caterpillar |
+| Front and back | 61 | `four` | The floe also leans to the front and the back. The larger difference counts. As much across as in depth: the way that agrees with the jump, else across | Two dashed lines, one across |
+| Sea elephant | 81 | `E` | It weighs as much as six penguins, so its side mostly goes down. It slides along, stops at a hole, cannot be swapped and does not have to go | Large, brown, lying down. Wobbles over the ice like a big caterpillar |
 | Hole | 91 | `o` | Who slides over it dives in and is gone. **In these levels one penguin has no two friends:** it has to go through the hole. Nobody can be swapped into it | A dark blue hole with a rim, a few bubbles |
 | Rainbow hat | 111 | `*` | Fits in every row. A row with it needs equal hats among the others | A white woollen hat with a pompon in all colours. A striped band lights up under the row it helps |
 | Fish basket | 131 | `F`, `goal` | Slides along like the sea elephant but weighs nothing and cannot be swapped. When all penguins are gone, it has to be on the side of `goal`, not in the middle | A woven basket with fish. The edge where it has to go has a fish sign and small arrows, which grow and nudge outward when it ends up wrong |
-| Two floes | 151 | `floes: 2` | Each leans by itself, by who dives from it. Penguins can be swapped across the gap, and rows may cross it. Nobody slides across | A gap of water between them |
+| Two floes | 151 | `floes: 2` | Each leans by itself, by who is on it, after a dive from it. Penguins can be swapped across the gap, and rows may cross it. Nobody slides across | A gap of water between them |
 
 - **With Pip and two floes,** he holds the outer side of the floe he stands at, and nothing of the other one.
 - **With Pip and front and back,** he only holds left or right.
 - **With Pip and the basket,** the signs at the edge say where it has to go, because Pip himself can walk away from there.
-- Pip and the sea elephant can both keep a floe level. A dive from the other side still leans it.
+- A floe that Pip holds also lies level at rest.
 
 Two ideas in one level at most, three only in a feast of the last parts. Every idea in a level has to count: without it the level would go another way.
 
@@ -85,7 +89,7 @@ The rules know all ten from the first version. The board, the sounds, the words 
 ## 5. Playing, help and mistakes
 
 **Fingers.**
-- **Swipe:** a finger on a penguin lifts it a little, at once. As it moves the penguin sticks to it, above the others. From 0.45 of the way to the next spot the board shows what would happen: the neighbour walks under it to the free spot, who jumps gets a ring, a white ring lies where the penguin will come down, and the floe leans a little. **Letting go does what is shown.** Going back to 0.3 undoes it, and nothing has happened.
+- **Swipe:** a finger on a penguin lifts it a little, at once. As it moves the penguin sticks to it, above the others. From 0.45 of the way to the next spot the board shows what would happen: the neighbour walks under it to the free spot, who jumps gets a ring, a white ring lies where the penguin will come down, and the floe shows which way it would go. **Letting go does what is shown.** Going back to 0.3 undoes it, and nothing has happened.
 - Towards a swap that makes no row it comes along less and less, as if on elastic, and the neighbour flaps because it has nowhere to go ([research/swapping.md](research/swapping.md)).
 - **Tap, tap:** a tap picks a penguin, which spreads its flippers, a tap on a spot beside it swaps. A tap on another one picks that one instead. A tap beside the floe lets go.
 - A tap counts for the nearest spot within reach. The child never has to aim.
@@ -233,9 +237,9 @@ A play-time limit never stops a level. A break is only a nudge.
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
 - **Hats differ in shape and colour:** a red bobble hat, a yellow party hat, blue earmuffs, a green top hat, a rainbow hat. Scarves have the colour of the hat. In grey they still read, also lying on the belly.
-- The middle column is a little darker: there the floe stays level. With front and back there is a middle row too, on floes that have one.
+- The middle column is a little darker: who stands there weighs on neither side. With front and back there is a middle row too, on floes that have one.
 - Penguins are smaller than their spots, and the camera looks down steeply enough (about 56 degrees) that a hat never hides the penguin behind it.
-- Leaning is shown by the whole floe: the ice goes up on that side, water runs off, and only then the first one slides. It tips, and they slide, slowly enough for a child to follow ([research/pace.md](research/pace.md)).
+- Leaning is shown by the whole floe: the heavy side goes down, the other one rises with water running off, and only then the first one slides. Afterwards it settles to where the weight is now. It tips, and they slide, slowly enough for a child to follow ([research/pace.md](research/pace.md)).
 - **Two floes that both lean do it one after the other,** first the left one and a moment later the right one, so that a child sees two floes move and not one.
 - **Keeping their balance.** While the ice tips, everybody on it flaps, rocks and leans into the slope, each at its own beat. Who stays only wobbles. Who slides gives in and flops onto its belly, and paddles along with snow flying up behind it.
 - **Now and then one slips.** Somebody who slides to another spot loses its feet: they shoot out from under it, it comes down on its back and goes on like that, turning round and kicking, lies a moment, scrambles up and stands there with three little stars going round its head. Rarely: never on the first turn after the game is opened, never two turns in a row, at most one in a turn, and only where it touches nobody. It is funny, never sad: no sound of pain, nothing is lost, and the child did nothing wrong. It changes nothing in the rules, and a tap ends it like any movement.

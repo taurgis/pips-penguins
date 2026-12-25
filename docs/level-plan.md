@@ -93,7 +93,7 @@ The ranges of the thinking places and the peak move evenly from part 2 to part 2
 ## 5. Going live
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
-- **A level number never changes its level** once it is online.
+- **A level number never changes its level** once it is online. One exception: on 2026-12-25 the rule of the leaning floe changed ([design.md](design.md) section 3), and 143 boards changed with it, because many could not be solved any more. A save keeps only the numbers of the solved levels, so nothing a child has done is lost.
 - While parts were still to come, the card after the last live one said that more was coming. All 200 are live now, so that line is gone: the card after level 200 says the journey is done and offers the map.
 
 ## 6. Tests that grow with the levels

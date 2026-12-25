@@ -2,7 +2,7 @@
 
 Three equal hats in a row, and off they jump! But what does the ice do then?
 
-A 3D puzzle game for children of about 7. Penguins with hats stand on an ice floe. Swap two neighbours so that three equal hats stand side by side, and they dive into the sea. The side where they jumped comes up, and everybody else slides to the other side. When all of them are swimming, the level is solved. No luck, no refills, no ads, no tracking, no accounts.
+A 3D puzzle game for children of about 7. Penguins with hats stand on an ice floe. Swap two neighbours so that three equal hats stand side by side, and they dive into the sea. Then the heavier side of the floe sinks, and everybody slides to it; with both sides as heavy, the side they jumped from comes up. When all of them are swimming, the level is solved. No luck, no refills, no ads, no tracking, no accounts.
 
 ![The start screen, level 11 with a penguin held over its next spot, a level being swum out, Pip's island and the map](docs/pictures/screens.jpg)
 
