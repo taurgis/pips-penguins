@@ -129,29 +129,30 @@ export function sitting() {
  *  @param {number} [tucked] 0 to 1 @returns {Sheet} */
 export function hopping(tucked = 0) {
   const s = sitting();
-  spine(s, [[0.125, -0.13], [0.215, -0.078], [0.3, -0.03], [0.362, -0.026], [0.52, -0.02]]);
+  spine(s, [[0.17, -0.14], [0.235, -0.075], [0.3, -0.03], [0.362, -0.026], [0.52, -0.02]]);
   Object.assign(s, { free: 0, hp: -0.2, ear: -0.15, mouth: 1, lids: 1, knee: 0.05 });
-  // Up beside his chest, and his hind legs under him. Further apart or further back, the skin of his
-  // chest and thighs is drawn out between them, which a child sees from the front.
+  // Up beside his chest, and his hind legs down under him. Further apart or further back, the skin of
+  // his chest and thighs is drawn out between them, and with his hind legs drawn up his rump hangs
+  // down between them: a child sees both from the front.
   pair(s, 'f', 0.15, 0.38, 0.2, 0.4, -0.5);
-  pair(s, 'h', 0.09, 0.04, -0.08, -0.3, 0.4);
+  pair(s, 'h', 0.09, -0.02, -0.1, -0.3, 0.6);
   tail(s, TAIL_JOY);
   if (tucked > 0) {
-    const near = { ...s, turn: 0.55, hw: -0.4 };
-    paw(near, 'fL', 0.31, 0.45, 0.2, 0.3, -0.7);
-    paw(near, 'fR', -0.35, 0.45, 0.08, 0.3, -0.7);
+    const near = { ...s, turn: 0.2, hw: -0.15 };
+    pair(near, 'f', 0.15, 0.4, 0.26, 0.2, -0.9);
     tail(near, TAIL_JOY_ASIDE);
     return mix(s, near, clamp(tucked));
   }
   return s;
 }
 
-/** Coming down from it: his front paws reach for the floor first, his haunches still up.
+/** Coming down from it: his front paws reach for the floor first, his haunches still up and his
+ *  knees drawn in, or they stick out beside him.
  *  @param {Sheet} s the top of the hop @returns {Sheet} */
 export function landing(s) {
-  const down = { ...s, hp: 0.05, mouth: 0.8, lids: 0 };
+  const down = { ...s, hp: 0.05, mouth: 0.8, lids: 0, knee: -0.25 };
   pair(down, 'f', 0.1, 0.01, 0.17, -0.15);
-  pair(down, 'h', 0.13, 0.1, -0.13, -0.8, 0.3);
+  pair(down, 'h', 0.085, 0.07, -0.14, -0.45, 0.6);
   return down;
 }
 
@@ -245,6 +246,22 @@ export function pointing([x, y, z], chin = 0) {
   const side = turn >= 0 ? -1 : 1;
   paw(s, side > 0 ? 'fL' : 'fR', 0.1 * side, 0.24, 0.27, 0.9, 1.0);
   tail(s, TAIL_LEVEL);
+  return s;
+}
+
+/**
+ * He has spotted something and stays where he sits, for a game that sees him from above and would
+ * only get his back if he turned to it: head and ears up and to that side, and the front paw on
+ * that side lifted before him. `aim` is the way there from his eyes, of length 1.
+ * @param {readonly number[]} aim @returns {Sheet}
+ */
+export function spotting([x, , z]) {
+  const yaw = clamp(atan2(x, max(z, 0.15)), -0.8, 0.8);
+  const side = yaw >= 0 ? 1 : -1;
+  const s = sitting();
+  Object.assign(s, { free: 0, hw: yaw * 0.25, hp: -0.15, ear: -0.2, awake: 1 });
+  // Lifted out beside his chin, where a camera above him still sees it.
+  paw(s, side > 0 ? 'fL' : 'fR', 0.19 * side, 0.22, 0.2, 1.1, 0.7);
   return s;
 }
 
