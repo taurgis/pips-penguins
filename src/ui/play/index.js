@@ -15,6 +15,7 @@ import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createPartEnd } from './part-end.js';
+import { guardSettling, settle } from './settle.js';
 
 registerMessages('play', messages);
 
@@ -200,6 +201,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onBubble: tapBubble,
       });
       leftHanded();
+      guardSettling(hud.node);
+      settle([hud.offer, hud.restart, hud.undo, hud.help, hud.bubble]);
       root.append(hud.node);
       coach.start?.(next, { resumed, isNew: fresh, canHelp: shows.help });
       render();
@@ -242,6 +245,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       card = createPartEnd(result, words, callbacks) ?? createCard(result, words, callbacks);
       render();
       hud.node.append(card.node);
+      settle(card.node.querySelectorAll('button'));
       card.primary.focus();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
       else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? own?.mood ?? 'cheer');

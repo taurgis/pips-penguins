@@ -209,6 +209,8 @@ At most one of all these after a level. A level that was solved before never cou
 | Colony | The guests and treasures that were earned, on one island with a beach, stones and snow. Tapping one makes it do something and says what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games |
 
+**A button that has only just appeared,** on a new level or a card, waits 0.6 s before a finger counts, so that a child who taps again does not press what came in its place. Home and keys do not wait.
+
 **Which level is open.** Nobody has to solve a level to go on.
 - A part opens when eight of the ten levels of the part before it are solved.
 - Within a part the first level comes first. After it, a level is open when at most two before it in that part are unsolved.

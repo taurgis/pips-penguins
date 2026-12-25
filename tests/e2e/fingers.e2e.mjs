@@ -5,7 +5,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrived, key, PORTRAIT, serveGame } from './game.mjs';
+import { LEVELS } from '../../src/levels/index.js';
+import { arrived, key, PORTRAIT, serveGame, solve } from './game.mjs';
 import { answerGate } from './gate.mjs';
 
 const game = serveGame();
@@ -93,6 +94,35 @@ test('the settings still scroll with a finger', { timeout: 90_000 }, async () =>
   for (let y = 360; y >= 100; y -= 20) await send('touchMove', [{ x: 60, y }]);
   await send('touchEnd');
   await page.waitForFunction(() => document.querySelector('.modal-card').scrollTop > 0);
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
+test('taps that come after Next, or with the card, touch nothing', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await game.open(PORTRAIT, { solved: [1, 2, 3, 4, 5, 6, 7, 8, 9] });
+  await page.click(key('play'));
+  await solve(page, LEVELS[9]);
+  // A tap that is already on its way when the card appears.
+  await page.waitForFunction(() => {
+    const next = document.querySelector('.play-card [data-key="next"]');
+    next?.dispatchEvent(new window.MouseEvent('click', { bubbles: true, detail: 1 }));
+    return Boolean(next);
+  });
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.__pip.level()), 10, 'the card is still there');
+  await page.waitForTimeout(600);
+  const at = await middleOf(page, 'next');
+  // Four taps in the same place: the last three land where Help of the next level is.
+  for (let i = 0; i < 4; i += 1) {
+    await page.touchscreen.tap(at.x, at.y);
+    await page.waitForTimeout(120);
+  }
+  await arrived(page, 11);
+  await page.waitForTimeout(1500);
+  assert.ok(await page.locator(key('undo')).isDisabled(), 'Pip has made no move');
+  // Once it has settled Help works as ever.
+  await page.click(key('help'));
+  await page.waitForSelector('.play-bubble:not([hidden])');
   assert.deepEqual(problems, []);
   await context.close();
 });
