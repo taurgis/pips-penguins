@@ -10,6 +10,7 @@ import { nextHelp } from './help.js';
 /** @typedef {import('../contracts.js').Level} Level */
 /** @typedef {import('../contracts.js').State} State */
 /** @typedef {import('../contracts.js').Session} Session */
+/** @typedef {import('../contracts.js').Made} Made */
 
 /** @param {Level} level @returns {Session} */
 export function createSession(level) {
@@ -19,6 +20,8 @@ export function createSession(level) {
   let state = first;
   /** @type {State[]} */
   const history = [];
+  /** What led from each of those on. @type {Made[]} */
+  const made = [];
   /** The step of help given last in this position, and the swap that it was about. */
   let step = 0;
   let about = '';
@@ -35,6 +38,8 @@ export function createSession(level) {
     walking = 0;
   };
   const hopeless = () => study.hopeless(state);
+  /** Where Pip stands, or will: only where he can walk. */
+  const at = (/** @type {import('../contracts.js').Side} */ side = state.pip) => (floe.pip ? { pip: side } : {});
 
   return {
     level,
@@ -47,6 +52,7 @@ export function createSession(level) {
       if (isWon(level, state) || !allowed(level, state, move)) return null;
       const turn = act(level, state, move);
       history.push(state);
+      made.push({ a: Math.min(move.a, move.b), b: Math.max(move.a, move.b), ...at(move.pip) });
       turns += 1;
       go(turn.state);
       return turn;
@@ -61,6 +67,7 @@ export function createSession(level) {
     undo() {
       const before = history.pop();
       if (!before) return false;
+      made.pop();
       backs += 1;
       go(before);
       return true;
@@ -68,6 +75,7 @@ export function createSession(level) {
     again() {
       if (keyOf(level, state) === keyOf(level, first) && state.pip === first.pip) return false;
       history.push(state);
+      made.push({ again: true, ...at() });
       go(first);
       return true;
     },
@@ -101,5 +109,6 @@ export function createSession(level) {
     get turns() { return turns; },
     get backs() { return backs; },
     get canUndo() { return history.length > 0; },
+    get made() { return made; },
   };
 }
