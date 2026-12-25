@@ -1,8 +1,8 @@
 /**
  * Does anybody go through anybody? The gap test of docs/architecture.md section 2, over every level.
  *
- *   npm run clip            every level and the reference, also in calm motion, fifty boards of every
- *                           size, and only swimming
+ *   npm run clip            every level and the reference, also in calm motion and with the near lane
+ *                           of a phone, fifty boards of every size, and only swimming
  *   npm run clip 11-20      these levels of src/levels/
  *
  * Runs in as many processes as there are processors. It fails when anything comes to 0 or less.
@@ -22,7 +22,7 @@ const MINUTES = 6;
 function run(job) {
   if (job.swim) {
     const level = crowd(job.swim, 900 + job.index);
-    const one = game(level);
+    const one = game(level, job.options);
     const empty = { ...start(level), spots: start(level).spots.map(() => null) };
     one.party(empty, MINUTES * 60, 'swimming', 0.1, false);
     one.party(empty, 60, 'leaping', 0.05);
@@ -44,13 +44,20 @@ if (!isMainThread) {
 } else {
   const [from, to = from] = (process.argv[2] ?? '').split('-').map(Number);
   const jobs = from
-    ? LEVELS.filter((level) => level.id >= from && level.id <= to).map((level) => ({ name: `level ${level.id}`, level }))
+    ? LEVELS.filter((level) => level.id >= from && level.id <= to).flatMap((level) => [
+      { name: `level ${level.id}`, level }, { name: `near ${level.id}`, level, options: { near: true } },
+    ])
     : [
       ...LEVELS.map((level) => ({ name: `level ${level.id}`, level })),
       ...REFERENCE.map((level) => ({ name: `reference ${level.id}`, level })),
       ...[...LEVELS, ...REFERENCE].map((level) => ({ name: `calm ${level.id}`, level, options: { calm: true } })),
       ...sized().map((level) => ({ name: `board ${level.id}`, level, options: { party: 2 } })),
       ...SIZES.map((swim, index) => ({ swim, index })),
+      // on a phone the swimmers keep closer to the sides (shared/floe.js)
+      ...[...LEVELS, ...REFERENCE].map((level) => ({ name: `near ${level.id}`, level, options: { near: true } })),
+      ...[...LEVELS, ...REFERENCE].map((level) => ({ name: `near calm ${level.id}`, level, options: { near: true, calm: true } })),
+      ...sized().map((level) => ({ name: `near board ${level.id}`, level, options: { party: 2, near: true } })),
+      ...SIZES.map((swim, index) => ({ swim, index, options: { near: true } })),
     ];
 
   const results = [];

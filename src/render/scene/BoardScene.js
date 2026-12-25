@@ -133,7 +133,7 @@ export function createBoard(engine, { random } = {}) {
     place = where;
     now.level = level;
     now.state = state;
-    now.stage = stageOf(level);
+    now.stage = stageOf(level, fit.near);
     now.swim = createSwim(now.stage.lane, { calm: now.calm });
     now.swim.settle(swimmers(), now.clock);
     hold.clear(now.stage.plan.floes.length);
@@ -163,6 +163,7 @@ export function createBoard(engine, { random } = {}) {
   function party() {
     if (!now.level) return;
     partying = true;
+    fit.wide(now.calm);
     host.mood('cheer');
     const [half, deep] = now.stage.plan.half;
     safely('effects', () => effects.confetti(half, deep));

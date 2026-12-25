@@ -60,8 +60,9 @@ function wander(rnd, frames) {
  * A game on one level: the clock, the swimmers and the report. `tamper` changes a pose before it is
  * measured (with the plan and the swimmers), to show that the test sees a mistake.
  */
-export function game(level, { report = createReport(), tamper = null, calm = false } = {}) {
-  const stage = stageOf(level);
+export function game(level, { report = createReport(), tamper = null, calm = false, near: phone = false } = {}) {
+  // near: as on a phone, where the lane keeps close to the sides
+  const stage = stageOf(level, phone);
   const swim = createSwim(stage.lane, { calm });
   let now = 0;
   let turns = 0;
@@ -192,9 +193,9 @@ function chance(level, rnd) {
  * @param {import('../../src/contracts.js').Level} level
  * @param {{ ways?: number, party?: number, report?: ReturnType<typeof createReport>, tamper?: any, calm?: boolean }} [options]
  */
-export function checkLevel(level, { ways = 10, party = 8, report = createReport(), tamper = null, calm = false } = {}) {
+export function checkLevel(level, { ways = 10, party = 8, report = createReport(), tamper = null, calm = false, near = false } = {}) {
   const rnd = random(level.id * 7919 + level.rows.join('').length);
-  const make = () => game(level, { report, tamper, calm });
+  const make = () => game(level, { report, tamper, calm, near });
 
   const plan = make();
   for (const turn of planned(level)) plan.turn(turn, 'plan');

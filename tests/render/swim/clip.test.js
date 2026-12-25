@@ -27,6 +27,13 @@ test('every way of playing these levels leaves air between everybody, also when 
   assert.ok(falls > levels.length, `${falls} falls measured`);
 });
 
+test('also with the near lane of a phone, where the swimmers keep close to the floe', () => {
+  for (const level of levels) clean(checkLevel(level, { ways: 1, party: 4, near: true }), `level ${level.id}`);
+  for (const level of levels.slice(0, 10)) {
+    clean(checkLevel(level, { ways: 1, party: 2, near: true, calm: true }), `level ${level.id}, calm`);
+  }
+});
+
 test('the calm version too, and nobody falls there', () => {
   for (const level of levels.slice(0, 10)) {
     const report = checkLevel(level, { ways: 1, party: 2, calm: true });
@@ -48,8 +55,10 @@ test('every size of floe, with as many swimmers as it can hold, only swimming an
 
 test('every lane has two places more than there can be swimmers', () => {
   for (const level of [...levels, ...SIZES.map(crowd)]) {
-    const plan = planOf(level);
-    assert.ok(createLane(plan).places >= plan.swimmers + 2, `level ${level.id}`);
+    for (const near of [false, true]) {
+      const plan = planOf(level, near);
+      assert.ok(createLane(plan).places >= plan.swimmers + 2, `level ${level.id}`);
+    }
   }
 });
 

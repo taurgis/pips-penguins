@@ -56,8 +56,18 @@ export function leanOf(tip, k = 1, half = 0) {
   return { x: x * k, z: z * k };
 }
 
-/** @param {Level} level @returns {FloePlan} */
-export function planOf(level) {
+/** On a phone the lane keeps closer to the sides of the ice, so that the camera can come nearer: from
+ *  the side of the ice to the middle of the lane. Less would let a swimmer touch a floe that leans. */
+const NEAR_ASIDE = 0.66;
+/** Where Pip's floes stick out at the side, the near lane stays this far from their outer edge. */
+const SEAT_CLEAR = 0.65;
+
+/**
+ * @param {Level} level
+ * @param {boolean} [near] the swimmers keep close to the sides, for a narrow screen
+ * @returns {FloePlan}
+ */
+export function planOf(level, near = false) {
   const [width, height] = sizeOf(level);
   const gap = level.floes ? GAP : 0;
   /** @type {[number, number]} */
@@ -73,5 +83,8 @@ export function planOf(level) {
   /** @type {FloePlan['seats']} */
   const seats = level.pip ? { left: [-out, z], right: [out, z] } : { middle: [side * out, z] };
   const swimmers = level.rows.join('').replace(/[^rybgRYBG*]/g, '').length;
-  return { half, seats, seat: [level.pip ? SEAT_TWO : SEAT_ONE, SEAT_DEEP], floes, water: WATER, swimmers };
+  const seat = /** @type {[number, number]} */ ([level.pip ? SEAT_TWO : SEAT_ONE, SEAT_DEEP]);
+  const reach = Math.max(...Object.values(seats).map(([x]) => Math.abs(x))) + seat[0];
+  const aside = near ? { aside: Math.max(NEAR_ASIDE, reach + SEAT_CLEAR - half[0]) } : {};
+  return { half, seats, seat, floes, water: WATER, swimmers, ...aside };
 }
