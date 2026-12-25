@@ -129,7 +129,10 @@ export function createSwipeInput(canvas, handlers) {
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   // After a quick drag Chromium flings the page, though nothing scrolls, and keeps the next
   // tap, on a button too, to stop it. Only the move itself can say no to that.
-  const still = (event) => event.preventDefault();
+  // Two fingers are left to the style sheet: they may pinch a zoomed page back.
+  const still = (event) => {
+    if (!(event.touches?.length > 1)) event.preventDefault();
+  };
   canvas.addEventListener('touchmove', still, { passive: false });
 
   /** @param {ScreenPoint} stop */

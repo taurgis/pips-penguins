@@ -136,6 +136,8 @@ export function createSettings(_root, callbacks) {
     body.className = `settings settings--${view}`;
     // The corner keeps one size, so that its parts do not move when another opens.
     dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
+    // Only the grown-ups corner zooms (ui/base/no-zoom.css).
+    dialog.card.toggleAttribute('data-grownup', view === 'grownups');
     body.replaceChildren(header, ...content(view));
     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
   }

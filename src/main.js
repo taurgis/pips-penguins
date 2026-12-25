@@ -23,6 +23,7 @@ import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
 import { attachTestHook } from './app/test-hook.js';
+import { watchZoom } from './app/zoom.js';
 
 /** The warm-up waits for the figures of the start screen, but not longer than this. */
 const SETTLE_MS = 6000;
@@ -30,6 +31,7 @@ const SETTLE_MS = 6000;
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
   const root = document.getElementById('ui-root');
+  watchZoom(document, window.visualViewport);
   // First: the browser offers to install early, and only once.
   const install = createInstall();
   let pwa = null;

@@ -162,3 +162,13 @@ test('a finger or a level that leaves forgets what the keyboard picked', () => {
   key('ArrowRight');
   assert.deepEqual(heard, []);
 });
+
+test('a finger on the board keeps the page still, two are left to the style sheet', () => {
+  const { listeners, passive } = setUp();
+  let stopped = 0;
+  const move = (count) => listeners.touchmove({ touches: { length: count }, preventDefault: () => { stopped += 1; } });
+  move(1);
+  move(2);
+  assert.equal(stopped, 1);
+  assert.equal(passive.touchmove, false);
+});

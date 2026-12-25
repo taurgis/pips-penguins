@@ -44,7 +44,6 @@
   font: inherit;
   text-align: center;
   cursor: pointer;
-  touch-action: manipulation;
 }
 .play-line--read .play-icon { width: 22px; height: 22px; }
 .play-rest .play-icon:first-child { width: 32px; height: 32px; }
