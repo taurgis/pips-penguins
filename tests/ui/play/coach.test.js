@@ -220,20 +220,18 @@ test('a level that was solved before shows no hand and says nothing', async () =
 test('he says that the floe tips while that is fresh, and no more once it is known', async () => {
   const at = await arrived(3);
   await at.swap(level(3).plan[0].a, level(3).plan[0].b);
-  assert.equal(at.said(), 'The ice tips. Off they slide!');
+  assert.equal(at.said(), 'That side is heavier. Off they slide!');
   const later = await arrived(3, { known: { tip: 2 } });
   await later.swap(level(3).plan[0].a, level(3).plan[0].b);
   assert.equal(later.said(), null);
 });
 
-test('he says that a dive from the middle leaves the floe level', async () => {
-  const at = await arrived(7, { known: { tip: 2, party: 2 } });
-  const heard = [];
-  for (const move of level(7).plan.slice(0, -1)) {
-    await at.swap(move.a, move.b);
-    heard.push(at.said());
-  }
-  assert.ok(heard.includes('Still level. Nobody slides.'), heard.join(' | '));
+test('he says that a floe with both sides as heavy stays level', async () => {
+  // three jump from the middle, and one hat is left on either side
+  const balanced = { ...level(7), rows: ['..y..', '.y.y.', '.rr..', '...r.'], plan: [{ a: 13, b: 18 }, { a: 2, b: 7 }] };
+  const at = await arrived(7, { levels: LEVELS.map((one) => (one.id === 7 ? balanced : one)), known: { tip: 2, party: 2 } });
+  await at.swap(13, 18);
+  assert.equal(at.said(), 'Both the same. Nobody slides.');
 });
 
 test('the swap that wins gets no remark: the card speaks', async () => {

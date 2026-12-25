@@ -16,6 +16,9 @@ import { timeline } from './timeline.js';
 /** @typedef {import('../../contracts.js').Pose} Pose */
 /** @typedef {ReturnType<typeof import('./pool.js').createSwim>} Swim */
 
+/** Seconds in which a floe comes level before anybody moves, and settles again afterwards. */
+const SETTLE_S = 0.4;
+const FLAT = { x: 0, z: 0 };
 /** Seconds for the move across, and in calm motion. */
 const ACROSS = 0.55;
 const ACROSS_CALM = 0.4;
@@ -44,7 +47,14 @@ export function* glideSteps(stage, from, to, { swim, t0 = 0, calm = false }) {
   const before = stage.spotsOf(from);
   const after = stage.spotsOf(to);
   const pip = to.pip;
-  let now = t0;
+  // everybody goes their way over level floes
+  const level = stage.rests(from).map((lean, floe) => {
+    if (!lean.x && !lean.z && !lean.y) return true;
+    line.rested(floe, t0, FLAT, SETTLE_S);
+    return false;
+  }).every(Boolean);
+  const begin = level ? t0 : t0 + SETTLE_S;
+  let now = begin;
   // whoever was not frozen there is out of the ice at once, so nobody dives with a cube
   for (const id of from.ice) if (!to.ice.includes(id)) line.thaw(id, t0);
 
@@ -52,7 +62,7 @@ export function* glideSteps(stage, from, to, { swim, t0 = 0, calm = false }) {
   for (const [order, id] of leaving.entries()) {
     const spot = /** @type {number} */ (before.get(id));
     const dive = yield* planDive({
-      stage, spot, side: sideFor(stage, spot, null, order), balls: stage.balls(id), earliest: t0 + order * 0.08,
+      stage, spot, side: sideFor(stage, spot, null, order), balls: stage.balls(id), earliest: begin + order * 0.08,
       taken: swim.landings, pip,
       others: (t, landing, near) => line.bodies(t, { skip: id, landing, standing: leaving.slice(order + 1), near }),
     });
@@ -160,7 +170,13 @@ export function* glideSteps(stage, from, to, { swim, t0 = 0, calm = false }) {
     last = t + 0.06;
   }
   for (const id of to.ice) if (!from.ice.includes(id)) line.freeze(id, now);
-  return line.finish(now);
+  let end = now;
+  stage.rests(to).forEach((lean, floe) => {
+    if (!lean.x && !lean.z && !lean.y) return;
+    line.rested(floe, now, lean, SETTLE_S);
+    end = now + SETTLE_S;
+  });
+  return line.finish(end);
 }
 
 /** Out of the water on to the spot at (x, z), feet first: `k` from 0, still swimming, to 1, standing. */

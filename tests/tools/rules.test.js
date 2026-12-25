@@ -8,7 +8,8 @@ import { analyse, RULES } from '../../tools/levels/analyse.js';
 import { checkLevels, faultLines } from '../../tools/levels/check.js';
 import { factsOf } from '../../tools/levels/facts.js';
 import { loadDrafts } from '../../tools/levels/load.js';
-import { play, solved } from '../../tools/levels/play.js';
+import { play, solved, withFewSides } from '../../tools/levels/play.js';
+import { playableDrafts } from '../drafts.js';
 import { rangeOf, roleFaults, roleOf } from '../../tools/levels/roles.js';
 import { SNOWY, THINK, TWIST, USE } from './boards.mjs';
 
@@ -46,8 +47,8 @@ test('rule 2: the plan wins, is a shortest way and names Pip only where it has t
   assert.match(says(THINK.plan.slice(0, 2)), /does not win/);
   assert.match(says([]), /does not win/);
   // Pip is named on a move that either side would win
-  const named = USE.plan.map((move) => ({ pip: 'right', ...move }));
-  assert.match(textsOf({ ...USE, plan: named }, 'plan'), /names Pip's side, but either side wins/);
+  const named = THINK.plan.map((move) => ({ pip: 'right', ...move }));
+  assert.match(says(named), /names Pip's side, but either side wins/);
   // nobody can win this one
   assert.match(textsOf({ ...USE, rows: ['r...', '....', 'y...', '....', '...r'], plan: [] }, 'plan'), /cannot be won/);
 });
@@ -95,7 +96,7 @@ test('rule 7: each hat fits in rows of three, and a hole has one too many', () =
 test('rule 8: not too alike, also mirrored and with other hats', () => {
   const hats = { r: 'y', y: 'b', b: 'g', g: 'r', '.': '.' };
   const turned = {
-    ...USE, id: 22, place: 'slide', pip: 'left', plan: [{ a: 14, b: 15, pip: 'left' }, { a: 9, b: 10 }],
+    ...USE, id: 22, place: 'slide', pip: 'right', plan: [{ a: 0, b: 1, pip: 'right' }, { a: 10, b: 11, pip: 'right' }],
     rows: USE.rows.map((row) => [...row].reverse().map((letter) => hats[letter]).join('')),
   };
   assert.ok(refusedBy(turned, [USE]).has('alike'), faultLines(checkLevels([USE, turned])).join('\n'));
@@ -141,11 +142,13 @@ function reference(level) {
     chain = Math.max(chain, next.film.length / 2);
     state = next.s;
   }
-  return { swaps: study.len, wins: study.see[1], wins2: study.see[2], dead: study.dead, positions: study.states, chain };
+  return { swaps: study.len < 99 ? study.len : null, wins: study.see[1], wins2: study.see[2], dead: study.dead, positions: study.states, chain };
 }
 
 test('the simulated player gets the numbers of the reference exactly', () => {
-  for (const level of [...TEN, ...EXAMPLES, ...loadDrafts()]) {
+  // a draft that today's rule cannot win has no plan, and no number of swaps in either
+  const can = new Map(playableDrafts().map((level) => [level.id, level]));
+  for (const level of [...TEN, ...EXAMPLES, ...loadDrafts().map((one) => can.get(one.id) ?? { ...one, plan: [] })]) {
     const mine = factsOf(level, solved(level));
     for (const [name, value] of Object.entries(reference(level))) {
       assert.ok(Math.abs(mine[name] - value) < 1e-12, `level ${level.id}: ${name} is ${mine[name]}, the reference says ${value}`);
@@ -154,7 +157,10 @@ test('the simulated player gets the numbers of the reference exactly', () => {
 });
 
 test('the plans of the drafts still win with Pip named only where it matters', () => {
-  assert.deepEqual(loadDrafts().filter((level) => !play(level, level.plan).won).map((level) => level.id), []);
+  // those that today's rule can win: the drafts were made for the rule of the first version
+  const can = playableDrafts();
+  assert.ok(can.length > 100, `${can.length}`);
+  assert.deepEqual(can.filter((level) => !play(level, withFewSides(level, level.plan)).won).map((level) => level.id), []);
 });
 
 test('200 levels are checked in under a minute', () => {

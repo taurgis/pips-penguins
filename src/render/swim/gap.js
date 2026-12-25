@@ -79,9 +79,13 @@ export function toBox(body, box, enough = 1) {
 /**
  * A body seen from a floe that leans, so that the ice can be taken as flat. The floe turns about its
  * middle, at `[middle, 0, 0]`, in Three's order XYZ.
- * @param {Body} body @param {{ x: number, z: number }} lean @param {number} middle @returns {Body}
+ * @param {Body} raw @param {import('../../contracts.js').Lean} lean @param {number} middle @returns {Body}
  */
-export function unlean(body, lean, middle) {
+export function unlean(raw, lean, middle) {
+  const down = lean.y ?? 0;
+  const lower = (/** @type {[number, number, number, number]} */ [x, y, z, r]) =>
+    /** @type {[number, number, number, number]} */ ([x, y - down, z, r]);
+  const body = down ? { balls: raw.balls.map(lower), mid: /** @type {Body['mid']} */ ([raw.mid[0], raw.mid[1] - down, raw.mid[2]]), reach: raw.reach } : raw;
   if (!lean.x && !lean.z) return body;
   const [cx, sx, cz, sz] = [Math.cos(lean.x), Math.sin(lean.x), Math.cos(lean.z), Math.sin(lean.z)];
   // the inverse of the turn: its rows are the columns

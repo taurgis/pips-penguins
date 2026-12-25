@@ -4,6 +4,7 @@
  *   npm run clip            every level and the reference, also in calm motion and with the near lane
  *                           of a phone, fifty boards of every size, and only swimming
  *   npm run clip 11-20      these levels of src/levels/
+ *   npm run clip -- --shard=1/3   the first of three parts of the work: GitHub runs them side by side
  *
  * Runs in as many processes as there are processors. It fails when anything comes to 0 or less.
  */
@@ -42,8 +43,11 @@ if (!isMainThread) {
     });
   });
 } else {
-  const [from, to = from] = (process.argv[2] ?? '').split('-').map(Number);
-  const jobs = from
+  const args = process.argv.slice(2);
+  // `--shard=2/3`: every third job from the second on
+  const [part, parts] = (args.find((arg) => arg.startsWith('--shard='))?.slice(8) ?? '1/1').split('/').map(Number);
+  const [from, to = from] = (args.find((arg) => !arg.startsWith('--')) ?? '').split('-').map(Number);
+  const all = from
     ? LEVELS.filter((level) => level.id >= from && level.id <= to).flatMap((level) => [
       { name: `level ${level.id}`, level }, { name: `near ${level.id}`, level, options: { near: true } },
     ])
@@ -60,6 +64,8 @@ if (!isMainThread) {
       ...SIZES.map((swim, index) => ({ swim, index, options: { near: true } })),
     ];
 
+  const jobs = all.filter((_, i) => i % parts === part - 1);
+  if (!jobs.length) throw new Error(`nothing to do in part ${part} of ${parts}`);
   const results = [];
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(cpus().length, jobs.length) }, () => new Promise((done, fail) => {

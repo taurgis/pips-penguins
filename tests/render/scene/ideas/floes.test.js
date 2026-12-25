@@ -45,7 +45,9 @@ test('the left floe leans first, the right one a moment later, and both are hear
   const tips = plan.cues.filter((one) => one.cue === 'tip');
   assert.ok(tips.length >= 2);
   assert.ok(Math.abs(tips[1].t - tips[0].t - AFTER_S) < 1e-9);
-  const lean = (floe, t) => Math.abs(plan.leanAt(floe, t).z) + Math.abs(plan.leanAt(floe, t).x);
+  // how far a floe has moved from how it lay before the swap
+  const rests = stage.rests(turn.before);
+  const lean = (floe, t) => Math.abs(plan.leanAt(floe, t).z - rests[floe].z) + Math.abs(plan.leanAt(floe, t).x - rests[floe].x);
   const at = tips[0].t + AFTER_S * 0.9;
   assert.ok(lean(0, at) > 0.02 && lean(1, at) === 0, `${lean(0, at)} and ${lean(1, at)}`);
   assert.ok(lean(1, tips[1].t + 0.15) > 0.02);

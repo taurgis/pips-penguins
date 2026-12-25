@@ -52,7 +52,7 @@ test('an idea adds its own words, and they come before the common ones', () => {
   };
   const words = createWords([idea]);
   const level = { ...EXAMPLES.find((one) => one.pip), lesson: { idea: 'pip' } };
-  const turn = /** @type {any} */ ({ links: [{ rows: [[0, 1, 2]], tips: [null], held: ['pip'] }] });
+  const turn = /** @type {any} */ ({ links: [{ rows: [[0, 1, 2]], tips: [null], held: ['pip'], slides: [] }] });
   setLocale('en');
   assert.equal(words.ideaOf(level), 'pip');
   assert.equal(t(words.lesson(level, 'say').key), 'I hold this side down!');
@@ -66,7 +66,7 @@ test('an idea adds its own words, and they come before the common ones', () => {
 
 test('two rows or more at once are counted out', () => {
   const words = createWords([]);
-  const turn = (count) => /** @type {any} */ ({ links: [{ rows: Array.from({ length: count }, () => [0]), tips: [null], held: [null] }] });
+  const turn = (count) => /** @type {any} */ ({ links: [{ rows: Array.from({ length: count }, () => [0]), tips: [null], held: [null], slides: [] }] });
   const key = (count) => words.remark(LEVELS[4], turn(count), () => true)?.key;
   assert.equal(key(1), undefined);
   assert.deepEqual([2, 3, 4, 7].map(key), ['rows2', 'rows3', 'rows4', 'rowsMore'].map((one) => `coach.while.${one}`));

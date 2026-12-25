@@ -67,8 +67,12 @@ export const key = (name) => `[data-key="${name}"]`;
 /** The numbers of the levels that are solved, as the game stored them. */
 export const solved = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-penguins.v1')).data.solved);
 
-/** The level is on the screen and nothing moves. */
-export const arrived = (page, id) => page.waitForFunction((level) => window.__pip.level() === level && !window.__pip.busy(), id);
+/**
+ * The level is on the screen and nothing moves. A long chain lasts twelve seconds, and a runner that draws
+ * without a graphics card can take more than twice that: the limit only catches a board that hangs.
+ */
+export const arrived = (page, id) => page.waitForFunction(
+  (level) => window.__pip.level() === level && !window.__pip.busy(), id, { timeout: 90_000 });
 
 /** Where a spot is on the screen, with nothing in front of it. */
 async function spotAt(page, spot) {

@@ -14,14 +14,14 @@ test('in the level that brings it he says that it is far too heavy', async () =>
   assert.equal(at.said(), 'That one is far too heavy!');
 });
 
-test('a tap that cannot move it, and a side that stays down, have their own words', () => {
+test('a tap that cannot move it, and a side that it takes down, have their own words', () => {
   assert.deepEqual(elephant.refused('elephant', eighty), { key: 'heavy' });
   assert.equal(elephant.refused('block', eighty), null);
-  const turn = (held) => /** @type {any} */ ({ links: [{ held: ['middle'] }, { held }] });
-  assert.deepEqual(elephant.turned(turn(['elephant']), eighty), { key: 'held' });
-  assert.equal(elephant.turned(turn([null]), eighty), null);
+  const turn = (pulled) => /** @type {any} */ ({ links: [{ pulled: [false] }, { pulled }] });
+  assert.deepEqual(elephant.turned(turn([true]), eighty), { key: 'pulls' });
+  assert.equal(elephant.turned(turn([false]), eighty), null);
   for (const texts of Object.values(elephant.messages)) {
-    assert.deepEqual(Object.keys(texts).sort(), ['heavy', 'held', 'say', 'win']);
+    assert.deepEqual(Object.keys(texts).sort(), ['heavy', 'pulls', 'say', 'win']);
     for (const line of Object.values(texts)) assert.ok(line.split(' ').length <= 6, line);
   }
 });

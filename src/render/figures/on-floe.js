@@ -32,7 +32,7 @@ export function createSpots(level) {
   function at(out, n, x, z, leans, sx = 1, sy = 1, sz = 1) {
     const { middle } = floes[n];
     const tip = leans?.[n];
-    floe.compose(place.set(middle, 0, 0), turn.setFromEuler(lean.set(tip?.x ?? 0, 0, tip?.z ?? 0)), ONE);
+    floe.compose(place.set(middle, tip?.y ?? 0, 0), turn.setFromEuler(lean.set(tip?.x ?? 0, 0, tip?.z ?? 0)), ONE);
     local.compose(place.set(x - middle, 0, z), still, size.set(sx, sy, sz));
     return out.multiplyMatrices(floe, local);
   }
@@ -40,7 +40,7 @@ export function createSpots(level) {
   return {
     floeOf,
     /**
-     * @param {Matrix4} out @param {number} spot @param {{ x: number, z: number }[]} [leans]
+     * @param {Matrix4} out @param {number} spot @param {import('../../contracts.js').Lean[]} [leans]
      * @param {number} [sx] @param {number} [sy] @param {number} [sz]
      */
     matrix(out, spot, leans, sx, sy, sz) {

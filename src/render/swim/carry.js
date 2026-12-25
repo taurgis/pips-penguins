@@ -275,11 +275,34 @@ export function carried(stage, grip, calm = false) {
   return all;
 }
 
+/** So high it is free of its floe. */
+const FREE = 0.25;
+
+/** `at`, but not further out from the middle than `under` is once past the outermost spot, at `edge`. */
+function within(/** @type {number} */ at, /** @type {number} */ under, /** @type {number} */ edge, /** @type {number} */ free) {
+  const bound = Math.max(edge, Math.abs(under));
+  return Math.abs(at) > bound ? mix(at, Math.sign(at) * bound, free) : at;
+}
+
 /**
  * A pose on floes that lean. Over the water between two floes it goes from the lean of one into that of the other.
- * @param {Stage} stage @param {Pose} pose @param {{ x: number, z: number }[]} leans @returns {Pose}
+ * @param {Stage} stage @param {Pose} pose @param {import('../../contracts.js').Lean[]} leans @returns {Pose}
  */
 export function lay(stage, pose, leans) {
+  if (pose.how === 'held' && pose.y > 0) {
+    // one that is lifted hangs in the finger: it does not go down with a floe that sinks under it, and does
+    // not swing out over the edge with it, into Pip
+    const along = lay(stage, { ...pose, how: 'stand' }, leans);
+    const under = lay(stage, { ...pose, how: 'stand', y: 0 }, leans);
+    const free = clamp(pose.y / FREE);
+    const { middle, half } = stage.plan.floes.reduce((a, b) => (Math.abs(under.x - b.middle) < Math.abs(under.x - a.middle) ? b : a));
+    return {
+      ...along, how: 'held',
+      x: middle + within(along.x - middle, under.x - middle, half - COLUMN / 2, free),
+      z: within(along.z, under.z, stage.plan.half[1] - ROW / 2, free),
+      y: along.y + Math.max(0, pose.y - along.y) * free,
+    };
+  }
   const { floes } = stage.plan;
   if (floes.length === 1) return onFloe(pose, leans[0], floes[0].middle);
   // 0 at the last spot of the left floe, 1 at the first of the right one

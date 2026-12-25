@@ -41,12 +41,29 @@ test('levels 1 and 2: the first swap that is possible wins', () => {
   }
 });
 
-test('level 3: it leans three times, never twice in a row to one side, and no position is dead', () => {
+/** Which way a floe went down, against how many stood on each side of the middle after that dive. */
+function downhill(one, turns) {
+  const width = one.rows[0].length;
+  return turns.flatMap((turn) => {
+    let spots = turn.before.spots.slice();
+    [spots[turn.move.a], spots[turn.move.b]] = [spots[turn.move.b], spots[turn.move.a]];
+    return turn.links.map((link) => {
+      let more = 0;
+      spots.forEach((id, spot) => {
+        if (id !== null && !link.out.some((diver) => diver.spot === spot)) more += Math.sign((spot % width) - (width - 1) / 2);
+      });
+      spots = link.state.spots;
+      return { tip: link.tips[0], more, slid: link.slides.length, middle: link.out.reduce((sum, diver) => sum + Math.sign((diver.spot % width) - (width - 1) / 2), 0) === 0 };
+    });
+  });
+}
+
+test('level 3: every slide goes to the side where more stand, and no position is dead', () => {
   const { turns, won } = play(level(3), level(3).plan);
   assert.ok(won);
-  const tips = turns.flatMap((turn) => turn.links.flatMap((link) => link.tips)).filter(Boolean);
-  assert.equal(tips.length, 3);
-  tips.slice(1).forEach((tip, i) => assert.notEqual(tip, tips[i]));
+  const slides = downhill(level(3), turns).filter((step) => step.slid);
+  assert.equal(slides.length, 2);
+  for (const { tip, more } of slides) assert.equal(tip, more > 0 ? 'right' : 'left');
   const { study, all } = positions(level(3));
   for (const state of all) assert.equal(study.hopeless(state), false);
 });
@@ -66,18 +83,15 @@ test('level 4: it can become hopeless, and one step back after that swap can alw
   }
 });
 
-test('level 7: a dive leaves the floe level, and without that it takes more swaps', () => {
+test('level 7: after a jump from the middle the heavy side still goes down, in every way of winning', () => {
   const { turns, won } = play(level(7), level(7).plan);
   assert.ok(won);
-  assert.ok(turns.some((turn) => turn.links.some((link) => link.tips.every((tip) => tip === null))));
-  // no way of the same length in which every dive leans the floe
-  const leaning = (state, left) => {
-    if (!left) return false;
-    return moves(level(7), state).some((move) => {
-      const turn = act(level(7), state, move);
-      if (turn.links.some((link) => link.tips.every((tip) => tip === null))) return false;
-      return turn.won || leaning(turn.state, left - 1);
-    });
-  };
-  assert.equal(leaning(start(level(7)), level(7).plan.length), false);
+  const first = downhill(level(7), turns)[0];
+  assert.ok(first.middle && first.slid && first.tip === (first.more > 0 ? 'right' : 'left'));
+  // the first swap that wins always takes its jumpers from the middle
+  const study = solved(level(7));
+  for (const move of moves(level(7), start(level(7)))) {
+    const turn = act(level(7), start(level(7)), move);
+    if (!study.hopeless(turn.state)) assert.ok(downhill(level(7), [turn])[0].middle, `${move.a}-${move.b}`);
+  }
 });

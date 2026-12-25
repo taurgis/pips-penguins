@@ -6,6 +6,7 @@
 import { onFloe } from '../swim/pose.js';
 import { FLAT, onLean, paint } from './picture.js';
 import { clamp01 } from './motion.js';
+import { wash } from './wash.js';
 
 /** @typedef {import('./picture.js').Picture} Picture */
 /** @typedef {import('../../contracts.js').Pose} Pose */
@@ -21,7 +22,7 @@ const DEEP = 1.4;
 /**
  * What moves: the first moments while its plan is worked out, then the plan (`turning.js`).
  * @typedef {{ done: boolean, update: (dt: number, clock: number) => unknown,
- *             sample: (clock: number) => { poses: Map<number, Pose|null>, leans: { x: number, z: number }[], ice: number[] },
+ *             sample: (clock: number) => { poses: Map<number, Pose|null>, leans: import('../../contracts.js').Lean[], ice: number[] },
  *             finish: () => void }} Moving
  */
 
@@ -34,7 +35,7 @@ const DEEP = 1.4;
  *             swim: ReturnType<typeof import('../swim/pool.js').createSwim> | null,
  *             state: import('../../contracts.js').State | null,
  *             turning: Moving | null,
- *             carry: { t: number, leans: { x: number, z: number }[] } | null,
+ *             carry: { t: number, leans: import('../../contracts.js').Lean[] } | null,
  *             picture: Picture | null, clock: number, calm: boolean, gaze: number }} Now
  */
 
@@ -48,7 +49,7 @@ export function createFrame(now, { hold, fingers, help, teach, targets, cast, th
     const { stage, turning, carry, clock } = now;
     const sample = turning.sample(clock);
     const poses = new Map(sample.poses);
-    const leans = sample.leans.map((lean) => ({ x: lean.x, z: lean.z }));
+    const leans = sample.leans.map((lean) => ({ x: lean.x, z: lean.z, y: lean.y ?? 0 }));
     const fade = carry ? 1 - clamp01((clock - carry.t) / CARRY_S) : 0;
     if (fade > 0) {
       const more = carry.leans.map((lean) => ({ x: lean.x * fade, z: lean.z * fade }));
@@ -115,6 +116,17 @@ export function createFrame(now, { hold, fingers, help, teach, targets, cast, th
     water.under(under);
   }
 
+  /** The floes lie on the water as the picture says, with the water that runs over a low edge. */
+  function float() {
+    const { stage, picture, clock, calm } = now;
+    front()?.floes.forEach((floe, i) => {
+      const lean = picture.leans[i] ?? FLAT;
+      floe.position.y = lean.y ?? 0;
+      floe.rotation.set(lean.x, 0, lean.z);
+      wash(floe, { plan: stage.plan, floe: i, lean, clock, calm });
+    });
+  }
+
   return function compose() {
     const { level, stage, swim, state, turning, calm, clock } = now;
     if (!level || !stage || !state) return;
@@ -128,7 +140,7 @@ export function createFrame(now, { hold, fingers, help, teach, targets, cast, th
     tumbles.show(now.picture, clock);
     things.dress(now.picture, state, level);
     cast.write(now.picture);
-    front()?.floes.forEach((floe, i) => floe.rotation.set(now.picture.leans[i]?.x ?? 0, 0, now.picture.leans[i]?.z ?? 0));
+    float();
     cast.marks?.set(signs());
     shadows();
   };

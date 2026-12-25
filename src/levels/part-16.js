@@ -21,20 +21,20 @@ export const LEVELS = [
     plan: [{ a: 16, b: 17 }, { a: 13, b: 14 }],
   },
 
-  // A chessboard and a wreath with snow in it: both floes, then each alone, then both again.
+  // A chessboard and a wreath with snow in it: one floe, then both, then the other, and both again.
   { id: 153, place: 'storm', role: 'twist', dots: 2,
-    rows: ['b.r.r.', '.b.g.r', 'r.rr.g', '.b..g.'],
+    rows: ['b.b.b.', '.b.y.r', 'b.yr.y', '.b..r.'],
     floor: ['......', '....~.', '......', '.....~'],
     floes: 2,
-    plan: [{ a: 12, b: 13 }, { a: 10, b: 11 }, { a: 12, b: 18 }, { a: 4, b: 10 }],
+    plan: [{ a: 12, b: 13 }, { a: 3, b: 4 }, { a: 16, b: 17 }, { a: 10, b: 16 }],
   },
 
-  // Two wreaths with snow to stop in: one first swap is wrong.
+  // Two wreaths with snow to stop in: not every first swap is right.
   { id: 154, place: 'storm', role: 'choice', dots: 2,
-    rows: ['.r..b.', 'g.rr.b', 'g.yy.y', '.g..b.'],
-    floor: ['......', '.~....', '......', '~.....'],
+    rows: ['..yyb.', 'y....b', '.bb.bb', '.yb...', 'b.y.by'],
+    floor: ['.....~', '.~....', '......', '......', '......'],
     floes: 2,
-    plan: [{ a: 1, b: 7 }, { a: 14, b: 15 }, { a: 17, b: 23 }],
+    plan: [{ a: 4, b: 5 }, { a: 20, b: 26 }, { a: 1, b: 7 }, { a: 21, b: 27 }],
   },
 
   // The letters H and X, with a frozen friend in the middle of the H: a rest with a chain.
@@ -44,26 +44,26 @@ export const LEVELS = [
     plan: [{ a: 12, b: 13 }, { a: 4, b: 5 }, { a: 2, b: 3 }],
   },
 
-  // A heart and a ring: Pip holds the floe he stands at, so he has to go over to the other one.
+  // A heart and a ring: Pip walks over and holds the floe he stands at.
   { id: 156, place: 'storm', role: 'think', dots: 2,
-    rows: ['b.b.g.', 'bygb.y', 'ygyb.y', '.b..y.'],
+    rows: ['g.y.y.', 'gyrr.r', 'rgrr.y', '.y..y.'],
     floes: 2,
     pip: 'right',
-    plan: [{ a: 7, b: 13 }, { a: 2, b: 3, pip: 'left' }, { a: 3, b: 9 }, { a: 12, b: 18 }],
+    plan: [{ a: 10, b: 11 }, { a: 12, b: 13, pip: 'right' }, { a: 5, b: 11, pip: 'left' }, { a: 14, b: 20 }],
   },
 
   // Three lines of friends with the water between them: two of the three swaps go over the water.
   { id: 157, place: 'storm', role: 'think', dots: 2,
-    rows: ['bb..by', '.rryr.', 'yy..yy'],
+    rows: ['gb..bb', '.gyyb.', 'gb..yb'],
     floes: 2,
-    plan: [{ a: 9, b: 10 }, { a: 2, b: 3 }, { a: 14, b: 15 }],
+    plan: [{ a: 10, b: 16 }, { a: 2, b: 3 }, { a: 14, b: 15 }],
   },
 
   // A winding path and a stair: the hat for everybody sits in the path, and only two other hats.
   { id: 158, place: 'storm', role: 'think', dots: 2,
-    rows: ['b*g..g', '..b..b', 'g...bb', 'gbbgbg'],
+    rows: ['y*b..y', '..y..b', 'b...yy', 'byybby'],
     floes: 2,
-    plan: [{ a: 2, b: 8 }, { a: 22, b: 23 }, { a: 15, b: 21 }, { a: 5, b: 11 }],
+    plan: [{ a: 2, b: 8 }, { a: 5, b: 11 }, { a: 15, b: 21 }, { a: 3, b: 9 }],
   },
 
   // A snowman and a crown: the hardest of this part, where Pip goes over after two swaps.
@@ -76,8 +76,8 @@ export const LEVELS = [
 
   // Two big hearts full of friends: the feast, with eighteen penguins and four hats.
   { id: 160, place: 'storm', role: 'feast', dots: 1,
-    rows: ['r.gy.b', 'rbgygb', 'brybgg', '.g..b.'],
+    rows: ['r.rg.b', 'ygygrb', 'yrrbry', '.y..y.'],
     floes: 2,
-    plan: [{ a: 12, b: 13 }, { a: 14, b: 15 }, { a: 14, b: 20 }, { a: 17, b: 23 }],
+    plan: [{ a: 15, b: 16 }, { a: 16, b: 17 }, { a: 8, b: 9 }, { a: 3, b: 9 }],
   },
 ];

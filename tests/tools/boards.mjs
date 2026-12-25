@@ -3,8 +3,8 @@
 /** @type {import('../../src/contracts.js').Level} */
 export const USE = {
   id: 12, place: 'floe', role: 'use', dots: 1,
-  rows: ['r.yr', 'ryr.', 'ybrr', 'b...', '.b..'], pip: 'right',
-  plan: [{ a: 12, b: 13, pip: 'right' }, { a: 9, b: 10 }],
+  rows: ['r.yr', 'ryr.', 'ybrr', 'b...', '.b..'], pip: 'left',
+  plan: [{ a: 2, b: 3, pip: 'left' }, { a: 8, b: 9, pip: 'left' }],
 };
 /** @type {import('../../src/contracts.js').Level} */
 export const TWIST = {
@@ -15,13 +15,13 @@ export const TWIST = {
 /** @type {import('../../src/contracts.js').Level} */
 export const THINK = {
   id: 16, place: 'floe', role: 'think', dots: 2,
-  rows: ['.yygy', 'gbg..', 'y.yyb', 'gg.gb', '.....'],
-  floor: ['.....', '.....', '.....', '.....', '....x'], pip: 'left',
-  plan: [{ a: 17, b: 18, pip: 'right' }, { a: 8, b: 9, pip: 'left' }, { a: 2, b: 7, pip: 'right' }],
+  rows: ['.b.', 'rrb', 'rr.', '..b', 'rr.'],
+  floor: ['...', '...', '...', '...', '..x'], pip: 'left',
+  plan: [{ a: 9, b: 12, pip: 'left' }, { a: 10, b: 13, pip: 'right' }, { a: 8, b: 11 }],
 };
 /** @type {import('../../src/contracts.js').Level} */
 export const SNOWY = {
   id: 21, place: 'slide', role: 'show', dots: 1,
-  rows: ['..r.', '...b', 'rbbr'], floor: ['.~..', '....', '....'],
-  plan: [{ a: 7, b: 11 }, { a: 0, b: 1 }],
+  rows: ['.y..', 'r.ry', '.ry.'], floor: ['....', '....', '~.~.'],
+  plan: [{ a: 5, b: 9 }, { a: 10, b: 11 }],
 };

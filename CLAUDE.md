@@ -4,7 +4,7 @@ The game is built: the packages of `docs/plan.md` are done, and that plan and `d
 
 ## The game in four lines
 - Penguins with hats stand on an ice floe. Swap two neighbours, only when that makes a row of three equal hats. Those dive into the sea.
-- The side where they jumped comes up, and everybody else slides to the other side. From the middle column: the floe stays level.
+- Then the heavier side sinks and everybody slides to it: weight times distance from the middle, as on a seesaw. Both sides as heavy: the side they jumped from comes up, or the floe stays level.
 - That can make a new row, and so on. Nothing is refilled, nothing is luck.
 - Everybody in the sea: solved. The exact rules are in `docs/design.md` section 3; `docs/reference/rules/` is a tested reference.
 

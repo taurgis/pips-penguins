@@ -76,10 +76,14 @@ jobs:
       - run: npm run build
       - run: node --import ./tests/helpers/register.mjs --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.e2e.mjs
 
-  # Nobody passes through anybody: measured for every level (npm run clip).
+  # Nobody passes through anybody: measured for every level (npm run clip), in three parts side by side.
   clip:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -87,7 +91,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run clip
+      - run: npm run clip -- --shard=${{ matrix.shard }}/3
 
   deploy:
     needs: [checks, e2e, clip]

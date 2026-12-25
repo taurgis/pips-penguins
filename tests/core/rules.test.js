@@ -110,21 +110,38 @@ test('a position is its hats and its ice, not who is who and not where Pip stand
   assert.notEqual(keyOf(one, { ...state, ice: [] }), keyOf(one, state));
 });
 
+test('the heavier side sinks, and with both as heavy the side they jumped from comes up', () => {
+  const tips = (rows, out, more) => {
+    const one = level(rows, more);
+    const { tips: [tip], held: [held], pulled: [pulled] } = tipOf(one, start(one), out);
+    return [tip, held, pulled];
+  };
+  assert.deepEqual(tips(['rr.r'], [0]), ['left', null, false]);
+  assert.deepEqual(tips(['r..r'], [3]), ['left', null, false]);
+  assert.deepEqual(tips(['r..r'], [0]), ['right', null, false]);
+  assert.deepEqual(tips(['r..r'], [1, 2]), [null, 'even', false]);
+  // a middle jump moves it too
+  assert.deepEqual(tips(['r.r.r'], [2]), [null, 'even', false]);
+  assert.deepEqual(tips(['r.rrr'], [2]), ['right', null, false]);
+  // a sea elephant weighs as much as six, a basket nothing
+  assert.deepEqual(tips(['E.rrrrr'], [3]), ['left', null, true]);
+  assert.deepEqual(tips(['FFr..r.r'], [0]), ['right', null, false]);
+});
+
 test('the lean and the slide can be asked for by themselves', () => {
   const one = level(['...r', '....', '....'], { four: true });
-  assert.deepEqual(tipOf(one, start(one), [0, 1, 2]), { tips: ['front'], held: [null] });
-  assert.deepEqual(tipOf(one, start(one), [1, 9, 4]), { tips: ['right'], held: [null] });
-  assert.deepEqual(tipOf(one, start(one), [5, 6]), { tips: [null], held: ['middle'] });
+  // as much to the right as to the back: the jump agrees with neither, so across
+  assert.deepEqual(tipOf(one, start(one), [0, 1, 2]).tips, ['right']);
   const slid = slideAll(one, start(one), ['front']);
   assert.deepEqual(slid.slides, [{ id: 0, from: 3, to: 11, gone: false, floe: 0 }]);
   assert.equal(slid.state.spots[11], 0);
 });
 
-test('a sea elephant holds its side, and with two floes Pip holds only the floe he stands at', () => {
+test('a sea elephant takes its side down, and with two floes Pip holds only the floe he stands at', () => {
   const heavy = level(['E....', '.....', '.....']);
-  assert.deepEqual(tipOf(heavy, start(heavy), [1, 6, 11]), { tips: [null], held: ['elephant'] });
-  assert.deepEqual(tipOf(heavy, start(heavy), [3, 8, 13]), { tips: ['left'], held: [null] });
+  assert.deepEqual(tipOf(heavy, start(heavy), [1, 6, 11]), { tips: ['left'], held: [null], pulled: [true] });
+  assert.deepEqual(tipOf(heavy, start(heavy), [3, 8, 13]), { tips: ['left'], held: [null], pulled: [true] });
   const two = level(['......', '......'], { floes: 2, pip: 'left' });
-  assert.deepEqual(tipOf(two, start(two), [0, 6]), { tips: [null, null], held: ['pip', null] });
-  assert.deepEqual(tipOf(two, start(two), [3, 9]), { tips: [null, 'right'], held: [null, null] });
+  assert.deepEqual(tipOf(two, start(two), [0, 6]), { tips: [null, null], held: ['pip', null], pulled: [false, false] });
+  assert.deepEqual(tipOf(two, start(two), [3, 9]), { tips: [null, 'right'], held: [null, null], pulled: [false, false] });
 });

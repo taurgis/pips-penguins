@@ -22,7 +22,7 @@ function positions(turn) {
   const swapped = turn.before.spots.slice();
   const { a, b } = turn.move;
   [swapped[a], swapped[b]] = [swapped[b], swapped[a]];
-  return [swapped, ...turn.links.map((link) => link.state.spots)];
+  return [{ ...turn.before, spots: swapped }, ...turn.links.map((link) => link.state)];
 }
 
 test('after every link of every plan everybody is where the state says', async () => {
@@ -39,12 +39,12 @@ test('after every link of every plan everybody is where the state says', async (
       await playOut(board, turn, (cue) => {
         // A row starts when the floe is level again and everybody has slid.
         if (cue !== 'row') return;
-        standsAs(stage, board.picture, expected[row], `level ${level.id}, before row ${row + 1}`, 0.06);
+        standsAs(stage, board.picture, expected[row], `level ${level.id}, before row ${row + 1}`, 0.06, row ? expected[row] : turn.before);
         row += 1;
       });
       assert.equal(row, turn.links.length, `level ${level.id}: every row is heard`);
       run(board, 0.1);
-      standsAs(stage, board.picture, turn.state.spots, `level ${level.id}, after ${move.a}-${move.b}`);
+      standsAs(stage, board.picture, turn.state, `level ${level.id}, after ${move.a}-${move.b}`);
     }
     board.dispose();
   }
@@ -66,9 +66,9 @@ test('a finger that lands at any moment finds everybody where the state says', a
       board.finish();
       await ended;
       assert.ok(done);
-      standsAs(stage, board.picture, turn.state.spots, `level ${level.id}, finger after ${when.toFixed(2)} s`);
+      standsAs(stage, board.picture, turn.state, `level ${level.id}, finger after ${when.toFixed(2)} s`);
       run(board, 0.5);
-      standsAs(stage, board.picture, turn.state.spots, `level ${level.id}, a while after that finger`);
+      standsAs(stage, board.picture, turn.state, `level ${level.id}, a while after that finger`);
     }
     board.dispose();
   }
@@ -91,13 +91,13 @@ test('ten random ways through every level, with a finger now and then and steps 
         run(board, rnd() < 0.3 ? 6 : rnd() * 1.5, 1 / 20);
       }
       board.finish();
-      standsAs(stage, board.picture, session.state.spots, `level ${level.id}, way ${way}`);
+      standsAs(stage, board.picture, session.state, `level ${level.id}, way ${way}`);
       if (rnd() < 0.5) session.undo();
       else session.again();
       board.show(session.state);
       run(board, rnd() < 0.5 ? 0.2 : 4, 1 / 20);
       board.finish();
-      standsAs(stage, board.picture, session.state.spots, `level ${level.id}, back after way ${way}`);
+      standsAs(stage, board.picture, session.state, `level ${level.id}, back after way ${way}`);
     }
     board.dispose();
   }

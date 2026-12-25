@@ -7,20 +7,20 @@
 
 /** @type {import('../contracts.js').Level[]} */
 export const LEVELS = [
-  // Two chessboards, one with drifts of snow down its middle: the first slide ends in the snow.
+  // Two little floes, one with a heap of snow: the first slide ends in it.
   { id: 161, place: 'storm', role: 'show', dots: 1,
-    rows: ['g.gb.g', '.b..b.', 'b.gg.b', '.b..g.'],
-    floor: ['.~....', '......', '.~....', '......'],
+    rows: ['yy..yr', '..ggr.', '.g.r..'],
+    floor: ['......', '......', '....~.'],
     floes: 2,
-    plan: [{ a: 16, b: 22 }, { a: 4, b: 5 }, { a: 2, b: 3 }],
+    plan: [{ a: 7, b: 13 }, { a: 16, b: 17 }, { a: 2, b: 3 }],
   },
 
   // A snowflake with snow to stop in: every swap tips the floe to the front or the back.
   { id: 162, place: 'storm', role: 'use', dots: 1,
-    rows: ['..r..', '.ybb.', 'br.yb', '.bbr.', '..y..'],
+    rows: ['..y..', '.gyr.', 'bb.yr', '.rbg.', '..g..'],
     floor: ['.....', '.....', '.....', '~....', '.~...'],
     four: true,
-    plan: [{ a: 9, b: 14 }, { a: 16, b: 21 }, { a: 2, b: 7 }],
+    plan: [{ a: 12, b: 13 }, { a: 16, b: 21 }, { a: 21, b: 22 }],
   },
 
   // A diamond on one floe and a cross on the other, with the hat for everybody at its foot.
@@ -30,42 +30,44 @@ export const LEVELS = [
     plan: [{ a: 6, b: 7 }, { a: 8, b: 9 }],
   },
 
-  // The fish basket in a ring of friends: it has to end on the right, and Pip walks there last.
+  // The fish basket has to end on the left, and Pip walks over for the last jump.
   { id: 164, place: 'storm', role: 'choice', dots: 2,
-    rows: ['.rry.', 'r...b', 'y.F.b', '.y.b.'],
-    pip: 'left',
-    goal: 'right',
-    plan: [{ a: 0, b: 5, pip: 'left' }, { a: 18, b: 19, pip: 'left' }, { a: 0, b: 5, pip: 'right' }],
+    rows: ['...by.', '.y..gF', '...bgy', '...b.g'],
+    floor: ['.....x', '......', '......', 'x.....'],
+    pip: 'right',
+    goal: 'left',
+    plan: [{ a: 3, b: 9 }, { a: 22, b: 23, pip: 'right' }, { a: 16, b: 17, pip: 'left' }],
   },
 
-  // A woolly hat and a winding path, with two friends frozen: a rest with a long chain.
+  // A woolly hat and a winding path, with a friend frozen: a rest with a long chain.
   { id: 165, place: 'storm', role: 'breather', dots: 1,
-    rows: ['.b.bBg', '.y.g..', 'ybb..G', 'g.ybgg'],
+    rows: ['.g....', '....y.', 'g.yg.y', 'ggy.Gg', 'y.ggy.'],
     floes: 2,
-    plan: [{ a: 15, b: 21 }, { a: 18, b: 19 }, { a: 20, b: 21 }],
+    plan: [{ a: 19, b: 25 }, { a: 0, b: 6 }, { a: 23, b: 29 }],
   },
 
-  // A doorway and a snowman with an ice block for a foot: the block stops the last slide.
+  // A doorway and a snowman with a block of ice at its foot.
   { id: 166, place: 'storm', role: 'think', dots: 2,
-    rows: ['gyy.g.', 'r.gybg', 'g.r.b.', '...rgb'],
+    rows: ['ryr.y.', 'y.bbry', 'y.b.b.', '...bby'],
     floor: ['......', '......', '...#..', '......'],
     floes: 2,
-    plan: [{ a: 22, b: 23 }, { a: 3, b: 9 }, { a: 6, b: 7 }, { a: 17, b: 23 }, { a: 20, b: 21 }],
+    plan: [{ a: 0, b: 1 }, { a: 9, b: 10 }, { a: 3, b: 9 }, { a: 17, b: 23 }, { a: 20, b: 21 }],
   },
 
-  // A wheel of penguins round a hole: one has no two friends, and the floe tips four ways.
+  // A wheel of penguins round a hole: one has no two friends, and the floe tips to the front and to both
+  // sides.
   { id: 167, place: 'storm', role: 'think', dots: 2,
-    rows: ['.brb.', 'r.b.r', 'bg.gb', 'g.g.b', '.bgg.'],
+    rows: ['.byg.', 'b.b.r', 'ry.yg', 'r.r.r', '.ryg.'],
     floor: ['.....', '.....', '..o..', '.....', '.....'],
     four: true,
-    plan: [{ a: 17, b: 18 }, { a: 1, b: 6 }, { a: 15, b: 16 }],
+    plan: [{ a: 1, b: 6 }, { a: 17, b: 22 }, { a: 18, b: 19 }],
   },
 
   // A horseshoe of friends round the sleeping sea elephant, as a shelter from the storm.
   { id: 168, place: 'storm', role: 'think', dots: 2,
-    rows: ['ggygy', '....y', '..E.r', 'yyrry'],
+    rows: ['yybyb', '....r', '..E.r', 'ryyby'],
     four: true,
-    plan: [{ a: 14, b: 19 }, { a: 2, b: 3 }, { a: 17, b: 18 }],
+    plan: [{ a: 2, b: 3 }, { a: 18, b: 19 }, { a: 18, b: 19 }, { a: 4, b: 9 }],
   },
 
   // A cross and a cup: the hardest of this part, with the hat for everybody on the cup's rim.
@@ -77,9 +79,9 @@ export const LEVELS = [
 
   // Two fir trees in the snow, full of friends: the feast, with five swaps.
   { id: 170, place: 'storm', role: 'feast', dots: 1,
-    rows: ['.b..g.', 'br..rg', 'rgbgrr', 'rgbbgb'],
+    rows: ['.y..y.', 'gy..gy', 'grrgrg', 'bgybby'],
     floor: ['~.~...', '......', '......', '......'],
     floes: 2,
-    plan: [{ a: 22, b: 23 }, { a: 6, b: 7 }, { a: 14, b: 20 }, { a: 12, b: 18 }, { a: 17, b: 23 }],
+    plan: [{ a: 15, b: 16 }, { a: 17, b: 23 }, { a: 18, b: 19 }, { a: 19, b: 20 }, { a: 12, b: 18 }],
   },
 ];

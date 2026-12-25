@@ -1,11 +1,10 @@
 /**
  * @file The penguin that a finger carries, and what `peek` says about it: it goes along with the finger
  * and its neighbour makes room (`render/swim/carry.js`), a ring lies where it would come down, rings show
- * who would jump and the floe already leans a little. Letting go puts it back, and a swap or a refusal
+ * who would jump and the floe already leans that way. Letting go puts it back, and a swap or a refusal
  * that follows at once goes on from where it was.
  */
 
-import { leanOf, LEAN_HELD } from '../../shared/floe.js';
 import { carried, createGrip, followGoal, landed, landGoal, lay, restGoal, stepCarry } from '../swim/index.js';
 import { toward } from './motion.js';
 
@@ -22,9 +21,16 @@ const LEAN_RATE = 9;
 export function createHold() {
   /** @type {{ grip: Grip, state: State, finger: Finger|null, peek: Peek|null, up: boolean }|null} */
   let held = null;
-  /** The floes as they lean for the finger, and coming back. @type {{ x: number, z: number }[]} */
+  /** The floes as they lean for the finger, and coming back. @type {import('../../contracts.js').Lean[]} */
   let leans = [];
   let still = false;
+  let moving = false;
+  /** How the floes lie for the state that was seen last. */
+  let lain = { state: /** @type {State|null} */ (null), leans: /** @type {import('../../contracts.js').Lean[]} */ ([]) };
+  const rest = (/** @type {Stage} */ stage, /** @type {State} */ state) => {
+    if (lain.state !== state) lain = { state, leans: stage.rests(state) };
+    return lain.leans;
+  };
 
   /** Who would jump, while letting go would do it. @returns {Extract<Peek, { ok: true }>|null} */
   const shows = () => (held?.up && held.finger?.go && held.peek?.ok ? held.peek : null);
@@ -40,10 +46,16 @@ export function createHold() {
     /** A new level. @param {number} floes */
     clear(floes = leans.length) {
       held = null;
-      leans = Array.from({ length: floes }, () => ({ x: 0, z: 0 }));
+      moving = false;
+      lain = { state: null, leans: [] };
+      leans = Array.from({ length: floes }, () => ({ x: 0, z: 0, y: 0 }));
+    },
+    /** The floes lie at once as they do in `state`. @param {Stage} stage @param {State} state */
+    settle(stage, state) {
+      rest(stage, state).forEach((lean, floe) => Object.assign(leans[floe], lean));
     },
     get leans() { return leans; },
-    get busy() { return held !== null || leans.some((lean) => Math.abs(lean.x) + Math.abs(lean.z) > 0.002); },
+    get busy() { return held !== null || moving; },
     /** A finger rests on the penguin there. @param {Stage} stage @param {State} state @param {Spot} spot */
     grab(stage, state, spot) {
       Object.assign(lift(stage, state, spot), { finger: null, peek: null });
@@ -66,20 +78,26 @@ export function createHold() {
     drop() {
       held = null;
     },
-    /** @param {Stage} stage @param {number} dt @param {boolean} calm */
-    update(stage, dt, calm) {
+    /** @param {Stage} stage @param {State} state @param {number} dt @param {boolean} calm */
+    update(stage, state, dt, calm) {
       still = calm;
       if (held) {
-        const { grip, state, finger, up } = held;
-        const goal = !up ? landGoal(stage, state, grip, grip.a) : finger ? followGoal(stage, state, grip, finger) : restGoal();
+        const { grip, state: seen, finger, up } = held;
+        const goal = !up ? landGoal(stage, seen, grip, grip.a) : finger ? followGoal(stage, seen, grip, finger) : restGoal();
         stepCarry(stage, grip, goal, dt, calm);
         if (!up && landed(grip)) held = null;
       }
-      const found = shows();
+      const goals = stage.shown(rest(stage, state), shows());
+      moving = false;
       leans.forEach((lean, floe) => {
-        const goal = found ? leanOf(found.tips[floe], LEAN_HELD, stage.plan.floes[floe].half) : { x: 0, z: 0 };
+        const goal = goals[floe];
+        const height = goal.y ?? 0;
         lean.x = calm ? goal.x : toward(lean.x, goal.x, LEAN_RATE, dt);
+        lean.y = calm ? height : toward(lean.y ?? 0, height, LEAN_RATE, dt);
         lean.z = calm ? goal.z : toward(lean.z, goal.z, LEAN_RATE, dt);
+        // as good as there is there: it may not stop a hair short
+        if (Math.abs(lean.x - goal.x) + Math.abs(lean.z - goal.z) + Math.abs((lean.y ?? 0) - height) > 0.002) moving = true;
+        else Object.assign(lean, { x: goal.x, y: height, z: goal.z });
       });
     },
     /** Who is carried and who makes room, laid over the picture. @param {Stage} stage @param {import('./picture.js').Picture} out */

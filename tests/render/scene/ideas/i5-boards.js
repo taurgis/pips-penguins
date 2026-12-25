@@ -4,7 +4,6 @@
  * by hand. And the games played on them: every frame measured by the gap test.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { EXAMPLES } from '../../../../docs/reference/rules/levels.mjs';
 import { moves, start } from '../../../../src/core/rules.js';
 import { stageOf } from '../../../../src/render/swim/index.js';
@@ -12,8 +11,9 @@ import { createReport, measure } from '../../../../tools/clip/measure.mjs';
 import { random } from '../../../../tools/clip/ways.mjs';
 import { onBoard, playOut, run } from '../fake.js';
 import { standsAs } from '../wrong.js';
+import { playableDrafts } from '../../../drafts.js';
 
-const ALL = JSON.parse(readFileSync(new URL('../../../../docs/reference/level-variety/data/levels200.json', import.meta.url), 'utf8'));
+const ALL = playableDrafts();
 
 const floor = (level) => (level.floor ?? []).join('');
 /** Whether a board has an idea. */
@@ -99,7 +99,7 @@ export async function playThrough(levels, screen, each = () => {}) {
       assert.ok(turn, `level ${level.id}: ${move.a}-${move.b}`);
       await playOut(board, turn, () => {}, look, 1 / 25);
       run(board, 0.2, 1 / 25, look);
-      standsAs(stage, board.picture, turn.state.spots, `level ${level.id}, ${what}`, level.pip ? 0.2 : 0.01);
+      standsAs(stage, board.picture, turn.state, `level ${level.id}, ${what}`, level.pip ? 0.2 : 0.01);
     };
     for (const move of level.plan ?? []) await play(move);
     for (let way = 0; way < 3; way += 1) {

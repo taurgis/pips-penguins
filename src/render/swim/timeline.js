@@ -5,7 +5,7 @@
 
 import { AIR, AIRBORNE, SKIM } from './dive.js';
 import { between, bodyOf, toBox, unlean } from './gap.js';
-import { onFloe } from './pose.js';
+import { ease, mixLean, onFloe } from './pose.js';
 
 /** @typedef {import('./stage.js').Stage} Stage */
 /** @typedef {import('../../contracts.js').Pose} Pose */
@@ -14,7 +14,6 @@ import { onFloe } from './pose.js';
 /** @typedef {ReturnType<typeof import('./pool.js').createSwim>} Swim */
 /** @typedef {{ from: number, floe: number|null, pose: ((t: number) => Pose) | null }} Segment `pose` null: in the sea */
 
-const LEVEL = { x: 0, z: 0 };
 /** Two whose feet are further apart than this, in any direction, cannot touch. */
 const APART = 4.5;
 
@@ -28,8 +27,18 @@ export function timeline(stage, state, swim) {
     const standing = spot === undefined ? null : stage.standing(spot);
     moves.set(id, [{ from: -Infinity, floe: spot === undefined ? null : stage.floeOf(spot), pose: standing && (() => standing) }]);
   });
-  /** @type {{ floe: number, from: number, to: number, at: (t: number) => { x: number, z: number } }[]} */
+  /** @type {{ floe: number, from: number, to: number, at: (t: number) => import('../../contracts.js').Lean }[]} */
   const leans = [];
+  /** How each floe lies when nothing moves it, from which moment, and how long it takes to get there. */
+  const rests = stage.rests(state).map((lean) => [{ from: -Infinity, lean, long: 0 }]);
+  /** `known`: only those that were booked first. */
+  const restAt = (/** @type {number} */ floe, /** @type {number} */ t, known = rests[floe].length) => {
+    const list = rests[floe];
+    let i = known - 1;
+    while (i > 0 && list[i].from > t) i -= 1;
+    const { from, lean, long } = list[i];
+    return !i || t >= from + long ? lean : mixLean(list[i - 1].lean, lean, ease((t - from) / long));
+  };
   /** @type {{ t: number, cue: Cue, detail?: CueDetail }[]} */
   const cues = [];
   let tight = 0;
@@ -46,8 +55,15 @@ export function timeline(stage, state, swim) {
     for (let i = list.length - 1; i >= 0; i -= 1) if (list[i].from <= t) return list[i];
     return list[0];
   };
-  const leanAt = (/** @type {number} */ floe, /** @type {number} */ t) =>
-    leans.find((lean) => lean.floe === floe && t >= lean.from && t <= lean.to)?.at(t) ?? LEVEL;
+  /** The newest that moves it now. `known`: only those that were booked first, for how it would go on. */
+  const leanAt = (/** @type {number} */ floe, /** @type {number} */ t, known = leans.length,
+    /** @type {number|undefined} */ rested = undefined) => {
+    for (let i = known - 1; i >= 0; i -= 1) {
+      const lean = leans[i];
+      if (lean.floe === floe && t >= lean.from && t <= lean.to) return lean.at(t);
+    }
+    return restAt(floe, t, rested);
+  };
 
   /** @returns {Pose|null} where a figure is at `t`, or null when it is nowhere to be seen */
   function pose(id, t, landing) {
@@ -100,6 +116,18 @@ export function timeline(stage, state, swim) {
     lean(floe, from, to, at) {
       leans.push({ floe, from, to, at });
     },
+    /** A floe lies like this from `from` on, and takes `long` seconds to get there. */
+    rested(floe, /** @type {number} */ from, /** @type {import('../../contracts.js').Lean} */ lean, long = 0) {
+      rests[floe].push({ from, lean, long });
+    },
+    restAt,
+    /** How the floes would go on if nothing more were booked. */
+    going() {
+      const known = leans.length;
+      const rested = rests.map((list) => list.length);
+      return (/** @type {number} */ floe, /** @type {number} */ t) => leanAt(floe, t, known, rested[floe]);
+    },
+    leanAt,
     cue(t, cue, detail) {
       cues.push({ t, cue, detail });
     },

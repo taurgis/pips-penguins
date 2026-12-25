@@ -68,10 +68,10 @@ export function dip(/** @type {Balls} */ balls, /** @type {number} */ pitch) {
 /**
  * A pose on a floe that leans, seen from the world. The floe turns about its middle, at
  * `[middle, 0, 0]`, by `rotation.x` and `rotation.z` in Three's order XYZ.
- * @param {Pose} pose @param {{ x: number, z: number }} lean @param {number} middle @returns {Pose}
+ * @param {Pose} pose @param {import('../../contracts.js').Lean} lean @param {number} middle @returns {Pose}
  */
 export function onFloe(pose, lean, middle) {
-  if (!lean.x && !lean.z) return pose;
+  if (!lean.x && !lean.z) return lean.y ? { ...pose, y: pose.y + lean.y } : pose;
   const [cx, sx, cz, sz] = [Math.cos(lean.x), Math.sin(lean.x), Math.cos(lean.z), Math.sin(lean.z)];
   const l = [cz, -sz, 0, cx * sz, cx * cz, -sx, sx * sz, sx * cz, cx];
   const [dx, dy, dz] = [pose.x - middle, pose.y, pose.z];
@@ -82,9 +82,26 @@ export function onFloe(pose, lean, middle) {
   return {
     ...pose,
     x: middle + l[0] * dx + l[1] * dy + l[2] * dz,
-    y: l[3] * dx + l[4] * dy + l[5] * dz,
+    y: (lean.y ?? 0) + l[3] * dx + l[4] * dy + l[5] * dz,
     z: l[6] * dx + l[7] * dy + l[8] * dz,
     turn: Math.atan2(both(0, 2), both(2, 2)),
     tilt: [Math.asin(Math.max(-1, Math.min(1, -r12))), Math.atan2(both(1, 0), both(1, 1))],
   };
 }
+
+/** `k` of the way from one lean of a floe to another. */
+export const mixLean = (/** @type {import('../../contracts.js').Lean} */ one, /** @type {import('../../contracts.js').Lean} */ two,
+  /** @type {number} */ k) =>
+  ({ x: mix(one.x, two.x, k), z: mix(one.z, two.z, k), y: mix(one.y ?? 0, two.y ?? 0, k) });
+
+/** A floe that finds its new balance in the water: 0 to 1, past it by PAST and once a little back. */
+export const SWING_S = 1.5;
+export const PAST = 0.14;
+export function swing(t, past = PAST) {
+  if (t <= 0) return 0;
+  if (t >= SWING_S) return 1;
+  const s = 1 - Math.exp(-2.45 * t) * (Math.cos(3.9 * t) + (2.45 / 3.9) * Math.sin(3.9 * t)) * (1 - ease((t - 0.9) / 0.6));
+  return 1 + (s - 1) * (s > 1 ? past / PAST : 1);
+}
+/** The press of those who push off: 0 to 1 and back. */
+export const press = (t) => (t > 0 && t < 0.3 ? Math.sin((Math.PI * t) / 0.3) ** 2 : 0);

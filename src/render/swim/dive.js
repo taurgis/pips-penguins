@@ -1,13 +1,13 @@
 /**
- * @file Into the sea: a diver pushes off on the side that comes up, and comes down head first where
+ * @file Into the sea: a diver pushes off on their side of the floe, and comes down head first where
  * nobody else does just then. The planner tries landing points, heights and moments until the whole
  * way is clear of everybody: of who stands, of the divers before, and of the swimmers, who go under
  * for who lands beside them.
  */
 
 import { WATER } from '../../shared/floe.js';
-import { between, bodyOf, toBox } from './gap.js';
-import { clamp, ease, mix, stand, turnTo } from './pose.js';
+import { between, bodyOf, toBox, unlean } from './gap.js';
+import { clamp, ease, mix, onFloe, stand, turnTo } from './pose.js';
 
 /** @typedef {import('./stage.js').Stage} Stage */
 /** @typedef {import('./gap.js').Body} Body */
@@ -51,11 +51,18 @@ export function flight(/** @type {number} */ sx, sz, lx, lz, /** @type {number} 
   };
 }
 
-/** The side of the floe that somebody leaves from, when it leans `tip` and they stood at `spot`. */
+/** The side of the floe that somebody leaves from, when it leans `tip` and they stood at `spot`: their
+ *  own, also when that one goes down, and from the middle the side that comes up. */
 export function sideFor(/** @type {Stage} */ stage, /** @type {number} */ spot, /** @type {Tip} */ tip, /** @type {number} */ odd) {
   const floe = stage.floeOf(spot);
   /** @type {Tip} */
   let side = tip === 'left' ? 'right' : tip === 'right' ? 'left' : tip === 'front' ? 'back' : tip === 'back' ? 'front' : null;
+  if (tip) {
+    const [x, z] = stage.ground(spot);
+    const { middle } = stage.plan.floes[floe];
+    const there = { left: x < middle - 0.01, right: x > middle + 0.01, front: z > 0.01, back: z < -0.01 };
+    if (there[tip]) side = tip;
+  }
   if (side === null) {
     const [x] = stage.ground(spot);
     side = x < -0.01 || (x < 0.01 && odd % 2) ? 'left' : 'right';
@@ -82,8 +89,9 @@ function meets(/** @type {(k: number) => Pose} */ path) {
  * @param {number} what.from @param {number} what.to
  * @param {(t: number, near: Pose) => Body[]} what.others everybody who could be in the way of `near`
  * @param {Stage} what.stage @param {string|null|undefined} what.pip
+ * @param {(floe: number, t: number) => { x: number, z: number }} [what.leanAt] how the floes lie then
  */
-export function clear({ pose, balls, from, to, others, stage, pip }) {
+export function clear({ pose, balls, from, to, others, stage, pip, leanAt }) {
   const beside = stage.pipAt(pip);
   /** Whether the way is clear at every `step`. */
   const open = (/** @type {number} */ step) => {
@@ -92,7 +100,10 @@ export function clear({ pose, balls, from, to, others, stage, pip }) {
       const body = bodyOf(balls, at);
       if (!body) continue;
       const deep = at.how === 'stand' ? SUNK : SKIM;
-      for (const box of stage.ice) if (toBox(body, box) < -deep) return false;
+      for (const [floe, box] of stage.ice.entries()) {
+        const flat = leanAt ? unlean(body, leanAt(floe, t), stage.plan.floes[floe].middle) : body;
+        if (toBox(flat, box) < -deep) return false;
+      }
       for (const box of stage.seats) if (toBox(body, box) < -deep) return false;
       if (between(body, beside, AIR) < AIR) return false;
       for (const other of others(t, at)) if (between(body, other, AIR) < AIR) return false;
@@ -113,9 +124,18 @@ export function clear({ pose, balls, from, to, others, stage, pip }) {
  * @param {{ x: number, z: number, t: number }[]} what.taken
  * @param {(t: number, landing: { x: number, z: number, t: number }, near: Pose) => Body[]} what.others
  * @param {string|null|undefined} what.pip
+ * @param {(floe: number, t: number) => { x: number, z: number }} [what.leanAt] how the floes lie then
+ * @param {import('../../contracts.js').Lean} [what.lean] how their floe lies as they take off
  */
-export function* planDive({ stage, spot, side, balls, earliest, taken, others, pip }) {
+export function* planDive({ stage, spot, side, balls, earliest, taken, others, pip, leanAt, lean }) {
   const [sx, sz] = stage.ground(spot);
+  const { middle } = stage.plan.floes[stage.floeOf(spot)];
+  /** They take off from the floe as it lies, and are free of it a moment later. */
+  const freed = (/** @type {Pose} */ pose, /** @type {number} */ t,
+    /** @type {import('../../contracts.js').Lean|undefined} */ lies) => {
+    const k = 1 - ease(t / 0.3);
+    return lies && k > 0 && (lies.x || lies.z || lies.y) ? onFloe(pose, { x: lies.x * k, z: lies.z * k, y: (lies.y ?? 0) * k }, middle) : pose;
+  };
   const points = stage.lane.landings(side)
     .sort((a, b) => Math.hypot(a[0] - sx, a[1] - sz) - Math.hypot(b[0] - sx, b[1] - sz));
   if (!points.length) points.push([0, stage.plan.half[1] + 1]);
@@ -130,11 +150,12 @@ export function* planDive({ stage, spot, side, balls, earliest, taken, others, p
         const k = meets(path);
         const at = path(k);
         const landing = { x: lx, z: lz, t: start + long * k };
-        const pose = (/** @type {number} */ t) => path(clamp((t - start) / long));
+        const lies = leanAt ? leanAt(stage.floeOf(spot), start) : lean;
+        const pose = (/** @type {number} */ t) => freed(path(clamp((t - start) / long)), t - start, lies);
         const found = { start, end: start + long, landing, pose, from: /** @type {[number, number]} */ ([at.x, at.z]), tight: false };
         fallback ??= { ...found, tight: true };
         if (taken.some((old) => Math.abs(old.t - landing.t) < APART_S && Math.hypot(old.x - lx, old.z - lz) < APART)) continue;
-        if (clear({ pose, balls, from: start, to: start + long * 0.999, others: (t, near) => others(t, landing, near), stage, pip })) return found;
+        if (clear({ pose, balls, from: start, to: start + long * 0.999, others: (t, near) => others(t, landing, near), stage, pip, leanAt })) return found;
         yield;
       }
     }

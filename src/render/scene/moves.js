@@ -5,8 +5,8 @@
  * state says.
  */
 
-import { glideSteps, planSwap, turnSteps } from '../swim/index.js';
-import { FLAT, paint } from './picture.js';
+import { glideSteps, lay, planSwap, turnSteps } from '../swim/index.js';
+import { paint } from './picture.js';
 import { createTurning } from './turning.js';
 
 /** Milliseconds of a frame that go into working out a plan. One piece of work is done in any case. */
@@ -116,13 +116,17 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
     help.show(null);
     teach.hand(null);
     now.gaze = 0;
-    compose();
     const from = now.state;
+    // the way back starts from floes at rest, also where a finger caught them rocking
+    hold.settle(now.stage, from);
+    compose();
     const t0 = now.clock;
-    // While the way back is worked out, everybody stays as they were.
-    const still = now.picture;
+    // While the way back is worked out, everybody stays as they were. The floes too: the lean of the
+    // picture is the one that is kept up to date for the finger, so it is copied.
+    const still = { ...now.picture, leans: now.picture.leans.map((lean) => ({ ...lean })) };
     start(() => glideSteps(now.stage, from, state, { swim: now.swim, t0, calm: now.calm }), () => still, t0, () => {});
     now.state = state;
+    hold.settle(now.stage, state);
     if (!now.turning) now.swim.settle(swimmers(), now.clock);
     if (from.pip !== state.pip) host.walk(seat());
     compose();
@@ -136,12 +140,12 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
   function swapping({ before, move }, picked, from) {
     const { stage, swim, calm, clock: t0 } = now;
     const swap = planSwap(stage, before, move.a, move.b, { picked, from, calm });
-    const level = stage.plan.floes.map(() => FLAT);
+    const rests = stage.rests(before);
     return {
       until: t0 + swap.long,
       sample(/** @type {number} */ clock) {
-        const picture = paint(stage, before, swim, clock, level);
-        for (const [id, pose] of swap.poses(clock - t0)) picture.poses.set(id, pose);
+        const picture = paint(stage, before, swim, clock, rests);
+        for (const [id, pose] of swap.poses(clock - t0)) picture.poses.set(id, lay(stage, pose, rests));
         return picture;
       },
     };
@@ -161,8 +165,10 @@ export function createMoves(now, { hold, fingers, help, teach, targets, host, wa
     const from = hold.take(a, b);
     const picked = from?.a ?? (fingers.last === b ? b : a);
     fingers.clear();
-    const leans = hold.leans.map((lean) => ({ x: lean.x, z: lean.z }));
-    for (const lean of hold.leans) Object.assign(lean, { x: 0, z: 0 });
+    // what the finger showed on top of how the floes lay; afterwards they lie as the state says
+    const rests = now.stage.rests(turn.before);
+    const leans = hold.leans.map((lean, floe) => ({ x: lean.x - rests[floe].x, z: lean.z - rests[floe].z }));
+    hold.settle(now.stage, turn.state);
     const heard = (name, detail) => safely('sound', () => onCue(name, detail));
     const first = safely('turning', () => swapping(turn, picked, from));
     if (first) {

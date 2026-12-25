@@ -17,7 +17,7 @@ export async function playedOnBoard(/** @type {import('../../src/contracts.js').
       assert.ok(turn, `level ${one.id}: the plan can be played`);
       await playOut(board, turn);
       run(board, 0.1);
-      standsAs(stage, board.picture, turn.state.spots, `level ${one.id}, after ${move.a}-${move.b}`);
+      standsAs(stage, board.picture, turn.state, `level ${one.id}, after ${move.a}-${move.b}`);
     }
     assert.ok(session.solved, `level ${one.id}`);
     board.dispose();

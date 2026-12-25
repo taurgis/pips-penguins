@@ -118,6 +118,7 @@ export const basket = {
 
         if (goal && study) {
           const lean = picture.leans[floe] ?? { x: 0, z: 0 };
+          hinge.position.y = lean.y ?? 0;
           hinge.rotation.set(lean.x, 0, lean.z);
           const key = keyOf(level, state);
           if (key !== asked && study.run(LOOK_MS)) {
