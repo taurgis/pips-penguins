@@ -15,7 +15,7 @@ export const HOLD_S = 0.3;
  * at once: two that stand side by side have hardly any room between them.
  */
 const AGAINST = 1.15;
-const SIDEWAYS = 0.6;
+const SIDEWAYS = 0.55;
 /** How far they rock to and fro while they fight for it: rows leave room for that, neighbours not. */
 const ROCK = 0.13;
 /** Those who stay lean into the slope this long, so that they are upright when a slider arrives. */

@@ -247,7 +247,8 @@ function* shoveInto(line, { stage, pip, calm, now, from, wet, flying }) {
 function* settleInto(line, { going, after, from, wet, flying, calm }) {
   let go = from;
   const settle = (/** @type {number} */ floe, /** @type {number} */ t) => settling(going(floe, go + t), after[floe], t, calm);
-  while (go < wet && !(yield* line.fits({ tracks: new Map(), end: LEVEL_S }, go, flying, settle))) go += 0.08;
+  // looked at for as long as somebody is in the air, also when the floe is there before that
+  while (go < wet && !(yield* line.fits({ tracks: new Map(), end: wet - go }, go, flying, settle))) go += 0.08;
   after.forEach((lean, floe) => {
     line.lean(floe, go, go + SWING_S + ANSWER, (t) => settle(floe, t - go));
     line.rested(floe, go, lean);
