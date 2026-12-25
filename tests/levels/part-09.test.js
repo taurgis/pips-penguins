@@ -12,12 +12,12 @@ test('all ten pass the whole level check, together with every part before them',
   assert.deepEqual(checkLevels(before).filter((result) => result.id > 80 && result.failures.length), []);
 });
 
-test('level 81: nothing but the sea elephant, no wrong first swap, and by the second one it keeps the floe down', () => {
+test('level 81: nothing but the sea elephant, no wrong first swap, and by the second one its weight takes the floe down', () => {
   const [one] = LEVELS;
   assert.equal(one.lesson?.idea, 'elephant');
   assert.equal(one.pip, undefined);
   assert.equal(firstSwaps(one).wrong, 0);
-  assert.ok(play(one, one.plan).turns.slice(0, 2).some((turn) => turn.links.some((link) => link.held.includes('elephant'))));
+  assert.ok(play(one, one.plan).turns.slice(0, 2).some((turn) => turn.links.some((link) => link.pulled.some(Boolean))));
 });
 
 test('every plan played through the board leaves everybody where the state says', () => playsThrough(LEVELS));

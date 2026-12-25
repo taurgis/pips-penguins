@@ -88,3 +88,7 @@ export function onFloe(pose, lean, middle) {
     tilt: [Math.asin(Math.max(-1, Math.min(1, -r12))), Math.atan2(both(1, 0), both(1, 1))],
   };
 }
+
+/** `k` of the way from one lean of a floe to another. */
+export const mixLean = (/** @type {{ x: number, z: number }} */ one, /** @type {{ x: number, z: number }} */ two, /** @type {number} */ k) =>
+  ({ x: mix(one.x, two.x, k), z: mix(one.z, two.z, k) });

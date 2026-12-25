@@ -40,7 +40,7 @@ test('a written level reads back as it was', async () => {
 
 test('a picture holds every step, and the bare one the start alone', () => {
   const steps = stepsOf(TEN[2]);
-  for (const words of ['1: 5↔6', '2: 8↔12', '3: 3↔7', 'solved', 'floe ']) assert.ok(steps.includes(words), words);
+  for (const words of ['1: 5↔6', '2: 8↔12', '3: 0↔4', 'solved', 'floe ']) assert.ok(steps.includes(words), words);
   const bare = stepsOf(TEN[2], { bare: true });
   for (const words of ['1: 5↔6', 'twist', 'solved']) assert.ok(!bare.includes(words), words);
   assert.ok(sheetOf(TEN).includes('10 · part 1 · feast'));

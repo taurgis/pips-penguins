@@ -6,18 +6,18 @@
 
 /** @type {import('../contracts.js').Level[]} */
 export const LEVELS = [
-  // Two corners and one block: somebody bumps into it, and right there a row forms.
+  // A wide floe with two blocks of ice: somebody bumps into one, and right there a row forms.
   { id: 31, place: 'slide', role: 'show', dots: 1,
-    rows: ['yr..', 'yr..', '..gr', '..gy', '.g..'],
-    floor: ['....', '....', '#...', '....', '....'],
-    plan: [{ a: 17, b: 18 }, { a: 11, b: 15 }],
+    rows: ['r.gg.', '..r.g', '..rgg', 'g....'],
+    floor: ['....#', '.....', '.....', '.#...'],
+    plan: [{ a: 8, b: 9 }, { a: 0, b: 5 }],
     lesson: { idea: 'block' },
   },
-  // A fish with an ice block for its eye: they slide the other way, and it stops them.
+  // A fish with an ice block for its eye: they slide one way, then the other, past the block.
   { id: 32, place: 'slide', role: 'use', dots: 1,
-    rows: ['g..rb.', 'rbbrbg', 'b..bg.', '......'],
+    rows: ['g..gb.', 'ygygyb', 'g..bg.', '......'],
     floor: ['..#...', '......', '......', '......'],
-    plan: [{ a: 6, b: 12 }, { a: 3, b: 4 }, { a: 0, b: 1 }],
+    plan: [{ a: 15, b: 16 }, { a: 6, b: 7 }],
   },
   // A chair lift: two seats on a cable, with blocks of ice and snow underneath.
   { id: 33, place: 'slide', role: 'twist', dots: 2,
@@ -29,44 +29,44 @@ export const LEVELS = [
   { id: 34, place: 'slide', role: 'choice', dots: 2,
     rows: ['.....', 'rrgry', 'r...g', 'yrryg', '.....'],
     floor: ['.....', '.....', '..#..', '.....', '.....'],
-    plan: [{ a: 10, b: 15 }, { a: 7, b: 8 }, { a: 8, b: 9 }],
+    plan: [{ a: 7, b: 8 }, { a: 8, b: 9 }, { a: 10, b: 15 }],
   },
-  // A nest with an egg of ice: a rest, with one jump that sets off another.
+  // A nest with a block of ice in its corner: a rest, with one jump that sets off another.
   { id: 35, place: 'slide', role: 'breather', dots: 1,
-    rows: ['y...r', 'y...r', 'rbyyb', '.yyb.'],
-    floor: ['.....', '..#..', '.....', '.....'],
-    plan: [{ a: 13, b: 18 }, { a: 11, b: 12 }, { a: 10, b: 11 }],
+    rows: ['gy..', '.ygb', 'ygb.', '.b..'],
+    floor: ['...#', '....', '....', '....'],
+    plan: [{ a: 8, b: 9 }],
   },
-  // A snow fort behind two walls of ice: Pip has to walk again and again.
+  // A snow fort behind two walls of ice: Pip has to walk twice.
   { id: 36, place: 'slide', role: 'think', dots: 2,
-    rows: ['b.rb.y', 'yrbgbg', 'ry..gb', '.b....'],
+    rows: ['r.by.y', 'byybry', 'bb..br', '.y....'],
     floor: ['......', '......', '..##..', '......'],
     pip: 'left',
-    plan: [{ a: 3, b: 9, pip: 'left' }, { a: 12, b: 13, pip: 'right' }, { a: 10, b: 11, pip: 'left' }, { a: 0, b: 1, pip: 'right' }, { a: 5, b: 11 }],
+    plan: [{ a: 3, b: 9, pip: 'right' }, { a: 9, b: 10, pip: 'left' }, { a: 17, b: 23, pip: 'left' }, { a: 12, b: 18, pip: 'left' }, { a: 0, b: 6 }],
   },
   // A ladder with two blocks for rungs: the snow keeps one for later.
   { id: 37, place: 'slide', role: 'think', dots: 2,
-    rows: ['g.r.', 'brg.', 'g.rb', 'yyby', '....'],
+    rows: ['y.b.', 'ybg.', 'g.bg', 'bbyb', '....'],
     floor: ['.#..', '...~', '.#..', '....', '...~'],
-    plan: [{ a: 5, b: 6 }, { a: 4, b: 5 }, { a: 14, b: 15 }],
+    plan: [{ a: 14, b: 15 }, { a: 2, b: 3 }, { a: 8, b: 12 }],
   },
   // A long bridge around one block: Pip crosses over between the jumps.
   { id: 38, place: 'slide', role: 'think', dots: 2,
     rows: ['ygr.yg', 'rg..gy', 'g...rg'],
     floor: ['......', '..#...', '......'],
     pip: 'right',
-    plan: [{ a: 12, b: 13 }, { a: 10, b: 11, pip: 'left' }, { a: 0, b: 1, pip: 'left' }, { a: 3, b: 9 }],
+    plan: [{ a: 10, b: 11, pip: 'left' }, { a: 12, b: 13, pip: 'left' }, { a: 0, b: 1, pip: 'right' }, { a: 3, b: 9 }],
   },
-  // A bow tie on a wide floe: a chain of three, if the first row is the right one.
+  // A bow tie on a wide floe: a chain at the first jump, if it is the right one.
   { id: 39, place: 'slide', role: 'peak', dots: 3,
-    rows: ['by..by', '.byby.', '.ybb..', 'rr..yr'],
+    rows: ['rb..br', '.rbrb.', '.rbr..', 'bb..bb'],
     floor: ['......', '......', '#...~.', '..~...'],
-    plan: [{ a: 3, b: 4 }, { a: 20, b: 21 }, { a: 17, b: 23 }],
+    plan: [{ a: 0, b: 1 }, { a: 4, b: 5 }, { a: 17, b: 23 }, { a: 18, b: 19 }],
   },
   // An igloo built round one block of ice: the feast, with eighteen friends.
   { id: 40, place: 'slide', role: 'feast', dots: 1,
-    rows: ['.ybg.', 'gyrgb', 'gr.rg', 'ryrbr', '..g..'],
+    rows: ['.yry.', 'bybrb', 'yr.yr', 'grrgy', '..g..'],
     floor: ['.....', '.....', '..#..', '.....', '.....'],
-    plan: [{ a: 13, b: 14 }, { a: 13, b: 18 }, { a: 15, b: 20 }, { a: 10, b: 15 }, { a: 9, b: 14 }],
+    plan: [{ a: 10, b: 11 }, { a: 13, b: 14 }, { a: 4, b: 9 }, { a: 10, b: 15 }],
   },
 ];

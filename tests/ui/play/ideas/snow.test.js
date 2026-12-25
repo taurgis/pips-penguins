@@ -8,7 +8,7 @@ import { LEVELS } from '../../../../src/levels/part-01.js';
 import { snow } from '../../../../src/ui/play/ideas/snow.js';
 import { arrived } from '../coach-harness.js';
 
-const SLIDE = { id: 11, place: 'slide', rows: ['...y', '...r', '.rr.'], floor: ['.~..', '....', '....'], plan: [{ a: 7, b: 11 }], role: 'show', dots: 1, lesson: { idea: 'snow' } };
+const SLIDE = { id: 11, place: 'slide', rows: ['g..y', 'g..r', '.rr.'], floor: ['.~..', '....', '....'], plan: [{ a: 7, b: 11 }], role: 'show', dots: 1, lesson: { idea: 'snow' } };
 const LEVEL = { ...EXAMPLES.find((level) => level.id === 21), id: 11 };
 const levels = [...LEVELS, LEVEL];
 

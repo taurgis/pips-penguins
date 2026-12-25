@@ -1,12 +1,14 @@
 /** Ten drafts of the level research with one idea, and how a board plays them while everybody is watched. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { LEVELS } from '../../../../src/levels/index.js';
 import { stageOf } from '../../../../src/render/swim/index.js';
 import { createReport, measure } from '../../../../tools/clip/measure.mjs';
 import { onBoard, playOut, run } from '../fake.js';
 import { standsAs } from '../wrong.js';
+import { playableDrafts } from '../../../drafts.js';
 
-const ALL = Object.values(JSON.parse(readFileSync(new URL('../../../../docs/reference/level-variety/data/levels200.json', import.meta.url), 'utf8')));
+// with the levels of the game after them, for an idea of which fewer than ten drafts can still be won
+const ALL = [...playableDrafts(), ...LEVELS];
 
 /** Ten that have `has`: first some with each of the earlier ideas, then whoever comes. */
 export function tenWith(has, earlier) {
@@ -38,7 +40,7 @@ export async function playAll(levels, look = () => {}, heard = () => {}) {
           run(board, 1.2, 1 / 30, each);
         }
         await playOut(board, session.play(move), (cue) => heard(cue, level), each, 1 / 30);
-        standsAs(stage, board.picture, session.state.spots, `level ${level.id} ${width}`);
+        standsAs(stage, board.picture, session.state, `level ${level.id} ${width}`);
       }
       assert.ok(report.smallest > 0, `level ${level.id} ${width}: ${JSON.stringify(report.closest[0])}`);
       board.dispose();

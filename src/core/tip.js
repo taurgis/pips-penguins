@@ -1,10 +1,11 @@
 /**
- * @file Which way each floe leans after a dive. The side where most of them jumped off comes up, so
- * the floe leans, and everybody slides, the other way. The middle column (and, with front and back,
- * the middle row) belongs to no side.
+ * @file Which way each floe leans. **The heavier side sinks:** every penguin on it counts one, the
+ * sea elephant six, the fish basket nothing, and the middle column (with front and back the middle
+ * row too) belongs to no side. After a dive everybody slides to the heavier side; with both sides
+ * equal, the side they jumped from comes up. Pip holds his side down.
  */
 
-import { ELEPHANT, codesOf, readLevel } from './board.js';
+import { BASKET, ELEPHANT, NOBODY, codesOf, readLevel } from './board.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
 /** @typedef {import('../contracts.js').State} State */
@@ -13,59 +14,130 @@ import { ELEPHANT, codesOf, readLevel } from './board.js';
 /** @typedef {import('../contracts.js').Tip} Tip */
 /** @typedef {import('../contracts.js').Link} Link */
 /** @typedef {import('./board.js').Floe} Floe */
-/** @typedef {{ tips: Tip[], held: Link['held'] }} Lean */
+/** @typedef {{ tips: Tip[], held: Link['held'], pulled: boolean[] }} Lean */
+/** @typedef {{ from: number, to: number }} Half */
+
+/** As many penguins as a sea elephant is heavy. */
+export const ELEPHANT_WEIGHT = 6;
+
+const weightOf = (/** @type {number} */ code) => (code === NOBODY || code === BASKET ? 0 : code === ELEPHANT ? ELEPHANT_WEIGHT : 1);
+
+/** Which side of one floe a spot is on: x -1 left, 1 right; y -1 back, 1 front; 0 the middle. */
+function sidesOf(/** @type {Floe} */ floe, /** @type {Half} */ { from, to }) {
+  const { width, height, four } = floe;
+  const middle = (from + to - 1) / 2;
+  const back = (height - 1) / 2;
+  return (/** @type {Spot} */ spot) => ({
+    x: Math.sign((spot % width) - middle),
+    y: four ? Math.sign(Math.floor(spot / width) - back) : 0,
+  });
+}
+
+/** How much more weighs on the right than on the left (`x`), and at the front than at the back (`y`). */
+function balance(/** @type {Floe} */ floe, /** @type {readonly number[]} */ codes, /** @type {Half} */ half) {
+  const side = sidesOf(floe, half);
+  let x = 0;
+  let y = 0;
+  codes.forEach((code, spot) => {
+    const column = spot % floe.width;
+    if (column < half.from || column >= half.to) return;
+    const at = side(spot);
+    x += weightOf(code) * at.x;
+    y += weightOf(code) * at.y;
+  });
+  return { x, y };
+}
+
+/**
+ * The way that a difference sends a floe down, or null when it is none. The larger difference counts.
+ * As much across as in depth: the way that agrees with `jump`, and else across.
+ * @returns {Tip}
+ */
+function down(/** @type {number} */ x, /** @type {number} */ y, /** @type {Tip} */ jump = null) {
+  const across = x > 0 ? 'right' : 'left';
+  const deep = y > 0 ? 'front' : 'back';
+  if (!x && !y) return null;
+  if (Math.abs(x) > Math.abs(y)) return across;
+  if (Math.abs(y) > Math.abs(x)) return deep;
+  return jump === deep ? deep : across;
+}
+
+/** Whether the sea elephant did it: the floe goes down where one lies although no more penguins are there. */
+function byElephant(/** @type {Floe} */ floe, /** @type {readonly number[]} */ codes, /** @type {Half} */ { from, to }, /** @type {Tip} */ tip) {
+  if (!tip) return false;
+  const side = sidesOf(floe, { from, to });
+  const axis = tip === 'left' || tip === 'right' ? 'x' : 'y';
+  const way = tip === 'right' || tip === 'front' ? 1 : -1;
+  let lies = false;
+  let more = 0;
+  codes.forEach((code, spot) => {
+    const column = spot % floe.width;
+    const at = side(spot)[axis] * way;
+    if (column < from || column >= to || !at) return;
+    if (code === ELEPHANT) lies ||= at > 0;
+    else more += weightOf(code) * at;
+  });
+  return lies && more <= 0;
+}
+
+/** Whether a floe that went down `tip` would bring the side up that Pip holds. */
+function pipHolds(/** @type {Floe} */ floe, /** @type {Half} */ { from, to }, /** @type {Tip} */ tip, /** @type {Side|null} */ pip) {
+  return (tip === 'right' && pip === 'left' && from === 0) || (tip === 'left' && pip === 'right' && to === floe.width);
+}
 
 /**
  * `held` says why a floe stays level, and is null where it leans or where nobody dived from it.
- * Pip holds the outer side of the floe that he stands at; a sea elephant holds the side it lies on.
+ * `pulled`: the floe goes down because of the sea elephant.
  * @param {Floe} floe @param {readonly number[]} codes the floe after the dive
  * @param {readonly Spot[]} out where they jumped from @param {Side|null} pip @returns {Lean}
  */
-export function leanOf(floe, codes, out, pip) {
-  const { width, height, four, floes } = floe;
-  const back = (height - 1) / 2;
+export function weigh(floe, codes, out, pip) {
   /** @type {Tip[]} */
   const tips = [];
   /** @type {Link['held']} */
   const held = [];
-  for (const { from, to } of floes) {
-    const middle = (from + to - 1) / 2;
-    const across = (/** @type {Spot} */ spot) => Math.sign((spot % width) - middle);
-    const deep = (/** @type {Spot} */ spot) => (four ? Math.sign(Math.floor(spot / width) - back) : 0);
-    const here = (/** @type {Spot} */ spot) => spot % width >= from && spot % width < to;
+  /** @type {boolean[]} */
+  const pulled = [];
+  for (const half of floe.floes) {
+    const side = sidesOf(floe, half);
     let x = 0;
     let y = 0;
     let divers = 0;
     for (const spot of out) {
-      if (!here(spot)) continue;
+      const column = spot % floe.width;
+      if (column < half.from || column >= half.to) continue;
       divers += 1;
-      x += across(spot);
-      y += deep(spot);
+      x += side(spot).x;
+      y += side(spot).y;
     }
-    // the side that would come up
-    const upX = Math.abs(x) > Math.abs(y) ? Math.sign(x) : 0;
-    const upY = Math.abs(y) > Math.abs(x) ? Math.sign(y) : 0;
-    /** @type {Tip} */
-    let tip = null;
+    // with both sides equally heavy the side they jumped from comes up, so the other goes down
+    const jump = down(Math.abs(x) > Math.abs(y) ? -x : 0, Math.abs(y) > Math.abs(x) ? -y : 0);
+    const weight = balance(floe, codes, half);
+    let tip = divers ? down(weight.x, weight.y, jump) ?? jump : null;
     /** @type {Link['held'][number]} */
-    let why = null;
-    if (!upX && !upY) {
-      if (divers) why = 'middle';
-    } else if (upX && pip === (upX < 0 ? 'left' : 'right') && (upX < 0 ? from === 0 : to === width)) {
-      why = 'pip';
-    } else if (codes.some((code, spot) => code === ELEPHANT && here(spot) && (upX ? across(spot) === upX : deep(spot) === upY))) {
-      why = 'elephant';
-    } else if (upX) {
-      tip = upX < 0 ? 'right' : 'left';
-    } else {
-      tip = upY < 0 ? 'front' : 'back';
-    }
+    let why = divers && !tip ? 'even' : null;
+    if (pipHolds(floe, half, tip, pip)) [tip, why] = [null, 'pip'];
     tips.push(tip);
     held.push(why);
+    pulled.push(byElephant(floe, codes, half, tip));
   }
-  return { tips, held };
+  return { tips, held, pulled };
+}
+
+/**
+ * How each floe lies at rest: down on its heavier side, level when both are equal or Pip holds it.
+ * @param {Floe} floe @param {readonly number[]} codes @param {Side|null} pip
+ * @returns {{ tip: Tip, more: number }[]} `more`: how many penguins heavier that side is
+ */
+export function restOf(floe, codes, pip) {
+  return floe.floes.map((half) => {
+    const { x, y } = balance(floe, codes, half);
+    const tip = down(x, y);
+    const more = Math.max(Math.abs(x), Math.abs(y));
+    return pipHolds(floe, half, tip, pip) ? { tip: null, more: 0 } : { tip, more };
+  });
 }
 
 /** `state` is the position without those who jumped from the spots `out`.
  *  @param {Level} level @param {State} state @param {readonly Spot[]} out */
-export const tipOf = (level, state, out) => leanOf(readLevel(level), codesOf(level, state), out, state.pip);
+export const tipOf = (level, state, out) => weigh(readLevel(level), codesOf(level, state), out, state.pip);

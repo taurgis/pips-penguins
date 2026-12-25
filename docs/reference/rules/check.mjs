@@ -1,5 +1,4 @@
 // node docs/reference/rules/check.mjs : the rules, the first ten levels and the ten examples.
-import { readFileSync } from 'node:fs';
 import * as R from './rules.mjs';
 import { old, oldMove } from './form.mjs';
 import { EXAMPLES, LEVELS } from './levels.mjs';
@@ -35,8 +34,10 @@ for (const level of [...LEVELS, ...EXAMPLES]) {
 const tip = (rows, spots, more = {}) => JSON.stringify(R.tipOf(old({ id: 'tip', rows, ...more }), spots));
 must(tip(['.....', '.....', '.....'], [0, 5, 10]) === '[[1,0]]', 'tip', 'the side they jump from comes up');
 must(tip(['.....', '.....', '.....'], [2, 7, 12]) === '[[0,0]]', 'tip', 'the middle column leaves it level');
+must(tip(['rr..r', '.....', '.....'], [2, 7, 12]) === '[[-1,0]]', 'tip', 'the heavier side sinks, also after a jump from the middle');
+must(tip(['rr...', '.....', '.....'], [10, 11]) === '[[-1,0]]', 'tip', 'and also when that side is the one they jumped from');
 must(tip(['.....', '.....', '.....'], [0, 5, 10], { pip: 'left' }) === '[[0,0]]', 'tip', 'Pip keeps his side down');
-must(tip(['E....', '.....', '.....'], [1, 6, 11]) === '[[0,0]]', 'tip', 'a sea elephant keeps its side down');
+must(tip(['E....', '.....', '.....'], [1, 6, 11]) === '[[-1,0]]', 'tip', 'a sea elephant takes its side down');
 must(tip(['.....', '.....', '.....'], [0, 1, 2], { four: true }) === '[[0,1]]', 'tip', 'from the back they slide to the front');
 must(tip(['......', '......', '......'], [0, 6, 12], { floes: 2, pip: 'left' }) === '[[0,0],[0,0]]', 'tip', 'Pip holds the outer side of the floe he stands at');
 must(tip(['......', '......', '......'], [3, 9, 15], { floes: 2, pip: 'left' }) === '[[0,0],[1,0]]', 'tip', 'and nothing of the other floe');
@@ -47,10 +48,5 @@ must(slid(['E...'], ['.o..'], [1, 0]) === '20000', 'slide', 'a sea elephant stop
 must(slid(['r...'], ['...#'], [1, 0]) === '0010', 'slide', 'an ice block stops a slide');
 must(slid(['Rr..'], undefined, [1, 0]) === '11001', 'slide', 'a frozen penguin does not slide');
 
-for (const file of ['levels200', 'plain200']) {
-  const list = JSON.parse(readFileSync(new URL(`../level-variety/data/${file}.json`, import.meta.url), 'utf8'));
-  for (const level of list) play(level);
-  console.log(file, list.length, 'drafts played');
-}
 console.log(bad ? `${bad} problems` : 'all good');
 process.exitCode = bad ? 1 : 0;

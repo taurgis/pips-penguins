@@ -63,7 +63,7 @@ export function createWords(ideas) {
 
     /**
      * What a turn did that is worth a word, as long as what it teaches is fresh: something of an
-     * idea, two rows or more at once, a floe that stayed level, or one that leaned.
+     * idea, two rows or more at once, a floe that stayed level, or one that somebody slid on.
      * @param {Level} level @param {Turn} turn @param {(idea: string) => boolean} fresh
      * @returns {Words|null}
      */
@@ -72,8 +72,8 @@ export function createWords(ideas) {
       if (special) return special.words;
       const rows = rowsOf(turn);
       if (rows >= 2 && fresh('party')) return { key: `coach.while.rows${rows > COUNTED ? 'More' : rows}` };
-      const tipped = turn.links.some((link) => link.tips.some(Boolean));
-      if (!tipped && turn.links[0].held.includes('middle') && fresh('middle')) return { key: 'coach.while.level' };
+      const tipped = turn.links.some((link) => link.slides.length);
+      if (!tipped && turn.links[0].held.includes('even') && fresh('middle')) return { key: 'coach.while.level' };
       if (tipped && fresh('tip')) return { key: 'coach.while.tip' };
       return null;
     },

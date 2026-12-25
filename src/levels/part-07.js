@@ -15,68 +15,68 @@ export const LEVELS = [
     lesson: { idea: 'four' },
   },
 
-  // A big cup: to the back, to the front, and at last sideways too.
+  // A big cup: two jumps to the back, then to the left and to the right.
   { id: 62, place: 'crystal', role: 'use', dots: 1,
-    rows: ['b...r', 'g...r', 'rb.bg', '.rr..', '.gr..'],
+    rows: ['.gb..', 'r.bg.', '.r...', '.gg.g', 'grb..'],
     four: true,
-    plan: [{ a: 10, b: 15 }, { a: 2, b: 3 }, { a: 23, b: 24 }],
+    plan: [{ a: 15, b: 20 }, { a: 1, b: 2 }],
   },
 
-  // A stalagmite with a cube on its side: the floe tips back, and then to the front and back in one go.
+  // A stalagmite with a cube on its side: the floe tips to the back, and then back and front in one go.
   { id: 63, place: 'crystal', role: 'twist', dots: 2,
     rows: ['..g..', '.rrR.', 'gb.bb', '.g...'],
     four: true,
     plan: [{ a: 11, b: 12 }, { a: 1, b: 6 }],
   },
 
-  // A window with one friend looking in from outside: front, back and front again.
+  // A window with one friend looking in from outside: back, back and then front.
   { id: 64, place: 'crystal', role: 'choice', dots: 2,
-    rows: ['ggy.', 'r.g.', 'yrr.', '...y', '....'],
+    rows: ['ygg.', 'y.y.', 'gyy.', '...y', '....'],
     four: true,
-    plan: [{ a: 2, b: 6 }, { a: 12, b: 16 }, { a: 0, b: 1 }],
+    plan: [{ a: 4, b: 8 }, { a: 0, b: 4 }, { a: 0, b: 1 }],
   },
 
-  // Waves in the grotto: a rest in which the floe rocks to two sides at once.
+  // Waves in the grotto: a rest in which the floe rocks sideways, to the front and to the back.
   { id: 65, place: 'crystal', role: 'breather', dots: 1,
-    rows: ['rr.gy', '..r..', 'yb.gy', '..b..', '..bg.'],
+    rows: ['gr.gg', '..y..', 'ry.rr', '..y..', '..rr.'],
     four: true,
-    plan: [{ a: 2, b: 7 }, { a: 15, b: 20 }, { a: 2, b: 3 }],
+    plan: [{ a: 11, b: 12 }, { a: 1, b: 2 }, { a: 21, b: 22 }],
   },
 
   // A well with two frozen friends on its walls: one melts, and then the other.
   { id: 66, place: 'crystal', role: 'think', dots: 2,
-    rows: ['byryy', 'bR.Ry', 'y....', 'by...'],
+    rows: ['rgrrg', 'gR.Rr', 'r....', 'rr...'],
     four: true,
-    plan: [{ a: 1, b: 2 }, { a: 10, b: 15 }, { a: 18, b: 19 }],
+    plan: [{ a: 4, b: 9 }, { a: 0, b: 5 }, { a: 2, b: 3 }],
   },
 
   // A pond with a heap of snow in it: it stops whoever slides to it.
   { id: 67, place: 'crystal', role: 'think', dots: 2,
-    rows: ['.ggy.', 'gy.gy', 'y..g.', '.ygy.'],
-    floor: ['.....', '.....', '.~...', '.....'],
+    rows: ['.y.g', '.b.g', 'b.yb', '.gg.', '.ygg'],
+    floor: ['x...', '..~.', '....', '....', '....'],
     four: true,
-    plan: [{ a: 17, b: 18 }, { a: 5, b: 10 }, { a: 10, b: 11 }],
+    plan: [{ a: 13, b: 17 }, { a: 5, b: 6 }, { a: 10, b: 11 }, { a: 1, b: 2 }],
   },
 
-  // A ring of friends with Pip beside it: after the first jump he has to move over.
+  // A ring of friends with Pip beside it: he walks over and back between the jumps.
   { id: 68, place: 'crystal', role: 'think', dots: 2,
-    rows: ['.bby.', 'yy.by', 'yr.rr', '.y...'],
+    rows: ['.byy.', 'bg.gg', 'rr.yr', '.b...'],
     four: true,
-    pip: 'left',
-    plan: [{ a: 3, b: 8 }, { a: 5, b: 6, pip: 'right' }, { a: 12, b: 17 }],
+    pip: 'right',
+    plan: [{ a: 6, b: 7, pip: 'left' }, { a: 12, b: 13, pip: 'right' }, { a: 10, b: 15 }],
   },
 
-  // A spiral with a frozen friend in its middle, who only thaws at the very last swap.
+  // A spiral with a frozen friend in its middle, who thaws at the very first jump.
   { id: 69, place: 'crystal', role: 'peak', dots: 3,
-    rows: ['yyrrg', '....g', 'rrR.y', 'y...g', 'ryy..'],
+    rows: ['rggbg', '....b', 'rbR.r', 'b...r', 'rbb..'],
     four: true,
-    plan: [{ a: 14, b: 19 }, { a: 15, b: 20 }, { a: 1, b: 6 }, { a: 10, b: 11 }],
+    plan: [{ a: 15, b: 16 }, { a: 3, b: 4 }, { a: 8, b: 9 }],
   },
 
-  // A star with two cubes at its heart: the feast, tipping to the front, the back and sideways.
+  // A star with two cubes at its heart: the feast, tipping to the front and sideways.
   { id: 70, place: 'crystal', role: 'feast', dots: 1,
-    rows: ['.ybg.', '.yyg.', 'yrRry', '.bRr.', 'yr.gb'],
+    rows: ['.bgg.', '.ryy.', 'gyRrg', '.gRb.', 'rr.gb'],
     four: true,
-    plan: [{ a: 5, b: 10 }, { a: 16, b: 21 }, { a: 2, b: 3 }, { a: 22, b: 23 }],
+    plan: [{ a: 6, b: 11 }, { a: 23, b: 24 }],
   },
 ];

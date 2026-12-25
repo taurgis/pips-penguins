@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXAMPLES } from '../../../../docs/reference/rules/levels.mjs';
-import { loadDrafts } from '../../../../tools/levels/load.js';
+import { playableDrafts } from '../../../drafts.js';
 import { createReport, measure } from '../../../../tools/clip/measure.mjs';
 import { stageOf } from '../../../../src/render/swim/index.js';
 import { onBoard, playOut, run } from '../fake.js';
@@ -14,8 +14,8 @@ import { standsAs } from '../wrong.js';
 /** Upright and on its side. */
 const SIZES = [[375, 667], [667, 375]];
 const EXAMPLE = EXAMPLES.find((level) => level.id === 51);
-/** Ten drafts with a cube: with Pip, front and back, two floes, a block and a hole among them. */
-const DRAFTS = [53, 54, 56, 57, 64, 72, 80, 95, 124, 190].map((id) => loadDrafts().find((level) => level.id === id));
+/** Ten drafts with a cube: with Pip, front and back, two floes and a hole among them. */
+const DRAFTS = [53, 57, 59, 75, 78, 85, 102, 155, 165, 185].map((id) => playableDrafts().find((level) => level.id === id));
 
 /** How big the ice of each cube is in the picture on the screen; 0 is gone. */
 function cubes(engine) {
@@ -102,7 +102,7 @@ test('the example and ten drafts with a cube end where the rules say, and nobody
         }
         const turn = session.play(move);
         await playOut(board, turn, () => {}, look, 1 / 30);
-        standsAs(stage, board.picture, turn.state.spots, `level ${level.id}`);
+        standsAs(stage, board.picture, turn.state, `level ${level.id}`);
       }
       board.dispose();
     }

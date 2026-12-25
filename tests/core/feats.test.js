@@ -69,7 +69,9 @@ test('a crowd of 15 penguins, without Pip doing a swap', () => {
 });
 
 test('Pip walked and held a side', () => {
-  const level = { ...EXAMPLES[0], dots: 2 };
+  // a way that keeps him on the left all along, one swap longer than the shortest
+  const plan = [{ a: 5, b: 6, pip: 'left' }, { a: 8, b: 13, pip: 'left' }, { a: 3, b: 8, pip: 'left' }];
+  const level = { ...EXAMPLES[0], plan, dots: 2 };
   assert.ok(play(level, level.plan).moments().includes('pip'));
   const still = { ...level, pip: 'left' };
   assert.ok(!play(still, still.plan).moments().includes('pip'), 'he held, but never walked');

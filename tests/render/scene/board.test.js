@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LEVELS } from '../../../docs/reference/rules/levels.mjs';
 import { placeFor } from '../../../src/render/places/index.js';
 import { BOARD_IDEAS } from '../../../src/render/scene/ideas/index.js';
-import { stageOf } from '../../../src/render/swim/index.js';
+import { lay, stageOf } from '../../../src/render/swim/index.js';
 import { drag, onBoard, playOut, run } from './fake.js';
 import { standsAs } from './wrong.js';
 
@@ -32,7 +32,7 @@ test('a sound and an idea that throw leave the turn as it was', async () => {
     for (const move of THIRD.plan) {
       const turn = session.play(move);
       await playOut(board, turn, boom);
-      standsAs(stageOf(THIRD), board.picture, turn.state.spots, 'with broken parts');
+      standsAs(stageOf(THIRD), board.picture, turn.state, 'with broken parts');
     }
     board.dispose();
   });
@@ -46,12 +46,12 @@ test('a turn that cannot be planned still ends where the state says', async () =
     const turn = session.play(THIRD.plan[0]);
     const wrong = { ...turn, links: [{ ...turn.links[0], out: [{ id: 99, spot: 99, floe: 7 }] }] };
     await playOut(board, wrong);
-    standsAs(stageOf(THIRD), board.picture, turn.state.spots, 'after a turn that cannot be planned');
+    standsAs(stageOf(THIRD), board.picture, turn.state, 'after a turn that cannot be planned');
     // and the next one is played again
     board.load(THIRD, session.state, placeFor(THIRD.place));
     const next = session.play(THIRD.plan[1]);
     await playOut(board, next);
-    standsAs(stageOf(THIRD), board.picture, next.state.spots, 'after that');
+    standsAs(stageOf(THIRD), board.picture, next.state, 'after that');
     board.dispose();
   });
 });
@@ -60,7 +60,7 @@ test('in calm motion nothing sways, and a turn still ends right', async () => {
   const { board, session } = onBoard(THIRD);
   board.setCalm(true);
   for (const move of THIRD.plan) await playOut(board, session.play(move));
-  standsAs(stageOf(THIRD), board.picture, session.state.spots, 'calm');
+  standsAs(stageOf(THIRD), board.picture, session.state, 'calm');
   board.party();
   run(board, 2);
   const still = spotsOf(board.picture);
@@ -84,15 +84,16 @@ test('a finger lifts, far enough shows the lean, and going back puts it down', (
   assert.ok(board.picture.poses.get(id).y > 0.05, 'off the ice before the finger moves');
   drag(board, session, a, b, 0.4);
   run(board, 0.5);
-  assert.deepEqual(board.picture.leans, [{ x: 0, z: 0 }]);
+  const rests = stageOf(FIRST).rests(session.state);
+  assert.deepEqual(board.picture.leans, rests);
   drag(board, session, a, b, 0.6);
   run(board, 0.5);
   const [lean] = board.picture.leans;
-  assert.ok(Math.hypot(lean.x, lean.z) > 0.01, 'the floe leans a little');
+  assert.ok(Math.hypot(lean.x - rests[0].x, lean.z - rests[0].z) > 0.01, 'the floe leans further');
   board.let();
   run(board, 1.2);
   assert.equal(spotsOf(board.picture), down);
-  assert.ok(Math.abs(board.picture.leans[0].x) + Math.abs(board.picture.leans[0].z) < 1e-4, 'level again');
+  assert.ok(Math.abs(board.picture.leans[0].x - rests[0].x) + Math.abs(board.picture.leans[0].z - rests[0].z) < 1e-4, 'as it lay');
   board.dispose();
 });
 
@@ -103,7 +104,8 @@ test('one that is picked by a tap stands ready on its spot', () => {
   board.pick(a);
   board.update(1 / 60);
   assert.equal(board.picture.poses.get(id).how, 'held');
-  assert.equal(board.picture.poses.get(id).y, 0);
+  const stage = stageOf(FIRST);
+  assert.equal(board.picture.poses.get(id).y, lay(stage, stage.standing(a), stage.rests(session.state)).y);
   board.pick(null);
   board.update(1 / 60);
   assert.equal(board.picture.poses.get(id).how, 'stand');

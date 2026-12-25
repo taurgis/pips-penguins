@@ -38,9 +38,9 @@ test('who slides in splashes, and the level ends without a glow', async () => {
 
 /** A small level in which one wrong swap leaves the odd one out on the ice for good. */
 const WRONG = {
-  id: 2, place: 'bay', rows: ['..yy.', 'r.rry', '.b...'], floor: ['.....', '.....', '..o..'], plan: [], role: 'think', dots: 2,
+  id: 2, place: 'bay', rows: ['...r.', '.b..r', 'yy.yr'], floor: ['.....', '...o.', '.....'], plan: [], role: 'think', dots: 2,
 };
-const MISTAKE = { a: 5, b: 6 };
+const MISTAKE = { a: 3, b: 4 };
 
 test('when one will be left behind the hole glows, after the turn, until the step back', async () => {
   const { engine, board, session } = onBoard(WRONG);

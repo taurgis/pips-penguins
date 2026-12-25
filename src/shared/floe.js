@@ -17,11 +17,14 @@ const GAP = 0.6;
 export const WATER = -0.35;
 /** Radians a floe leans to the side, and to the front or back. A finger that holds shows 0.42 of it.
  *  A wide floe leans less, so that its outer spots stay out of the sea. */
-export const LEAN_SIDE = 0.17;
-export const LEAN_DEEP = 0.13;
+export const LEAN_SIDE = 0.23;
+export const LEAN_DEEP = 0.175;
 export const LEAN_HELD = 0.42;
 /** As far down as the outermost spot of a leaning floe goes. */
-const DIP = 0.32;
+const DIP = 0.36;
+/** A floe at rest stays down on its heavier side: this much of a lean when that side is three
+ *  penguins heavier or more, and less for fewer. */
+const REST = 0.5;
 
 /** Pip's small floes stand in front: their middle this far beyond the ice, and half their depth. */
 const SEAT_OFF = 1.1;
@@ -59,6 +62,12 @@ export function leanOf(tip, k = 1, half = 0) {
   const z = tip === 'right' ? -side : tip === 'left' ? side : 0;
   return { x: x * k, z: z * k };
 }
+
+/**
+ * How a floe lies at rest when the side of `tip` is `more` penguins heavier.
+ * @param {Tip} tip @param {number} more @param {number} [half] half the width of the floe
+ */
+export const restLean = (tip, more, half = 0) => leanOf(tip, REST * Math.min(1, 0.4 + 0.2 * more), half);
 
 /** On a phone the lane keeps closer to the sides of the ice, so that the camera can come nearer: from
  *  the side of the ice to the middle of the lane. Less would let a swimmer touch a floe that leans. */

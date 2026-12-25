@@ -6,7 +6,7 @@
 
 import { BASKET, ELEPHANT, FROZEN, NOBODY, codesOf, isFrozen, keyOf, read, readLevel } from './board.js';
 import { findRows } from './rows.js';
-import { leanOf } from './tip.js';
+import { weigh } from './tip.js';
 import { slideCodes } from './slide.js';
 
 export { keyOf };
@@ -108,9 +108,9 @@ function link(/** @type {Floe} */ floe, /** @type {readonly number[]} */ codes, 
       }
     }
   }
-  const { tips, held } = leanOf(floe, left, out, pip);
+  const { tips, held, pulled } = weigh(floe, left, out, pip);
   const slid = slideCodes(floe, left, tips);
-  return { rows, out, thaw, tips, held, went: slid.went, codes: slid.codes };
+  return { rows, out, thaw, tips, held, pulled, went: slid.went, codes: slid.codes };
 }
 
 /** Everything that follows from a floe with a row on it. Without a row the list is empty. */
@@ -205,7 +205,7 @@ export function act(level, state, move) {
       return { id, from, to, gone, floe: p };
     });
     return {
-      rows: step.rows, out, thaw, tips: step.tips, held: step.held, slides,
+      rows: step.rows, out, thaw, tips: step.tips, held: step.held, pulled: step.pulled, slides,
       state: { spots: spots.slice(), ice, pip },
     };
   });

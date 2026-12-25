@@ -23,39 +23,40 @@ export const LEVELS = [
 
   // A snowflake: it falls apart to the front, to the back and to the left.
   { id: 193, place: 'party', role: 'twist', dots: 2,
-    rows: ['b.b.b', '.byy.', 'yr.bb', '.y.y.', 'r.r.y'],
+    rows: ['g.b.b', '.gyy.', 'bb.ry', '.g.r.', 'r.b.b'],
     floor: ['.~...', '.....', '..~..', '.....', '.....'],
     four: true,
-    plan: [{ a: 1, b: 6 }, { a: 16, b: 21 }, { a: 22, b: 23 }],
+    plan: [{ a: 9, b: 14 }, { a: 10, b: 15 }, { a: 15, b: 20 }, { a: 12, b: 17 }],
   },
 
   // A party horn lying on its side, with the hat for everybody where it is blown.
   { id: 194, place: 'party', role: 'choice', dots: 2,
-    rows: ['....bg', '.*.ggb', 'gg.bbg', '..bg..'],
-    floor: ['......', '......', '..o...', '......'],
-    plan: [{ a: 7, b: 8 }, { a: 1, b: 7 }, { a: 17, b: 23 }],
+    rows: ['b.b..', '.*..r', 'b.rr.', 'r..rb', 'r.r.r'],
+    floor: ['.o...', '.....', '.....', '.....', '.....'],
+    plan: [{ a: 6, b: 11 }, { a: 18, b: 23 }, { a: 5, b: 10 }, { a: 10, b: 15 }],
   },
 
   // A balloon on a string, with a block of ice inside it.
   { id: 195, place: 'party', role: 'breather', dots: 1,
-    rows: ['.gyg.', 'gb.yg', '.gyb.', '..g..', '...b.'],
+    rows: ['.rbb.', 'rg.yb', '.ggy.', '..r..', '...y.'],
     floor: ['.....', '..#..', '.....', '.....', '.....'],
     pip: 'left',
-    plan: [{ a: 5, b: 6, pip: 'right' }, { a: 14, b: 19, pip: 'left' }, { a: 5, b: 10 }],
+    plan: [{ a: 18, b: 23, pip: 'left' }, { a: 3, b: 8 }, { a: 10, b: 15, pip: 'left' }],
   },
 
-  // A kite with a tail, and the fish basket where its sticks cross.
+  // A little kite with a tail, and the fish basket at the end of it.
   { id: 196, place: 'party', role: 'think', dots: 2,
-    rows: ['..g..', '.gbr.', 'rbF*g', '.rby.', '.gygg'],
-    goal: 'left',
-    plan: [{ a: 21, b: 22 }, { a: 13, b: 14 }, { a: 5, b: 6 }],
+    rows: ['..b', '.bb', 'g.g', '*gb', '.bF'],
+    floor: ['x..', '...', '...', '...', '...'],
+    goal: 'right',
+    plan: [{ a: 7, b: 10 }, { a: 8, b: 11 }, { a: 3, b: 6 }],
   },
 
   // A whale with the sleeping guest aboard, and Pip to steer it.
   { id: 197, place: 'party', role: 'think', dots: 2,
-    rows: ['byb..', '.bE..', 'rygrr', '.gyg.'],
+    rows: ['yrr..', '.gE..', 'grgyr', '.yrr.'],
     pip: 'left',
-    plan: [{ a: 1, b: 6, pip: 'left' }, { a: 16, b: 17, pip: 'right' }, { a: 12, b: 17 }, { a: 11, b: 12 }],
+    plan: [{ a: 6, b: 11, pip: 'right' }, { a: 14, b: 19, pip: 'left' }, { a: 0, b: 5 }],
   },
 
   // A butterfly with one wing on each floe.
@@ -67,17 +68,17 @@ export const LEVELS = [
 
   // One friend all alone in the far corner, with the hole between it and the rest.
   { id: 199, place: 'party', role: 'peak', dots: 3,
-    rows: ['r....', '...br', 'rryrb', 'ryyrb'],
+    rows: ['r....', '...gr', 'ryryr', 'rrygg'],
     floor: ['.....', '..o..', '.....', '.....'],
     pip: 'right',
-    plan: [{ a: 12, b: 13 }, { a: 13, b: 18 }, { a: 8, b: 9, pip: 'left' }, { a: 0, b: 5 }],
+    plan: [{ a: 11, b: 16, pip: 'left' }, { a: 13, b: 18, pip: 'left' }, { a: 18, b: 19, pip: 'left' }, { a: 0, b: 5 }],
   },
 
   // The crown for the end of the journey: one row jumps, then another and another, until everybody swims.
   { id: 200, place: 'party', role: 'feast', dots: 1,
-    rows: ['y.y.g', 'bb.yb', 'gg.ry', 'rryb*', '.b.b.'],
-    floor: ['.....', '..~..', '.....', '.....', '.....'],
+    rows: ['rrb.', '.bbr', 'rgg.', 'gbrr', '..*b'],
+    floor: ['....', '....', '....', '...~', '....'],
     four: true,
-    plan: [{ a: 8, b: 9 }, { a: 17, b: 22 }, { a: 2, b: 3 }],
+    plan: [{ a: 8, b: 12 }, { a: 13, b: 17 }],
   },
 ];

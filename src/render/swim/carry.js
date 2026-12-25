@@ -275,11 +275,19 @@ export function carried(stage, grip, calm = false) {
   return all;
 }
 
+/** So high it is free of its floe. */
+const FREE = 0.25;
+
 /**
  * A pose on floes that lean. Over the water between two floes it goes from the lean of one into that of the other.
  * @param {Stage} stage @param {Pose} pose @param {{ x: number, z: number }[]} leans @returns {Pose}
  */
 export function lay(stage, pose, leans) {
+  if (pose.how === 'held' && pose.y > 0) {
+    // one that is lifted hangs in the finger: it does not go down with a floe that sinks under it, into Pip
+    const along = lay(stage, { ...pose, how: 'stand' }, leans);
+    return { ...along, how: 'held', y: along.y + Math.max(0, pose.y - along.y) * clamp(pose.y / FREE) };
+  }
   const { floes } = stage.plan;
   if (floes.length === 1) return onFloe(pose, leans[0], floes[0].middle);
   // 0 at the last spot of the left floe, 1 at the first of the right one

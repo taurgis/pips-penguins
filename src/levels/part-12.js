@@ -17,7 +17,7 @@ export const LEVELS = [
   // A comet with a tail of red hats; the rainbow hat finishes a pair at the first swap.
   { id: 112, place: 'aurora', role: 'use', dots: 1,
     rows: ['...ry', '..*ry', '.ry..', 'rr...'],
-    plan: [{ a: 6, b: 7 }, { a: 10, b: 15 }],
+    plan: [{ a: 6, b: 7 }, { a: 14, b: 19 }],
   },
 
   // A crown with the rainbow hat on its left point: after the first jump, one swap sends two rows.
@@ -28,9 +28,9 @@ export const LEVELS = [
 
   // A window round two patches of fresh snow: four jumps, and not every first swap is right.
   { id: 114, place: 'aurora', role: 'choice', dots: 2,
-    rows: ['brrb', 'r*br', 'b..b', '.rr.', '....'],
+    rows: ['yrbb', 'brb*', 'r..y', '.bb.', '....'],
     floor: ['....', '....', '.~~.', '....', '....'],
-    plan: [{ a: 4, b: 5 }, { a: 6, b: 7 }, { a: 8, b: 12 }, { a: 11, b: 15 }],
+    plan: [{ a: 10, b: 14 }, { a: 8, b: 9 }, { a: 6, b: 7 }, { a: 11, b: 15 }],
   },
 
   // An igloo with two friends frozen into it: each jump thaws one of them.
@@ -43,31 +43,31 @@ export const LEVELS = [
   { id: 116, place: 'aurora', role: 'think', dots: 2,
     rows: ['brb*', '.bg.', 'g..g', 'g..r', '.gr.'],
     pip: 'left',
-    plan: [{ a: 16, b: 17, pip: 'left' }, { a: 6, b: 7, pip: 'right' }, { a: 1, b: 5, pip: 'right' }, { a: 7, b: 11 }],
+    plan: [{ a: 6, b: 7, pip: 'right' }, { a: 1, b: 5, pip: 'left' }, { a: 4, b: 8 }],
   },
 
   // A cauldron with the rainbow hat above it, which has to wait for the very last jump.
   { id: 117, place: 'aurora', role: 'think', dots: 2,
-    rows: ['.y.b.', 'y.*.y', 'y...y', 'ggygb'],
-    plan: [{ a: 0, b: 1 }, { a: 17, b: 18 }, { a: 18, b: 19 }, { a: 10, b: 15 }],
+    rows: ['.g.r.', 'r.*.r', 'r...r', 'gyryy'],
+    plan: [{ a: 3, b: 4 }, { a: 16, b: 17 }, { a: 15, b: 16 }, { a: 10, b: 15 }],
   },
 
   // A gate with the sea elephant in the doorway: its side stays down.
   { id: 118, place: 'aurora', role: 'think', dots: 2,
-    rows: ['bb.bg', '.g.g.', '*g.gb', 'g.b.b', '.bEb.'],
-    plan: [{ a: 15, b: 16 }, { a: 13, b: 14 }, { a: 17, b: 18 }],
+    rows: ['by.yy', '.b.y.', '*g.gg', 'g.b.y', '.gEy.'],
+    plan: [{ a: 15, b: 16 }, { a: 9, b: 14 }, { a: 14, b: 19 }],
   },
 
-  // A star round a hole in the ice: the first swap already sends two of them through it.
+  // A star round a hole in the ice: the second jump sends one through it.
   { id: 119, place: 'aurora', role: 'peak', dots: 3,
-    rows: ['y.*.y', '.ygr.', 'yr.gy', '.ryr.', 'r.y.r'],
+    rows: ['r.*.r', '.bbr.', 'gr.by', '.gry.', 'g.y.r'],
     floor: ['.....', '.....', '..o..', '.....', '.....'],
-    plan: [{ a: 20, b: 21 }, { a: 5, b: 10 }, { a: 9, b: 14 }],
+    plan: [{ a: 8, b: 13 }, { a: 15, b: 16 }, { a: 23, b: 24 }],
   },
 
   // Two teams on both sides of a ditch, a feast of eighteen with the rainbow hat among them.
   { id: 120, place: 'aurora', role: 'feast', dots: 1,
-    rows: ['gg.gb', 'bbrbb', '.....', '*rbrr', 'ry.yy'],
-    plan: [{ a: 6, b: 7 }, { a: 9, b: 14 }, { a: 17, b: 18 }, { a: 14, b: 19 }],
+    rows: ['*y.yr', 'bbybr', '.....', 'rbryr', 'br.by'],
+    plan: [{ a: 7, b: 8 }, { a: 14, b: 19 }, { a: 9, b: 14 }, { a: 16, b: 21 }],
   },
 ];

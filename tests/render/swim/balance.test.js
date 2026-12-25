@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, start } from '../../../src/core/rules.js';
 import { LEVELS } from '../../../src/levels/index.js';
-import { createSwim, planTurn, stageOf } from '../../../src/render/swim/index.js';
+import { createSwim, lay, planTurn, stageOf } from '../../../src/render/swim/index.js';
 import { REFERENCE } from '../../../tools/clip/boards.mjs';
 
 /**
@@ -50,9 +50,9 @@ test('now and then somebody who slides slips onto its back, and stands up where 
     const spot = turn.state.spots.indexOf(id);
     assert.ok(spot >= 0 && until <= plan.end + 1e-6 && at < until, `level ${level.id}: ${id}`);
     assert.ok(plan.sample(at).poses.get(id).tilt[0] < -0.8, `level ${level.id}: ${id} is on its back`);
-    const [x, z] = stage.ground(spot);
+    const there = lay(stage, stage.standing(spot), stage.rests(turn.state));
     const up = plan.sample(plan.end).poses.get(id);
-    assert.ok(up.how === 'stand' && Math.hypot(up.x - x, up.y, up.z - z) < 0.01, `level ${level.id}: ${id} is up`);
+    assert.ok(up.how === 'stand' && Math.hypot(up.x - there.x, up.y - there.y, up.z - there.z) < 0.01, `level ${level.id}: ${id} is up`);
     assert.ok(plan.cues.some((one) => one.cue === 'bump' && Math.abs(one.t - at) < 1e-6), `level ${level.id}: heard`);
   }
   assert.ok(falls > 8, `${falls} falls`);

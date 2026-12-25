@@ -20,7 +20,7 @@ const held = new WeakMap();
 
 /**
  * Who yawns at each link of a turn: an elephant with a diver right beside it,
- * and one that keeps its floe level. Each yawns once.
+ * and one that takes its floe down. Each yawns once.
  * @param {Level} level @param {Turn} turn @param {number[]} ids the elephants
  * @returns {{ link: number, id: number }[]}
  */
@@ -35,7 +35,7 @@ export function whoYawns(level, turn, ids) {
       const spot = spots.indexOf(id);
       if (done.has(id) || spot < 0) continue;
       const beside = neighbours(level, spot).some((near) => link.out.some((diver) => diver.spot === near));
-      if (!beside && link.held[floeOf(spot)] !== 'elephant') continue;
+      if (!beside && !link.pulled[floeOf(spot)]) continue;
       done.add(id);
       found.push({ link: i, id });
     }

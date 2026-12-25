@@ -10,21 +10,27 @@ import { createStudy } from '../../src/core/solver.js';
 import { positions, randomLevel } from './boards.mjs';
 
 const drafts = (name) => JSON.parse(readFileSync(new URL(`../../docs/reference/level-variety/data/${name}.json`, import.meta.url), 'utf8'));
-const PLANNED = [...LEVELS, ...EXAMPLES, ...drafts('levels200'), ...drafts('plain200')];
+const PLANNED = [...LEVELS, ...EXAMPLES];
+/** Boards that were drafted before the heavier side sank: their plans are old, their positions are not. */
+const DRAFTS = [...drafts('levels200'), ...drafts('plain200')];
 
-test('every plan of the reference and of the drafts is a shortest way, and so is the study’s own', () => {
-  for (const level of PLANNED) {
-    const study = createStudy(level);
-    const way = study.plan(start(level));
-    assert.equal(way.length, level.plan.length, `level ${level.id} ${level.rows}`);
-    let state = start(level);
-    for (const move of way) state = act(level, state, move).state;
-    assert.ok(isWon(level, state), `level ${level.id}: the way wins`);
-  }
+/** How long the study’s own way is, or 99 where there is none, after playing it. */
+function ownWay(level) {
+  const way = createStudy(level).plan(start(level));
+  if (!way) return 99;
+  let state = start(level);
+  for (const move of way) state = act(level, state, move).state;
+  assert.ok(isWon(level, state), `level ${level.id} ${level.rows}: the way wins`);
+  return way.length;
+}
+
+test('every plan of the reference is a shortest way, and so is the study’s own, on the drafts too', () => {
+  for (const level of PLANNED) assert.equal(ownWay(level), level.plan.length, `level ${level.id} ${level.rows}`);
+  for (const level of DRAFTS) assert.equal(ownWay(level), R.study(old(level)).len, `draft ${level.id} ${level.rows}`);
 });
 
 test('the simulated player, the dead share and the number of positions are those of the reference', () => {
-  for (const level of PLANNED) {
+  for (const level of [...PLANNED, ...DRAFTS]) {
     const study = createStudy(level);
     const theirs = R.study(old(level));
     const first = start(level);

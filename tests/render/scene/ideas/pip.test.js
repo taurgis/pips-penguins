@@ -1,9 +1,8 @@
 /** Pip who helps, on the board: how he holds, shoves and leaps, without going through anybody. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { EXAMPLES } from '../../../../docs/reference/rules/levels.mjs';
-import { moves, start } from '../../../../src/core/rules.js';
+import { act, moves, start } from '../../../../src/core/rules.js';
 import { PIP } from '../../../../src/render/swim/body.js';
 import { between, bodyOf } from '../../../../src/render/swim/gap.js';
 import { stageOf } from '../../../../src/render/swim/index.js';
@@ -11,6 +10,7 @@ import { stand } from '../../../../src/render/swim/pose.js';
 import { holdingSpot, HOLD_TURN } from '../../../../src/render/swim/stage.js';
 import { crowd } from '../../../../tools/clip/boards.mjs';
 import { loadDrafts } from '../../../../tools/levels/load.js';
+import { playableDrafts } from '../../../drafts.js';
 import { createReport, measure } from '../../../../tools/clip/measure.mjs';
 import { onBoard, playOut, run } from '../fake.js';
 import { standsAs } from '../wrong.js';
@@ -192,10 +192,20 @@ test('a level without him has neither prints nor a lean', () => {
   board.dispose();
 });
 
+/** The first swap that counts, again and again. */
+function firstOnes(level) {
+  const plan = [];
+  for (let state = start(level); plan.length < 8 && moves(level, state).length;) {
+    const [move] = moves(level, state);
+    plan.push(move);
+    state = act(level, state, move).state;
+  }
+  return plan;
+}
+
 /** Ten of the drafts of the level research with him: with two floes, four ways and alone. */
 function drafts() {
-  const all = Object.values(JSON.parse(readFileSync(new URL('../../../../docs/reference/level-variety/data/levels200.json', import.meta.url), 'utf8')))
-    .filter((level) => level.pip);
+  const all = playableDrafts().filter((level) => level.pip);
   const two = all.filter((level) => level.floes).slice(0, 3);
   const four = all.filter((level) => level.four && !level.floes).slice(0, 3);
   return [...two, ...four, ...all.filter((level) => !level.floes && !level.four)].slice(0, 10);
@@ -222,7 +232,7 @@ test('the board plays ten drafts with him, upright and on its side, and nobody g
           run(board, 1.2, 1 / 30, () => { walking = Math.min(walking, gapToPip(engine, board, stage)); });
         }
         await playOut(board, session.play(move), () => {}, look, 1 / 30);
-        standsAs(stage, board.picture, session.state.spots, `draft ${level.id} ${width}`);
+        standsAs(stage, board.picture, session.state, `draft ${level.id} ${width}`);
       }
       assert.ok(walking > 0, `draft ${level.id}: walking, ${walking}`);
       assert.ok(report.smallest > 0, `draft ${level.id}: ${JSON.stringify(report.closest[0])}`);
@@ -232,8 +242,11 @@ test('the board plays ten drafts with him, upright and on its side, and nobody g
 });
 
 test('his shove waits for whoever is still in the air beside the floe', async () => {
-  // drafts in which a diver was inside a penguin that rose with the floe
-  const tight = loadDrafts().filter((level) => [19, 47, 164, 184, 190].includes(level.id));
+  // drafts in which a diver was inside a penguin that rose with the floe; one that cannot be won under
+  // today's rule is played as far as the first swaps go
+  const can = playableDrafts();
+  const tight = loadDrafts().filter((level) => [19, 47, 164, 184, 190].includes(level.id))
+    .map((level) => can.find((one) => one.id === level.id) ?? { ...level, plan: firstOnes(level) });
   assert.equal(tight.length, 5);
   for (const level of tight) {
     const report = createReport();

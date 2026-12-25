@@ -33,8 +33,8 @@ test('levels 183 and 187: somebody drops through the hole', () => {
   for (const id of [183, 187]) assert.ok(slides(level(id)).some((slide) => slide.gone), `level ${id}`);
 });
 
-test('level 189: the sea elephant holds its side', () => {
-  assert.ok(links(level(189)).some((link) => link.held.includes('elephant')));
+test('level 189: the sea elephant takes its side down', () => {
+  assert.ok(links(level(189)).some((link) => link.pulled.some(Boolean)));
 });
 
 test('level 185: one swap, and a chain', () => {
@@ -56,7 +56,7 @@ test('every plan played through the board leaves everybody where the state says'
       assert.ok(turn, `level ${one.id}: the plan can be played`);
       await playOut(board, turn);
       run(board, 0.1);
-      standsAs(stage, board.picture, turn.state.spots, `level ${one.id}, after ${move.a}-${move.b}`);
+      standsAs(stage, board.picture, turn.state, `level ${one.id}, after ${move.a}-${move.b}`);
     }
     assert.ok(session.solved, `level ${one.id}`);
     board.dispose();

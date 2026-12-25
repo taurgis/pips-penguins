@@ -137,6 +137,7 @@ export function createBoard(engine, { random } = {}) {
     now.swim = createSwim(now.stage.lane, { calm: now.calm });
     now.swim.settle(swimmers(), now.clock);
     hold.clear(now.stage.plan.floes.length);
+    hold.settle(now.stage, state);
     teach.load(level);
     raft.position.y = 0;
     dress();
@@ -216,7 +217,7 @@ export function createBoard(engine, { random } = {}) {
     if (!now.level) return;
     glide.update(dt);
     sink();
-    hold.update(now.stage, dt, calm);
+    hold.update(now.stage, now.state, dt, calm);
     fingers.update(dt);
     if (now.turning) {
       safely('turning', () => now.turning.update(dt, now.clock));

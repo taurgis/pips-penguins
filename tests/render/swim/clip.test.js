@@ -9,7 +9,7 @@ import { act, start } from '../../../src/core/rules.js';
 import { LEVELS } from '../../../src/levels/index.js';
 import { planOf } from '../../../src/shared/floe.js';
 import { createLane } from '../../../src/shared/lane.js';
-import { createSwim, planGlide, planTurn, stageOf } from '../../../src/render/swim/index.js';
+import { createSwim, lay, planGlide, planTurn, stageOf } from '../../../src/render/swim/index.js';
 import { REFERENCE, SIZES, crowd, sizeName } from '../../../tools/clip/boards.mjs';
 import { createReport } from '../../../tools/clip/measure.mjs';
 import { checkLevel, game } from '../../../tools/clip/ways.mjs';
@@ -73,9 +73,9 @@ test('a turn ends where the rules say, and a step back leads back', () => {
       const { poses } = plan.sample(plan.end);
       state.spots.forEach((id, spot) => {
         if (id === null) return;
-        const [x, z] = stage.ground(spot);
+        const lies = lay(stage, stage.standing(spot), stage.rests(state));
         const pose = poses.get(id);
-        assert.ok(Math.hypot(pose.x - x, pose.y, pose.z - z) < 0.01, `level ${level.id}: ${id} on ${spot}`);
+        assert.ok(Math.hypot(pose.x - lies.x, pose.y - lies.y, pose.z - lies.z) < 0.01, `level ${level.id}: ${id} on ${spot}`);
       });
     };
     ends(there, turn.state);

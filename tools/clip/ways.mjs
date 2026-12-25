@@ -5,7 +5,6 @@
  */
 
 import { act, moves, peek, start } from '../../src/core/rules.js';
-import { leanOf, LEAN_HELD } from '../../src/shared/floe.js';
 import {
   carried, createGrip, createSwim, followGoal, lay, planBack, planGlide, planTry, planTurn, restGoal, stageOf, stepCarry,
 } from '../../src/render/swim/index.js';
@@ -31,11 +30,11 @@ const swimmersOf = (stage, state) => stage.crew.map((_, id) => id).filter((id) =
 /** The neighbour a finger goes to and whether letting go would do it, as `src/app/touch.js` decides it. */
 function nearest(level, stage, state, a, [u, v], over, went) {
   const { width, size } = stage.floe;
-  let best = { b: null, k: 0, way: [u, v], ok: false, go: false, tips: [] };
+  let best = { b: null, k: 0, way: [u, v], ok: false, go: false, found: null };
   for (const [b, k] of [[a % width ? a - 1 : -1, -u], [(a + 1) % width ? a + 1 : -1, u], [a - width, -v], [a + width, v]]) {
     if (b < 0 || b >= size || k <= best.k) continue;
     const found = peek(level, state, a, b);
-    best = { b, k: Math.min(1, k), way: [u, v], ok: found.ok, go: k >= (went && over === b ? 0.3 : 0.45), tips: found.ok ? found.tips : [] };
+    best = { b, k: Math.min(1, k), way: [u, v], ok: found.ok, go: k >= (went && over === b ? 0.3 : 0.45), found };
   }
   return best;
 }
@@ -133,20 +132,20 @@ export function game(level, { report = createReport(), tamper = null, calm = fal
         ({ go } = near);
         over = near.b;
         stepCarry(stage, grip, n ? followGoal(stage, state, grip, near) : restGoal(), FRAME, calm);
-        const leans = stage.plan.floes.map(({ half }, floe) => leanOf(go && near.ok ? near.tips[floe] : null, LEAN_HELD, half));
+        const leans = stage.shown(stage.rests(state), go ? near.found : null);
         look(state, carried(stage, grip, calm), leans, { way, n });
       });
       return grip;
     },
     /** It comes back down after that, and the floes are still leaning. */
-    back(state, grip, way, leans = stage.plan.floes.map(() => ({ x: 0, z: 0 }))) {
+    back(state, grip, way, leans = stage.rests(state)) {
       const track = planBack(stage, state, grip, calm);
       for (let t = 0; t < track.long; t += FRAME) look(state, track.poses(t), leans, { way, t: +t.toFixed(2) });
     },
     /** Two taps for a swap that makes no row. */
     refuse(state, a, b, way) {
       const track = planTry(stage, state, a, b, calm);
-      for (let t = 0; t < track.long; t += FRAME) look(state, track.poses(t), stage.plan.floes.map(() => ({ x: 0, z: 0 })), { way, t: +t.toFixed(2) });
+      for (let t = 0; t < track.long; t += FRAME) look(state, track.poses(t), stage.rests(state), { way, t: +t.toFixed(2) });
     },
     /** Time goes by with everybody in the sea; at the end of a level some leap. */
     party(state, seconds, way, step = FRAME, leaping = true) {
@@ -154,8 +153,9 @@ export function game(level, { report = createReport(), tamper = null, calm = fal
       swim.party(leaping);
       swim.giveWay(-Infinity);
       for (let t = 0; t < seconds; t += step) {
-        const poses = new Map(stage.crew.map((_, id) => [id, state.spots.includes(id) ? stage.standing(state.spots.indexOf(id)) : swim.pose(id, now + t)]));
-        measure({ stage, poses, leans: stage.plan.floes.map(() => ({ x: 0, z: 0 })), ice: state.ice, pip: state.pip, report, when: { level: level.id, way, t: +t.toFixed(1) } });
+        const leans = stage.rests(state);
+        const poses = new Map(stage.crew.map((_, id) => [id, state.spots.includes(id) ? lay(stage, stage.standing(state.spots.indexOf(id)), leans) : swim.pose(id, now + t)]));
+        measure({ stage, poses, leans, ice: state.ice, pip: state.pip, report, when: { level: level.id, way, t: +t.toFixed(1) } });
       }
       swim.party(false);
       swim.giveWay(null);

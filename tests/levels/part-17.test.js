@@ -31,9 +31,9 @@ test('levels 162, 167 and 168: the floe also tips to the front or the back', () 
   }
 });
 
-test('levels 167 and 168: somebody drops through the hole, and the sea elephant holds its side', () => {
+test('levels 167 and 168: somebody drops through the hole, and the sea elephant takes its side down', () => {
   assert.ok(slides(level(167)).some((slide) => slide.gone));
-  assert.ok(links(level(168)).some((link) => link.held.includes('elephant')));
+  assert.ok(links(level(168)).some((link) => link.pulled.some(Boolean)));
 });
 
 test('every plan played through the board leaves everybody where the state says', async () => {
@@ -49,7 +49,7 @@ test('every plan played through the board leaves everybody where the state says'
       assert.ok(turn, `level ${one.id}: the plan can be played`);
       await playOut(board, turn);
       run(board, 0.1);
-      standsAs(stage, board.picture, turn.state.spots, `level ${one.id}, after ${move.a}-${move.b}`);
+      standsAs(stage, board.picture, turn.state, `level ${one.id}, after ${move.a}-${move.b}`);
     }
     assert.ok(session.solved, `level ${one.id}`);
     board.dispose();

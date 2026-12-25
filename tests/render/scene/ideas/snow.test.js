@@ -1,7 +1,6 @@
 /** Fresh snow on the board: it is pressed by who comes into it, puffs and thuds once. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { EXAMPLES } from '../../../../docs/reference/rules/levels.mjs';
 import { moves, start } from '../../../../src/core/rules.js';
@@ -11,12 +10,14 @@ import { stageOf } from '../../../../src/render/swim/index.js';
 import { createReport, measure } from '../../../../tools/clip/measure.mjs';
 import { onBoard, playOut, run } from '../fake.js';
 import { standsAs } from '../wrong.js';
+import { playableDrafts } from '../../../drafts.js';
 
 const LEVEL = EXAMPLES.find((level) => level.id === 21);
 const SNOW = [...LEVEL.floor.join('')].flatMap((ground, spot) => (ground === '~' ? [spot] : []));
 
-/** The yellow one at the back slides into the snow when the three red ones in front have jumped. */
-const SLIDE = { id: 21, place: 'slide', rows: ['...y', '...r', '.rr.'], floor: ['.~..', '....', '....'], plan: [{ a: 7, b: 11 }], role: 'show', dots: 1 };
+/** The yellow one at the back slides into the snow when the three red ones in front have jumped: the two
+ *  green ones make the left side the heavier one. */
+const SLIDE = { id: 21, place: 'slide', rows: ['g..y', 'g..r', '.rr.'], floor: ['.~..', '....', '....'], plan: [{ a: 7, b: 11 }], role: 'show', dots: 1 };
 
 const meshOf = (engine, name) => engine.scene.getObjectByName(name);
 /** How flat each heap is: 1 is untouched. */
@@ -120,7 +121,7 @@ test('a level without snow has no heap', () => {
 
 /** Ten of the drafts of the level research with snow or a block, some with Pip or two floes. */
 function drafts() {
-  const all = Object.values(JSON.parse(readFileSync(new URL('../../../../docs/reference/level-variety/data/levels200.json', import.meta.url), 'utf8')))
+  const all = playableDrafts()
     .filter((level) => level.floor?.join('').match(/[~#]/));
   const some = [...all.filter((level) => level.pip).slice(0, 4), ...all.filter((level) => level.floes).slice(0, 3), ...all];
   return [...new Set(some)].slice(0, 10);
@@ -150,7 +151,7 @@ test('the board plays both examples and ten drafts, upright and on its side, and
           run(board, 1.2, 1 / 30);
         }
         await playOut(board, session.play(move), () => {}, look, 1 / 30);
-        standsAs(stage, board.picture, session.state.spots, `draft ${level.id ?? i} ${width}`);
+        standsAs(stage, board.picture, session.state, `draft ${level.id ?? i} ${width}`);
       }
       assert.ok(report.smallest > 0, `draft ${level.id ?? i}: ${JSON.stringify(report.closest[0])}`);
       board.dispose();

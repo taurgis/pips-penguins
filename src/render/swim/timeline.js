@@ -5,7 +5,7 @@
 
 import { AIR, AIRBORNE, SKIM } from './dive.js';
 import { between, bodyOf, toBox, unlean } from './gap.js';
-import { onFloe } from './pose.js';
+import { ease, mixLean, onFloe } from './pose.js';
 
 /** @typedef {import('./stage.js').Stage} Stage */
 /** @typedef {import('../../contracts.js').Pose} Pose */
@@ -14,7 +14,6 @@ import { onFloe } from './pose.js';
 /** @typedef {ReturnType<typeof import('./pool.js').createSwim>} Swim */
 /** @typedef {{ from: number, floe: number|null, pose: ((t: number) => Pose) | null }} Segment `pose` null: in the sea */
 
-const LEVEL = { x: 0, z: 0 };
 /** Two whose feet are further apart than this, in any direction, cannot touch. */
 const APART = 4.5;
 
@@ -30,6 +29,15 @@ export function timeline(stage, state, swim) {
   });
   /** @type {{ floe: number, from: number, to: number, at: (t: number) => { x: number, z: number } }[]} */
   const leans = [];
+  /** How each floe lies when nothing moves it, from which moment, and how long it takes to get there. */
+  const rests = stage.rests(state).map((lean) => [{ from: -Infinity, lean, long: 0 }]);
+  const restAt = (/** @type {number} */ floe, /** @type {number} */ t) => {
+    const list = rests[floe];
+    let i = list.length - 1;
+    while (i > 0 && list[i].from > t) i -= 1;
+    const { from, lean, long } = list[i];
+    return !i || t >= from + long ? lean : mixLean(list[i - 1].lean, lean, ease((t - from) / long));
+  };
   /** @type {{ t: number, cue: Cue, detail?: CueDetail }[]} */
   const cues = [];
   let tight = 0;
@@ -47,7 +55,7 @@ export function timeline(stage, state, swim) {
     return list[0];
   };
   const leanAt = (/** @type {number} */ floe, /** @type {number} */ t) =>
-    leans.find((lean) => lean.floe === floe && t >= lean.from && t <= lean.to)?.at(t) ?? LEVEL;
+    leans.find((lean) => lean.floe === floe && t >= lean.from && t <= lean.to)?.at(t) ?? restAt(floe, t);
 
   /** @returns {Pose|null} where a figure is at `t`, or null when it is nowhere to be seen */
   function pose(id, t, landing) {
@@ -100,6 +108,12 @@ export function timeline(stage, state, swim) {
     lean(floe, from, to, at) {
       leans.push({ floe, from, to, at });
     },
+    /** A floe lies like this from `from` on, and takes `long` seconds to get there. */
+    rested(floe, /** @type {number} */ from, /** @type {{ x: number, z: number }} */ lean, long = 0) {
+      rests[floe].push({ from, lean, long });
+    },
+    restAt,
+    leanAt,
     cue(t, cue, detail) {
       cues.push({ t, cue, detail });
     },
