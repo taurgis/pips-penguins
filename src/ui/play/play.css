@@ -26,7 +26,9 @@
   align-items: center;
   gap: var(--space-2);
 }
-.play-top .play-home { flex: none; min-width: 52px; min-height: 52px; }
+.play-top .play-home { position: relative; flex: none; min-width: 52px; min-height: 52px; }
+/* A finger in the corner of the screen is meant for Home too. */
+.play-top .play-home::after { content: ''; position: absolute; top: -13px; right: -8px; bottom: -8px; left: -13px; }
 .play-label { flex: none; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; white-space: nowrap; }
 .play-top .play-offer {
   flex: 0 1 auto;
@@ -104,7 +106,6 @@
   line-height: var(--line);
   text-align: center;
   cursor: pointer;
-  touch-action: manipulation;
 }
 .play-bubble .play-line-text { min-width: 0; overflow-wrap: break-word; }
 .play-speaker { width: 22px; height: 22px; }
@@ -115,6 +116,22 @@
   .play-bar { gap: var(--space-2); }
   .play-bar .play-undo { flex-basis: 100px; font-size: 14px; }
   .play-bubble { font-size: 15px; }
+}
+
+/* On an upright phone the camera also keeps room for two lines of Pip under the
+ * top row, so that he never lies over a hat. It is a fixed room: the floe does
+ * not jump when he starts to speak. */
+@media (orientation: portrait) {
+  :root { --hud-top: 134px; }
+}
+@media (orientation: portrait) and (max-width: 359px) {
+  :root { --hud-top: 130px; }
+}
+/* A very low phone (the smallest, in Safari): his words come closer to the top
+ * row and are smaller, so that the floe keeps more of the screen. */
+@media (orientation: portrait) and (max-height: 500px) {
+  :root { --hud-top: 114px; }
+  .play-bubble { top: calc(max(var(--space-2), var(--safe-top)) + 58px); padding-top: 2px; padding-bottom: 2px; font-size: 14px; }
 }
 
 /* A tablet has room for larger words and buttons. */

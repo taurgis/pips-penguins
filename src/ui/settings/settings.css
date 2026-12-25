@@ -39,7 +39,7 @@
 .settings-grownups small { font-size: 14px; font-weight: 600; line-height: 1.25; }
 
 .settings-group { display: flex; flex-direction: column; }
-.settings-group { gap: var(--space-1); }
+.settings-group { gap: 8px; }
 .settings-group h3 { color: var(--ink-soft); font-size: 15px; line-height: 1.2; word-break: break-word; }
 
 .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-2); }
@@ -104,7 +104,7 @@
   word-break: break-word;
 }
 
-.settings-choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.settings-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .settings-choices--pairs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .settings-choice { flex: 1 1 auto; min-width: var(--button-small); padding: var(--space-1) 1px; font-size: 15px; word-break: break-word; }
 .settings-choice[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -150,6 +150,9 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .modal-card.settings-card { max-width: 620px; }
   .settings-languages { grid-template-columns: repeat(4, 1fr); }
+  /* Four across: "Nederlands" and "Português" stay whole. */
+  .settings-tile { padding: var(--space-1); }
+  .settings-tile .settings-lang-name { font-size: 16px; }
   /* The first page in two columns, so that it fits without scrolling. */
   .settings--main { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--space-2); }
   .settings--main .settings-head { grid-column: 1 / -1; }

@@ -4,8 +4,10 @@
  * ice and back.
  *
  * The floe comes first. All of the lane of the swimmers is in view when the step stays big enough for
- * a finger; on a narrow screen the lane is cut a little at the edges. On a large screen there is room
- * to spare, and it goes to the water behind and beside, where the places have their scenery.
+ * a finger. On a phone it mostly does not: then the floe, Pip and the water where the divers come down
+ * set how near the camera is, and it eases out to the whole lane for the party at the end. On a large
+ * screen there is room to spare, and it goes to the water behind and beside, where the places have
+ * their scenery.
  */
 
 import { PerspectiveCamera, Vector3 } from 'three';
@@ -21,6 +23,8 @@ const TALL = 1.2;
 const PIP_TALL = 1.6;
 /** Round the lane: the half width of a swimmer. */
 const SWIMMER = 0.45;
+/** Under this many CSS pixels kept free at the bottom there is no sea to spare under Pip. */
+const LOW = 20;
 /** The floe keeps this far from the sides of the screen (a swipe from the edge is the browser's). */
 const EDGE = 16;
 /** From this short side on a screen has room to spare: more sea, in world units, beside and behind. */
@@ -28,47 +32,58 @@ const ROOMY = 600;
 const MORE = Object.freeze({ side: 0.8, back: 1 });
 /** Of the height that is left over, this share goes above the floe. */
 const ABOVE = 0.62;
-/** How fast the camera closes in on where it should be. */
+/** How fast the camera closes in on where it should be, and how slowly it eases out for the party. */
 const GLIDE = 9;
+const PARTY_GLIDE = 2.2;
 
-/** The step in CSS pixels that a finger wants, for this screen. */
-const stepWanted = (/** @type {number} */ width, /** @type {number} */ height) => {
-  if (width > height) return 39;
-  return width >= 390 ? 47 : 38;
-};
+/** The step in CSS pixels that a finger wants: about 9 mm on a phone. A tablet has it anyway. */
+const WANTED = 60;
+/** What of the sea stays in view behind and in front of the ice when the floe sets how near the
+ *  camera comes. Beside it: the lane and `beyond` it, so that whoever dives off is seen to splash. */
+const CLOSE = Object.freeze({ beyond: 0.05, back: 0.1, front: 0.3 });
 
 /**
  * The corners of what has to be seen, on the ice and above it.
  * @param {import('../../contracts.js').FloePlan} plan
- * @param {{ cut: boolean, roomy: boolean }} how `cut`: only the middle of the lane, not all of it
+ * @param {{ close: boolean, roomy: boolean, low?: boolean }} how `close`: the floe and Pip, not all
+ *   of the lane
  */
-function cornersOf(plan, { cut, roomy }) {
-  const lane = createLane(plan);
-  const margin = cut ? 0 : SWIMMER;
-  const box = { minX: -plan.half[0], maxX: plan.half[0], minZ: -plan.half[1], maxZ: plan.half[1] };
-  for (let s = 0; s < lane.length; s += 0.4) {
-    const [x, z] = lane.along(s);
-    box.minX = Math.min(box.minX, x - margin);
-    box.maxX = Math.max(box.maxX, x + margin);
-    box.minZ = Math.min(box.minZ, z - margin);
-    box.maxZ = Math.max(box.maxZ, z + margin);
-  }
-  if (cut) {
-    box.minX += 0.45;
-    box.maxX -= 0.45;
-    box.maxZ -= 0.6;
+function cornersOf(plan, { close, roomy, low = false }) {
+  const [hx, hz] = plan.half;
+  const box = { minX: -hx, maxX: hx, minZ: -hz, maxZ: hz };
+  if (close) {
+    // without a near lane there is nothing to aim at, but the camera may still come this close
+    const side = (plan.aside ?? 0.65) + CLOSE.beyond;
+    box.minX -= side;
+    box.maxX += side;
+    box.minZ -= CLOSE.back;
+    box.maxZ += CLOSE.front;
+  } else {
+    const lane = createLane(plan);
+    for (let s = 0; s < lane.length; s += 0.4) {
+      const [x, z] = lane.along(s);
+      box.minX = Math.min(box.minX, x - SWIMMER);
+      box.maxX = Math.max(box.maxX, x + SWIMMER);
+      box.minZ = Math.min(box.minZ, z - SWIMMER);
+      box.maxZ = Math.max(box.maxZ, z + SWIMMER);
+    }
   }
   if (roomy) {
     box.minX -= MORE.side;
     box.maxX += MORE.side;
     box.minZ -= MORE.back;
   }
-  const [hx, hz] = plan.half;
   const points = [];
   const add = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => points.push(new Vector3(x, y, z));
   for (const x of [box.minX, box.maxX]) for (const z of [box.minZ, box.maxZ]) add(x, 0, z);
   for (const x of [-hx, hx]) for (const z of [-hz, hz]) add(x, TALL, z);
-  for (const [x, z] of Object.values(plan.seats)) add(x, PIP_TALL, z);
+  // Pip and his small floe are always whole. Close by, where next to no room is left under them,
+  // `low` also asks for the side of his floe down to the water.
+  const foot = close && low ? plan.water : 0;
+  for (const [x, z] of Object.values(plan.seats)) {
+    add(x, PIP_TALL, z);
+    for (const sx of [-1, 1]) add(x + sx * (plan.seat?.[0] ?? 1), foot, z + (plan.seat?.[1] ?? 0.6));
+  }
   return points;
 }
 
@@ -85,6 +100,8 @@ export function createFit(engine) {
   const now = { ...to };
   let fitted = '';
   let moving = false;
+  /** The level is solved and the whole sea comes into view. `calm`: without movement. */
+  let party = /** @type {{ calm: boolean }|null} */ (null);
   const point = new Vector3();
 
   /** @param {PerspectiveCamera} cam @param {typeof to} at */
@@ -148,10 +165,10 @@ export function createFit(engine) {
     const roomX = freeX - 4;
     const roomY = freeY - 4;
     const roomy = Math.min(width, height) >= ROOMY;
-    let points = cornersOf(plan, { cut: false, roomy });
+    let points = cornersOf(plan, { close: false, roomy });
     let at = nearest(points, roomX, roomY);
-    if (stepOf(at) < stepWanted(width, height)) {
-      points = cornersOf(plan, { cut: true, roomy: false });
+    if (!party && !roomy && stepOf(at) < WANTED) {
+      points = cornersOf(plan, { close: true, roomy: false, low: bottom < LOW });
       at = nearest(points, roomX, roomY);
     }
     // never closer to the sides than a finger's width of the floe itself
@@ -174,6 +191,16 @@ export function createFit(engine) {
 
   const size = () => `${engine.width}x${engine.height}`;
 
+  /** The camera sets off to where it should be; for a calm party it is there at once. */
+  function go() {
+    aim();
+    if (!fitted) return;
+    moving = !party?.calm;
+    if (moving) return;
+    Object.assign(now, to);
+    put(camera, now);
+  }
+
   function snap() {
     aim();
     Object.assign(now, to);
@@ -191,19 +218,26 @@ export function createFit(engine) {
 
   return {
     get moving() { return moving; },
+    /** A screen as narrow as a phone's: the swimmers keep closer to the ice on it. */
+    get near() { return Math.min(engine.width, engine.height) < ROOMY; },
     /** CSS pixels from one column to the next, once the camera has arrived. */
     get step() { return plan ? screen(goal, COLUMN, AIM, 0).x - screen(goal, 0, AIM, 0).x : 0; },
     /** A new level. @param {import('../../contracts.js').FloePlan} next */
     frame(next) {
       plan = next;
+      party = null;
       snap();
+    },
+    /** The party at the end: all who swim come into view. @param {boolean} calm */
+    wide(calm) {
+      party = { calm };
+      go();
     },
     /** @param {import('../../contracts.js').Insets} next */
     setInsets(next) {
       if (next.top === insets.top && next.right === insets.right && next.bottom === insets.bottom && next.left === insets.left) return;
       insets = { ...next };
-      aim();
-      if (fitted) moving = true;
+      go();
     },
     /** Fit again after a resize, at once. */
     check() {
@@ -212,7 +246,8 @@ export function createFit(engine) {
     /** @param {number} dt */
     update(dt) {
       if (!moving) return;
-      for (const key of /** @type {const} */ (['x', 'z', 'far', 'dx', 'dy'])) now[key] = toward(now[key], to[key], GLIDE, dt);
+      const rate = party ? PARTY_GLIDE : GLIDE;
+      for (const key of /** @type {const} */ (['x', 'z', 'far', 'dx', 'dy'])) now[key] = toward(now[key], to[key], rate, dt);
       if (Math.abs(now.far - to.far) < 0.01 && Math.abs(now.dy - to.dy) < 0.3 && Math.abs(now.dx - to.dx) < 0.3) {
         Object.assign(now, to);
         moving = false;

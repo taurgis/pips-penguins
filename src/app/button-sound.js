@@ -19,6 +19,8 @@ export function watchButtons(page, onPress) {
   page.addEventListener('click', (event) => {
     const button = /** @type {Element | null} */ (event.target)?.closest?.('.btn');
     if (!button || /** @type {HTMLButtonElement} */ (button).disabled) return;
+    // only just appeared: a finger does not count yet (ui/play/settle.js)
+    if (button.getAttribute('aria-disabled') === 'true' && /** @type {MouseEvent} */ (event).detail) return;
     if (OWN_SOUND.has(button.getAttribute('data-key')) || button.closest('.gate-card')) return;
     onPress();
   }, true);

@@ -36,7 +36,7 @@ export function createCard(result, words, callbacks) {
     // A used-up day needs no cheer: "Pip is tired" says it, so that the card stays low.
     const nodes = /** @type {Element[]} */ (tired ? [] : [el('h2', { text: words.title })]);
     if (words.picture && !tired) nodes.push(words.picture);
-    if (words.line && !tired) nodes.push(createText(words.line, callbacks));
+    if (words.line && !tired) nodes.push(createText(words.line, callbacks, [], 'play-pip-line'));
     if (rest) nodes.push(createRest(rest, callbacks));
     else if (added) nodes.push(createAdded());
     if (result.last && !tired) nodes.push(createText(t('play.allDone'), callbacks));
@@ -64,7 +64,7 @@ export function createCard(result, words, callbacks) {
 
   let shown = content(result.rest, false);
   const node = el('div', {
-    class: 'card play-card', role: 'dialog',
+    class: `card play-card${result.rest === 'break' ? ' play-card--break' : ''}`, role: 'dialog',
     'aria-label': result.rest === 'limit' ? t('play.tired') : words.title,
   }, shown.nodes);
   /** @type {Card} */

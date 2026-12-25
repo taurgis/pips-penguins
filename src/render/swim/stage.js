@@ -26,9 +26,9 @@ const LEANING = [[0, 0.4, -0.06, 0.48], [0, 0.68, 0.23, 0.39], [0, 0.86, 0.36, 0
 /** @param {{ half: [number, number], seats: Record<string, [number, number]> }} plan @param {string} side @returns {[number, number]} x and z */
 export const holdingSpot = (plan, side) => [plan.seats[side][0] + (side === 'left' ? -HOLD_OUT : HOLD_OUT), plan.half[1] + HOLD_FRONT];
 
-/** @param {Level} level */
-export function stageOf(level) {
-  const plan = planOf(level);
+/** @param {Level} level @param {boolean} [near] the lane keeps close to the sides (shared/floe.js) */
+export function stageOf(level, near = false) {
+  const plan = planOf(level, near);
   const floe = readLevel(level);
   const crew = crewOf(level);
   const [hx, hz] = plan.half;

@@ -15,6 +15,7 @@ import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createPartEnd } from './part-end.js';
+import { guardSettling, settle } from './settle.js';
 // Last, so that its rules win.
 import './words.css';
 
@@ -202,6 +203,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onBubble: tapBubble,
       });
       leftHanded();
+      guardSettling(hud.node);
+      settle([hud.offer, hud.restart, hud.undo, hud.help, hud.bubble]);
       root.append(hud.node);
       coach.start?.(next, { resumed, isNew: fresh, canHelp: shows.help });
       render();
@@ -244,7 +247,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       card = createPartEnd(result, words, callbacks) ?? createCard(result, words, callbacks);
       render();
       hud.node.append(card.node);
-      card.primary.focus();
+      settle(card.node.querySelectorAll('button'));
+      // Without scrolling: on a low screen the heading would leave the card.
+      card.primary.focus({ preventScroll: true });
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
       else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? own?.mood ?? 'cheer');
     },

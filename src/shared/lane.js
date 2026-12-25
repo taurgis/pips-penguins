@@ -15,6 +15,9 @@ const OFF_BACK = 0.9;
 /** From Pip's floes to the middle of the lane. A swimmer is half a unit wide. */
 const OFF_PIP = 0.8;
 const CORNER = 1.2;
+/** Where the lane keeps close to the sides it turns tighter, or its corners would come closer to the
+ *  corners of the ice than its sides do. */
+const CORNER_CLOSE = 0.9;
 /** Places are this far apart when there is room, and never closer than `NEAR`. */
 const APART = 1.55;
 const NEAR = 1.45;
@@ -29,42 +32,43 @@ function shape(plan) {
   const [hx, hz] = plan.half;
   const seatZ = Math.max(...Object.values(plan.seats).map(([, z]) => z));
   const need = ((plan.swimmers ?? 0) + SPARE) * NEAR;
-  const left = -(hx + OFF_SIDE);
+  const left = -(hx + (plan.aside ?? OFF_SIDE));
   const front = seatZ + (plan.seat?.[1] ?? 0.6) + OFF_PIP;
   let back = -(hz + OFF_BACK);
-  const round = (8 - 2 * Math.PI) * CORNER;
+  const corner = plan.aside ? CORNER_CLOSE : CORNER;
+  const round = (8 - 2 * Math.PI) * corner;
   const length = () => 2 * (-2 * left) + 2 * (front - back) - round;
   // More penguins than the lane holds: it swings out further at the back.
   if (length() < need) back -= (need - length()) / 2;
-  return { left, right: -left, back, front, length: length() };
+  return { left, right: -left, back, front, corner, length: length() };
 }
 
 /** @param {FloePlan} plan */
 export function createLane(plan) {
-  const { left, right, back, front, length } = shape(plan);
-  const sx = right - left - 2 * CORNER;
-  const sz = front - back - 2 * CORNER;
-  const quarter = (CORNER * Math.PI) / 2;
+  const { left, right, back, front, corner, length } = shape(plan);
+  const sx = right - left - 2 * corner;
+  const sz = front - back - 2 * corner;
+  const quarter = (corner * Math.PI) / 2;
   const places = Math.max((plan.swimmers ?? 0) + SPARE, Math.floor(length / APART));
 
   /** The point after `s` units, counted from the middle at the back, to the right. @returns {[number, number]} */
   function along(s) {
     let q = (((s + sx / 2) % length) + length) % length;
-    const turn = (cx, cz, a) => /** @type {[number, number]} */ ([cx + Math.sin(a) * CORNER, cz - Math.cos(a) * CORNER]);
-    if (q < sx) return [left + CORNER + q, back];
+    const turn = (cx, cz, a) => /** @type {[number, number]} */ ([cx + Math.sin(a) * corner, cz - Math.cos(a) * corner]);
+    if (q < sx) return [left + corner + q, back];
     q -= sx;
-    if (q < quarter) return turn(right - CORNER, back + CORNER, q / CORNER);
+    if (q < quarter) return turn(right - corner, back + corner, q / corner);
     q -= quarter;
-    if (q < sz) return [right, back + CORNER + q];
+    if (q < sz) return [right, back + corner + q];
     q -= sz;
-    if (q < quarter) return turn(right - CORNER, front - CORNER, q / CORNER + Math.PI / 2);
+    if (q < quarter) return turn(right - corner, front - corner, q / corner + Math.PI / 2);
     q -= quarter;
-    if (q < sx) return [right - CORNER - q, front];
+    if (q < sx) return [right - corner - q, front];
     q -= sx;
-    if (q < quarter) return turn(left + CORNER, front - CORNER, q / CORNER + Math.PI);
+    if (q < quarter) return turn(left + corner, front - corner, q / corner + Math.PI);
     q -= quarter;
-    if (q < sz) return [left, front - CORNER - q];
-    return turn(left + CORNER, back + CORNER, (q - sz) / CORNER + Math.PI * 1.5);
+    if (q < sz) return [left, front - corner - q];
+    return turn(left + corner, back + corner, (q - sz) / corner + Math.PI * 1.5);
   }
 
   /** How far along the lane a place is at time `t`. */
@@ -109,7 +113,7 @@ export function createLane(plan) {
       const free = (/** @type {number} */ x) => Object.values(plan.seats)
         .every(([sx0]) => Math.abs(x - sx0) > (plan.seat?.[0] ?? 1) + 0.45);
       for (const x of span(left, right)) if (free(x)) found.push([x, hz + 1]);
-      for (const z of span(hz + 0.6, front - CORNER)) found.push([left, z], [right, z]);
+      for (const z of span(hz + 0.6, front - corner)) found.push([left, z], [right, z]);
     }
     return found;
   }

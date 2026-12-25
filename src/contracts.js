@@ -133,10 +133,12 @@
 /** How big the floe of a level is, in world units, and what lies around it. `half`: half of the
  *  whole ice, width and depth. `seats`: where Pip can stand, by side, or `middle`. `water`: how high the
  *  sea stands, under 0. `seat`: half the width and depth of each of Pip's small floes. `swimmers`: how many
- *  penguins the level has, for the lane. All of it from `shared/floe.js`, so that rules, lane, place and
- *  board agree. */
+ *  penguins the level has, for the lane. `aside`: from the side of the ice to the lane, where that is
+ *  not the usual: on a phone the swimmers keep closer, so that a diver is seen to come down. All of it
+ *  from `shared/floe.js`, so that rules, lane, place and board agree. */
 /** @typedef {{ half: [number, number], seats: { left?: [number, number], right?: [number, number], middle?: [number, number] },
- *              floes: { middle: number, half: number }[], water: number, seat?: [number, number], swimmers?: number }} FloePlan */
+ *              floes: { middle: number, half: number }[], water: number, seat?: [number, number], swimmers?: number,
+ *              aside?: number }} FloePlan */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from
@@ -293,8 +295,9 @@
 /** Made by `input/SwipeInput.js`: `createSwipeInput(canvas, handlers)`. One finger, others are ignored.
  *  `onMove` only after it moved 14 CSS pixels: at once, and then once a frame. `onCancel`: the system took the finger.
  *  The keyboard uses the same calls: arrows walk along `stops`, Enter or space picks, then an arrow
- *  swaps. `onWalk`: the key W. */
-/** @typedef {{ onDown(x: number, y: number): void, onMove(x: number, y: number): void,
+ *  swaps. `onWalk`: the key W. `onDown` answers whether the finger landed on something: one that did not,
+ *  such as a resting hand, gives way to the next finger. */
+/** @typedef {{ onDown(x: number, y: number): boolean | void, onMove(x: number, y: number): void,
  *              onUp(x: number, y: number, moved: boolean): void, onCancel(): void,
  *              stops(): ScreenPoint[], onWalk(): void, onBack(): void }} SwipeHandlers */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} SwipeInput */

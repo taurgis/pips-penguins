@@ -139,14 +139,17 @@ export function createTouch({ board, session, swap, refused, held, pip }) {
       finger = null;
       pick(null);
     },
+    /** @returns {boolean} the finger landed on something */
     down(x, y) {
       const target = ask(() => board.at(x, y));
       finger = { target, x, y, over: null, go: false, up: false };
-      if (!target || !('spot' in target) || !penguinAt(target.spot) || session().why(target.spot)) return;
       // the second tap of a swap is for the one that was picked
-      if (picked !== null && besides(session(), picked).includes(target.spot)) return;
-      finger.up = true;
-      guard(() => board.grab(target.spot));
+      const second = () => picked !== null && besides(session(), picked).includes(target.spot);
+      if (target && 'spot' in target && penguinAt(target.spot) && !session().why(target.spot) && !second()) {
+        finger.up = true;
+        guard(() => board.grab(target.spot));
+      }
+      return Boolean(target);
     },
     /** The finger moved far enough to be swiping. */
     move(x, y) {
