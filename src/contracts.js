@@ -18,6 +18,8 @@
 /** @typedef {'left'|'right'} Side */
 /** Which way a floe leans. `null`: it stays level. */
 /** @typedef {Side|'front'|'back'|null} Tip */
+/** How a floe lies on the water: turned about x and z, and `y` above where it floats with everybody on it
+ *  (left out: there). @typedef {{ x: number, z: number, y?: number }} Lean */
 
 /** The seven places, in the order of the journey. Also the names of their tunes. */
 /** @typedef {'floe'|'slide'|'crystal'|'bay'|'aurora'|'storm'|'party'} PlaceName */
