@@ -9,6 +9,7 @@ What the translations of package TR stand on. Read it before writing or changing
 - "Pip" stays in Latin letters in Chinese and Korean. It is Пип in Russian, بيب in Arabic, पिप in Hindi and ピップ in Japanese. The name of the game is not translated.
 - A line that is read by the child has at most six words, or twelve where Pip explains. The tests count this for every language that writes spaces between words.
 - Japanese for children is written with spaces between phrases, so that a title can break there.
+- On the card after a level, in Pip's bubble and on the cards about a break, a word is not to be cut in two (`src/ui/play/words.css`, `src/ui/prompts/prompts.css`). Chinese breaks between any two characters, which reads well in a sentence; a button, a title and a line about resting break only at a mark, and a long title carries an unseen space (`\u200b`) where it may break.
 
 ## Words of this game
 

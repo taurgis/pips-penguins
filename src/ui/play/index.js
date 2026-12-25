@@ -15,6 +15,8 @@ import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createPartEnd } from './part-end.js';
+// Last, so that its rules win.
+import './words.css';
 
 registerMessages('play', messages);
 

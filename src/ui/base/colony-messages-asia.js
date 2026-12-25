@@ -26,8 +26,8 @@ export default {
     },
   },
   'zh-Hans': {
-    title: 'Pip的小岛', newHere: 'Pip的小岛来了新朋友！', treasure: '给小岛添一件宝物！',
-    done: '先玩到这里', on: '继续前进', everyone: '现在大家都和Pip住在一起啦！',
+    title: 'Pip的小岛', newHere: 'Pip的小岛\u200b来了新朋友！', treasure: '给小岛添一件宝物！',
+    done: '先玩到这里', on: '继续前进', everyone: '现在大家都和Pip\u200b住在一起啦！',
     guestFor: '{name}：过了第{from}到{to}关得到的。', thingFor: '{name}：{did}',
     guest: {
       gentoo: '巴布亚企鹅', rockhopper: '跳岩企鹅', adelie: '阿德利企鹅',
