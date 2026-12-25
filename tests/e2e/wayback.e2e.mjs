@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
+import { LATEST_MS, QUIET_MS } from '../../src/ui/play/settle.js';
 import { arrived, fromPenguin, key, LANDSCAPE, PORTRAIT, serveGame, solve, tapSwap } from './game.mjs';
 
 const game = serveGame();
@@ -96,6 +97,18 @@ test('quick taps on Home do not press what has just come in its place', { timeou
 test('a child who taps on after the last swap still sees the card', { timeout: 300_000 }, async () => {
   const level = LEVELS[0];
   const { context, page, problems } = await game.open(PORTRAIT);
+  // What the page hears: when Next came, when fingers landed and which tap on it got through.
+  await page.evaluate(() => {
+    const heard = { shown: 0, fingers: /** @type {number[]} */ ([]), pressed: 0 };
+    Object.assign(window, { heard });
+    addEventListener('pointerdown', (event) => heard.fingers.push(event.timeStamp), true);
+    document.addEventListener('click', (event) => {
+      if (/** @type {Element} */ (event.target).closest('[data-key="next"]')) heard.pressed = heard.fingers.length;
+    });
+    new MutationObserver(() => {
+      heard.shown ||= document.querySelector('[data-key="next"]') ? performance.now() : 0;
+    }).observe(document, { childList: true, subtree: true });
+  });
   await page.click(key('play'));
   await solve(page, level);
   // The finger goes on, five times a second: on the sea first, then where Next has come.
@@ -105,12 +118,13 @@ test('a child who taps on after the last swap still sees the card', { timeout: 3
   };
   while (!(await page.$(key('next')))) await drumOn({ x: PORTRAIT.width / 2, y: PORTRAIT.height / 2 });
   const at = await middle(page, key('next'));
-  for (let i = 0; i < 4; i += 1) await drumOn(at);
-  assert.equal(await page.evaluate(() => window.__pip.level()), level.id, 'the card is still there');
-  // A pause, and Next answers.
-  await page.waitForTimeout(700);
-  await page.touchscreen.tap(at.x, at.y);
+  for (let i = 0; i < 60 && await page.evaluate(() => window.__pip.level()) === level.id; i += 1) await drumOn(at);
   await arrived(page, level.id + 1);
+  const { shown, fingers, pressed } = await page.evaluate(() => /** @type {any} */ (window).heard);
+  const [before, tap] = fingers.slice(pressed - 2, pressed);
+  // However slow the machine: Next answered only to a tap after a pause, or once it had waited long.
+  assert.ok(tap - before >= QUIET_MS - 20 || tap - shown >= LATEST_MS - 50,
+    `Next answered ${Math.round(tap - shown)} ms after it came, ${Math.round(tap - before)} ms after the tap before`);
   assert.deepEqual(problems, []);
   await context.close();
 });

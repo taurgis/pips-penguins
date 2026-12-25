@@ -1,7 +1,7 @@
 /**
  * The first ten levels from the first tap to the last card, with everything a child does on the way:
  * getting stuck and stepping back, holding a penguin and letting go, starting again, leaving through
- * Home and coming back after a reload. Run upright and on its side.
+ * Home and coming back after a reload, where the level is still half played. Run upright and on its side.
  */
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
@@ -35,6 +35,8 @@ async function onFromCard(page, id) {
     return;
   }
   await page.click(`.play-card--part ${key('home')}`);
+  // As a person does: at once, a second tap on the same spot would be taken for the first one's echo.
+  await page.waitForTimeout(500);
   await page.click(key('map'));
 }
 
@@ -68,7 +70,7 @@ export async function journey({ page, problems }, name, levels = FIRST_TEN) {
       await arrived(page, 5);
     }
     if (level.id === 6) {
-      // Home after one swap, a reload, and on where it was left: the level starts afresh.
+      // Home after one swap, a reload, and on where it was left. One step back to the start.
       await swipeSwap(page, first);
       await arrived(page, 6);
       await page.click(key('home'));
@@ -76,6 +78,8 @@ export async function journey({ page, problems }, name, levels = FIRST_TEN) {
       await page.reload();
       await page.waitForFunction(() => window.__pip);
       await page.click(key('play'));
+      await arrived(page, 6);
+      await page.click(key('undo'));
       await arrived(page, 6);
     }
 
