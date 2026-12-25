@@ -242,7 +242,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 **No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once (`Engine.warm`, `Board.rehearse`): the first drawing of each kind of mesh and the shader programs of the shadows are what made the first level of the earlier games stutter. What Next will open is made ahead while the level before it is played and while its card is up (`Board.ahead`): **that one level only**. The scenery of every place seen is kept.
 
-**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme, made a note at a time; the reverb in small steps after the first tap.
+**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme, made a note at a time; the reverb in small steps after the first tap. How the notes sound (bodies, three tones for each seat, the playing rules of `express.js`, the room and the mix) is in `research/sound.md`.
 
 **Fingers.** The nearest spot within 0.62 of a step counts. Home and the buttons at the bottom are at least 52 px, nothing under 44.
 
