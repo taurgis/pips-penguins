@@ -9,7 +9,6 @@
   border-radius: var(--space-4);
   overflow: hidden;
   cursor: pointer;
-  touch-action: manipulation;
 }
 .home--colony .home-head h1 { text-shadow: 0 2px 0 var(--ink), 2px 1px 0 var(--ink), -2px 1px 0 var(--ink); }
 /* It keeps its height while empty, so that the island does not jump at the first tap. */
@@ -32,7 +31,6 @@
   line-height: 1.25;
   text-align: center;
   cursor: pointer;
-  touch-action: manipulation;
 }
 .home-colony-say[hidden] { display: none; }
 .home-colony-say .home-icon { width: 24px; height: 24px; }

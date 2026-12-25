@@ -10,15 +10,15 @@ function setUp() {
   let pressed = 0;
   watchButtons({ addEventListener: (type, fn, down) => { listener = type === 'click' ? fn : null; capture = down; } },
     () => { pressed += 1; });
-  /** @param {{ key?: string, inside?: string[], disabled?: boolean }} [options] */
-  function tap({ key = null, inside = ['.btn'], disabled = false } = {}) {
+  /** @param {{ key?: string, inside?: string[], disabled?: boolean, settling?: boolean, detail?: number }} [options] */
+  function tap({ key = null, inside = ['.btn'], disabled = false, settling = false, detail = 1 } = {}) {
     const button = {
       disabled,
-      getAttribute: (name) => (name === 'data-key' ? key : null),
+      getAttribute: (name) => ({ 'data-key': key, 'aria-disabled': settling ? 'true' : null })[name] ?? null,
       closest: (selector) => (inside.includes(selector) ? button : null),
     };
     const before = pressed;
-    listener({ target: button });
+    listener({ target: button, detail });
     return pressed - before;
   }
   return { tap, capture: () => capture };
@@ -44,4 +44,10 @@ test('the sum for grown-ups stays quiet: its keys, Cancel and the close button',
   for (const key of ['gate-7', 'gate-ok', 'gate-cancel', null]) {
     assert.equal(tap({ key, inside: ['.btn', '.gate-card'] }), 0, String(key));
   }
+});
+
+test('a button that has only just appeared stays quiet under a finger, not under a key', () => {
+  const { tap } = setUp();
+  assert.equal(tap({ key: 'next', settling: true }), 0);
+  assert.equal(tap({ key: 'next', settling: true, detail: 0 }), 1);
 });

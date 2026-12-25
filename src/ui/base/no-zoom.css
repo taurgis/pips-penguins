@@ -1,0 +1,20 @@
+/* Two fingers never zoom the game. Two that land on two buttons would zoom the
+ * page, and the board takes no pinch to bring it back: the child is stuck. Where
+ * something scrolls it still does. That goes for a child's dialogs too; only the
+ * grown-ups corner (`data-grownup`) zooms as any page does, and so does the
+ * privacy page, which has none of this. app/zoom.js does the same for iOS.
+ * `#ui-root` makes these win from `.btn`. */
+#ui-root .play, #ui-root .play *,
+#ui-root .home, #ui-root .home * { touch-action: none; }
+#ui-root .play-card, #ui-root .play-card *,
+#ui-root .home-field, #ui-root .home-field *,
+#ui-root .home-colony-list, #ui-root .home-colony-list *,
+.modal-backdrop,
+.modal .modal-card:not([data-grownup]), .modal .modal-card:not([data-grownup]) * { touch-action: pan-y; }
+
+/* Zoomed in all the same, as after a pinch in the corner: two fingers bring it back. */
+[data-zoomed] #scene { touch-action: pinch-zoom; }
+[data-zoomed] #ui-root .play, [data-zoomed] #ui-root .play *,
+[data-zoomed] #ui-root .home, [data-zoomed] #ui-root .home *,
+[data-zoomed] .modal-backdrop,
+[data-zoomed] .modal .modal-card, [data-zoomed] .modal .modal-card * { touch-action: manipulation; }

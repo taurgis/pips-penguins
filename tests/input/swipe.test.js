@@ -17,9 +17,11 @@ function setUp() {
   const keys = {};
   const mark = { hidden: true, style: {}, setAttribute() {}, remove() {} };
   const body = { appendChild() {} };
+  const root = { zoomed: false, hasAttribute: (name) => name === 'data-zoomed' && root.zoomed };
   const canvas = {
     ownerDocument: {
       body,
+      documentElement: root,
       createElement: () => mark,
       addEventListener: (type, run) => { keys[type] = run; },
       removeEventListener() {},
@@ -35,8 +37,13 @@ function setUp() {
     releasePointerCapture() {},
   };
   const heard = [];
+  /** Nothing lies below this: the sea. */
+  const SEA = 400;
   const input = createSwipeInput(/** @type {any} */ (canvas), {
-    onDown: (x, y) => heard.push(['down', x, y]),
+    onDown: (x, y) => {
+      heard.push(['down', x, y]);
+      return y < SEA;
+    },
     onMove: (x, y) => heard.push(['move', x, y]),
     onUp: (x, y, moved) => heard.push(['up', x, y, moved]),
     onCancel: () => heard.push(['cancel']),
@@ -47,7 +54,7 @@ function setUp() {
   const finger = (type, pointerId, x = 0, y = 0, button = 0) => listeners[type]({ pointerId, clientX: x, clientY: y, button, preventDefault() {} });
   const key = (name, target = body) => keys.keydown({ key: name, target, preventDefault() {} });
   const frame = () => waiting.splice(0).forEach((run) => run(0));
-  return { heard, input, mark, finger, key, frame, listeners, passive };
+  return { heard, input, mark, finger, key, frame, listeners, passive, root };
 }
 
 test('a tap, a drag that starts after 14 pixels, at once and then once a frame', () => {
@@ -161,4 +168,30 @@ test('a finger or a level that leaves forgets what the keyboard picked', () => {
   heard.length = 0;
   key('ArrowRight');
   assert.deepEqual(heard, []);
+});
+
+test('a finger on the board keeps the page still, two on a zoomed page are left to the style sheet', () => {
+  const { listeners, passive, root } = setUp();
+  let stopped = 0;
+  const move = (count) => listeners.touchmove({ touches: { length: count }, preventDefault: () => { stopped += 1; } });
+  move(1);
+  move(2);
+  assert.equal(stopped, 2);
+  root.zoomed = true;
+  move(1);
+  move(2);
+  assert.equal(stopped, 3);
+  assert.equal(passive.touchmove, false);
+});
+
+test('a hand that rests on the sea gives way to the next finger, and a finger on a penguin does not', () => {
+  const { heard, finger } = setUp();
+  finger('pointerdown', 1, 30, 600);
+  finger('pointerdown', 2, 100, 100);
+  finger('pointermove', 1, 90, 600);
+  finger('pointerup', 1, 90, 600);
+  finger('pointermove', 2, 180, 100);
+  finger('pointerdown', 3, 40, 600);
+  finger('pointerup', 2, 180, 100);
+  assert.deepEqual(heard, [['down', 30, 600], ['cancel'], ['down', 100, 100], ['move', 180, 100], ['up', 180, 100, true]]);
 });

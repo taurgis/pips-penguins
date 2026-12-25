@@ -96,13 +96,18 @@ export function createMap({ callbacks, back }) {
     return el('div', { class: 'home-field' }, [el('div', { class: 'home-way' }, sections)]);
   }
 
+  /** The level of the open part that waits, if one does. @type {HTMLElement|null} */
+  let waiting = null;
+
   function levelButton({ id, state }) {
     const done = state === 'done';
-    return el('button', {
+    const button = el('button', {
       class: `btn home-level is-${state}`, 'data-key': `level-${id}`,
       'aria-label': done ? t('home.levelDone', { number: id }) : t('home.level', { number: id }),
       onClick: () => callbacks.onPlay(id),
     }, [...(done ? [penguinSign()] : []), el('span', { text: String(id) })]);
+    if (state === 'open') waiting ??= button;
+    return button;
   }
 
   function partBody(part) {
@@ -130,7 +135,10 @@ export function createMap({ callbacks, back }) {
   function showPart(part) {
     open = part.part;
     title.textContent = t(`home.place.${part.place}`);
+    waiting = null;
     put(partBody(part));
+    // On a low screen the level that waits may be further down.
+    waiting?.scrollIntoView?.({ block: 'nearest' });
     leavePart = callbacks.onLayer('part', () => {
       leavePart = null;
       closePart();

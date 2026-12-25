@@ -15,7 +15,7 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .play-card .treasure-art { width: 60px; height: 60px; }
   .play-card--part .play-picture { height: 96px; }
-  .play-card--part .play-ways .play-way { flex-direction: row; min-height: var(--button-small); font-size: 15px; }
+  .play-card--part .play-ways .play-way { flex-direction: row; min-height: 52px; font-size: 15px; }
 }
 @media (min-width: 700px) and (min-height: 600px) {
   .play-card .treasure-art { width: 150px; height: 150px; }

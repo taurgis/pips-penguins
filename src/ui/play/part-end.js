@@ -67,8 +67,9 @@ function partCard(result, part, callbacks) {
   }
 
   let shown = content(result.rest, false);
-  const node = el('div', { class: 'card play-card play-card--part', role: 'dialog', 'aria-label': title }, [
-    el('h2', { text: title }), picture, createText(line, callbacks), ...shown.nodes,
+  const pause = result.rest === 'break' ? ' play-card--break' : '';
+  const node = el('div', { class: `card play-card play-card--part${pause}`, role: 'dialog', 'aria-label': title }, [
+    el('h2', { text: title }), picture, createText(line, callbacks, [], 'play-pip-line'), ...shown.nodes,
   ]);
 
   let stop = null;

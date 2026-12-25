@@ -78,6 +78,19 @@
   .home-penguin { width: 48px; height: 48px; }
 }
 
+/* A low screen: the sign beside the digits and smaller levels, so that all ten are seen. */
+@media (max-height: 600px) {
+  .home-inside { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: var(--space-2); padding: var(--space-2); }
+  .home-inside > :first-child, .home-inside > :last-child { margin: 0; }
+  .home-inside > .home-grows--top, .home-inside > .home-range { align-self: center; }
+  .home-inside .home-grows--top { width: 44px; height: 44px; }
+  /* Five in a row where the screen is wide enough for that. */
+  .home-levels { width: 100%; max-width: 312px; gap: var(--space-3) 8px; }
+  .home-levels .btn { width: 56px; min-width: 56px; height: 68px; font-size: 24px; }
+  .home-levels .btn.is-open { font-size: 30px; }
+  .home-levels .home-penguin { width: 28px; height: 28px; }
+}
+
 /* A phone on its side: the ten levels of a part in one look, without the sign. */
 @media (orientation: landscape) and (max-height: 500px) {
   .home-inside { gap: var(--space-2); padding: var(--space-2); }
