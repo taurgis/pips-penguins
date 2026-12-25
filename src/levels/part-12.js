@@ -26,14 +26,14 @@ export const LEVELS = [
     plan: [{ a: 1, b: 6 }, { a: 4, b: 9 }],
   },
 
-  // A window round two patches of fresh snow: four jumps, and not every first swap is right.
+  // A window round two patches of fresh snow: three jumps, and not every first swap is right.
   { id: 114, place: 'aurora', role: 'choice', dots: 2,
     rows: ['rrby', 'bbr*', 'y..r', '.yr.', '....'],
     floor: ['....', '....', '.~~.', '....', '....'],
     plan: [{ a: 14, b: 15 }, { a: 2, b: 6 }, { a: 0, b: 4 }],
   },
 
-  // An igloo with two friends frozen into it: each jump thaws one of them.
+  // An igloo with two friends frozen into it: one jump thaws them both, and the rest follows by itself.
   { id: 115, place: 'aurora', role: 'breather', dots: 1,
     rows: ['*.gBg', '.gbgG', '...g.'],
     plan: [{ a: 2, b: 7 }],

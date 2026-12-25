@@ -43,7 +43,8 @@ export const LEVELS = [
     plan: [{ a: 8, b: 9 }],
   },
 
-  // A ring of dancers round the sleeping guest: the floe goes down at the front, again and again.
+  // A ring of dancers round the sleeping guest: the floe goes down at the front twice, and then the sleeper takes
+  // it to the left.
   { id: 176, place: 'party', role: 'think', dots: 2,
     rows: ['.y.y.', 'rbyrr', 'y.E.y', 'rrybr', '..b..'],
     four: true,

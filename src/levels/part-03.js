@@ -50,7 +50,7 @@ export const LEVELS = [
     floor: ['....', '....', '....', '..~.', '....'],
     plan: [{ a: 5, b: 6 }, { a: 9, b: 10 }, { a: 4, b: 5 }],
   },
-  // A ski track from corner to corner: Pip holds first, and walks before the last jump.
+  // A ski track from corner to corner: Pip walks over and back first, and holds his side twice.
   { id: 28, place: 'slide', role: 'think', dots: 2,
     rows: ['br...', '.ryr.', '...by', 'yybyy'],
     floor: ['.....', '....~', '.~...', '.....'],

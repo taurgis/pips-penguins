@@ -26,7 +26,7 @@ export const LEVELS = [
     plan: [{ a: 11, b: 12 }, { a: 8, b: 9 }, { a: 4, b: 9 }],
   },
 
-  // The mouth of a cave, two frozen friends in the dark: Pip goes over after the first jump, and back.
+  // The mouth of a cave, two frozen friends in the dark: Pip walks before each of the three jumps.
   { id: 54, place: 'crystal', role: 'choice', dots: 2,
     rows: ['.rgb.', 'rb.rg', 'Br.rg', '..R..'],
     pip: 'left',
@@ -39,7 +39,7 @@ export const LEVELS = [
     plan: [{ a: 2, b: 3 }, { a: 0, b: 5 }],
   },
 
-  // A choir of three in the ice: one jump beside them, and all three can sing.
+  // A choir of three in the ice: the first jump thaws two of them, the second the last one.
   { id: 56, place: 'crystal', role: 'think', dots: 2,
     rows: ['bb.gb', '.BBB.', 'gb.bb', '.g...'],
     plan: [{ a: 11, b: 12 }, { a: 2, b: 3 }, { a: 0, b: 5 }],

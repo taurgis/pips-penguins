@@ -72,7 +72,7 @@ export const LEVELS = [
     plan: [{ a: 10, b: 11 }, { a: 2, b: 3 }, { a: 18, b: 19 }, { a: 12, b: 18 }],
   },
 
-  // A garland with one frozen friend in it, and Pip who goes over after the first jump.
+  // A garland with one frozen friend in it: Pip walks over first, and the friend thaws at the first jump.
   { id: 190, place: 'party', role: 'feast', dots: 1,
     rows: ['g.g.g', 'bgybb', '.G.y.', 'rgyrr'],
     floor: ['.~...', '.....', '.....', '.....'],

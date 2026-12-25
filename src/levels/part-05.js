@@ -51,7 +51,7 @@ export const LEVELS = [
     pip: 'left',
     plan: [{ a: 12, b: 13, pip: 'left' }, { a: 10, b: 11, pip: 'right' }, { a: 15, b: 19 }],
   },
-  // A queue for the slide: one stops in the snow, and Pip changes sides after the first jump.
+  // A queue for the slide: Pip walks over first, and one stops in the snow.
   { id: 48, place: 'slide', role: 'think', dots: 2,
     rows: ['rrbrb.', '..bryy', 'yrr...'],
     floor: ['......', '......', '...~.~'],

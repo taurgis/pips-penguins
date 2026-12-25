@@ -28,7 +28,7 @@ A button appears when it is first of use. A child that comes back to a solved le
 | 5 | Rest: one jump becomes a chain of three | A chain | 2 | 100% | and Again |
 | 6 | Chooses between six swaps | Holding a penguin over the next spot shows what will happen | 3 | 60% | all |
 | 7 | Jumps from the middle, and the heavy side still sinks | **The weight decides** | 3 | 33% | all |
-| 8 | Rest: looks for the jump after which it goes on by itself | Nothing new | 2 | 67% | all |
+| 8 | Rest: one jump after which it goes on by itself | Nothing new | 2 | 100% | all |
 | 9 | The hardest of the ten | A row may wait | 5 | 25% | all |
 | 10 | A feast: 18 penguins, four hats | Nothing new | 3 | 100% | all |
 
@@ -156,7 +156,7 @@ One adult, one child of about 7, no explanation beforehand. **Say nothing during
 
 | Ask afterwards | A good answer holds |
 | --- | --- |
-| Waarom glijden ze die kant op? · *Why do they slide that way?* | Anything about where it is heavy or where most of them stand, or a hand that shows the leaning |
+| Waarom glijden ze die kant op? · *Why do they slide that way?* | Anything about where it is heavy, where most of them stand or who stands far out, or a hand that shows the leaning |
 | Wat kun je doen als het niet meer lukt? · *What can you do when it won't work any more?* | Going back |
 | Leg het spel eens uit aan Pip. · *Explain the game to Pip.* | Three equal hats, and the ice that tips |
 | Wat was stom of moeilijk? · *What was silly or hard?* | Anything |

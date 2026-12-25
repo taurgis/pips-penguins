@@ -39,9 +39,11 @@ These are exact. [`reference/rules/`](reference/rules/README.md) implements them
 
 **A row** is three or more equal hats next to each other, across or in depth. All rows on the floe dive at the same moment. A penguin in two rows dives once.
 
-**Leaning. The heavier side sinks.** After a dive, count who is still on the floe, left and right of the middle: a penguin counts one, also frozen or with a rainbow hat, the sea elephant six, the fish basket nothing. The middle column belongs to neither side; on a floe with an even number of columns there is none. The heavier side sinks and everybody slides to it, also after a jump from the middle. Both sides as heavy: the side they jumped from comes up, and after a jump from the middle, or as many from both sides, the floe stays level and nobody slides.
+**Leaning. The side that weighs most goes down,** as on a seesaw. After a dive, everybody who is still on the floe counts their weight times their distance from the middle of the floe. A penguin weighs one, also frozen or with a rainbow hat, the sea elephant six, the fish basket nothing. So two columns out counts twice as much as one next to the middle, and the middle column counts nothing. The heavier side sinks and everybody slides to it, also after a jump from the middle. Both sides as heavy: the side they jumped from was the one that hung down, so it springs up and they slide the other way; after a jump from the middle, or as many from both sides, the floe stays level and nobody slides.
 
-**At rest** a floe stays a little down on its heavier side, more when the difference is bigger, and level when both are equal. So a child sees before a swap where the weight is. This is only the picture: nobody slides before a dive.
+**At rest** a floe stays a little down on its heavier side, more when the difference is bigger (the most from six on, in penguins times columns), and level when both are equal. It floats higher the less is on it, and water runs over its low edge. So a child sees before a swap where the weight is. This is only the picture: nobody slides before a dive.
+
+**On the water.** Who jumps pushes their side down first, and the floe answers a moment later. It comes up, swings through and dies out in about a second and a half, holds nearly its full lean while the others slide, and never leans further than full. In calm motion nothing is pushed and nothing swings; the floe goes to its rest in one smooth turn. Real ice with animals this size leans only a few degrees; the game shows up to about 13, so that a child sees it. A finger never waits for the water: it puts everything where it belongs at once.
 
 **Sliding.** Everybody slides in that direction until the edge or somebody else stops them, those in front first. Then the rows are looked at again. This goes on until there is no row.
 
@@ -52,8 +54,8 @@ Nothing else counts: no points, no number of swaps.
 ### Why these rules
 Measured by a program ([research/best-practices.md](research/best-practices.md) section 5):
 - **Weight decides,** since 2026-12-25. Before, the side they jumped from came up, whoever stayed. Then the floe could rise on a side where nobody was left, and everybody slid there from the side where they all stood. In play that looked wrong: a child expects the heavy side of a floe to go down.
-- The price is less to and fro, because after one slide everybody is on one side. The first sketch, where the side with the most penguins sank, leaned to more than one side on 0 to 1% of the boards, against 95 to 98% for the side they jumped from. Two things soften it now: with both sides as heavy the jump decides, and the boards are searched for ones that do go both ways. In the 200 levels the floe goes more than one way in 95 solutions; before the change it did in 143.
-- A penguin counts one wherever it stands: there is no lever. Young children judge a balance by number and hardly by distance ([research/best-practices.md](research/best-practices.md)).
+- **Distance counts too,** since the same day: a floe that goes down on the side with fewer but further out is what a real floe does. Young children judge a balance by number and hardly by distance ([research/best-practices.md](research/best-practices.md)), so the floe shows its answer before anything happens: it lies down on its heavier side, and a finger that holds shows where it would go.
+- The price is less to and fro, because after one slide everybody is on one side. In the 200 levels everybody slides both ways at some point in 50 solutions; under the first rule it was 143. With both sides as heavy the jump decides, and the boards are searched for ones that do go both ways.
 - Without leaning hardly any board can be solved. Leaning is the puzzle, not decoration.
 - How full the floe is, is the main dial for how hard it is: with 12 penguins on 20 spots one board in five asks for thought, with 15 three in four.
 - No simple trick wins everything.

@@ -36,14 +36,14 @@ export const LEVELS = [
     plan: [{ a: 4, b: 8 }, { a: 0, b: 4 }, { a: 0, b: 1 }],
   },
 
-  // Waves in the grotto: a rest in which the floe rocks sideways, to the front and to the back.
+  // Waves in the grotto: a rest in which the floe rocks to the back and to the front.
   { id: 65, place: 'crystal', role: 'breather', dots: 1,
     rows: ['gr.rr', '..g..', 'yy.yy', '..g..', '..yy.'],
     four: true,
     plan: [{ a: 12, b: 13 }, { a: 1, b: 2 }],
   },
 
-  // A well with two frozen friends on its walls: one melts, and then the other.
+  // A well with a frozen friend on its wall: the first jump melts it.
   { id: 66, place: 'crystal', role: 'think', dots: 2,
     rows: ['.brb.', '.b.rb', 'br.Bb', '..bb.'],
     four: true,

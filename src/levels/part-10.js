@@ -38,8 +38,8 @@ export const LEVELS = [
     plan: [{ a: 20, b: 21 }, { a: 2, b: 7 }, { a: 18, b: 19 }],
   },
 
-  // A long low floe with two penguins in ice and the hole at its end: the second jump melts the ice and sends
-  // a penguin down.
+  // A long low floe with a penguin in ice and the hole at its end: the first jump sends a penguin down, the second
+  // melts the ice.
   { id: 95, place: 'bay', role: 'breather', dots: 1,
     rows: ['...y.y', '.yg.y.', '.gy..y', 'G.y...'],
     floor: ['x.....', '......', '....o.', '.....x'],
@@ -53,8 +53,7 @@ export const LEVELS = [
     plan: [{ a: 1, b: 2 }, { a: 0, b: 1 }, { a: 0, b: 3 }],
   },
 
-  // Front and back: the first jump tips to the front and sends one through the hole, the last one to the
-  // back.
+  // Front and back: the floe goes down at the front three times, and at once one goes through the hole.
   { id: 97, place: 'bay', role: 'think', dots: 2,
     rows: ['.r.y.', 'ryg.g', 'ry.gr', 'bbr..', 'yrb..'],
     floor: ['.....', '...o.', '.....', '.....', '.....'],

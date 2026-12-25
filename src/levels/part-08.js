@@ -22,7 +22,7 @@ export const LEVELS = [
     plan: [{ a: 12, b: 16 }, { a: 1, b: 2 }],
   },
 
-  // A tunnel: the floe tips to the front and to the side, and Pip holds the last jump.
+  // A tunnel: the floe goes down on the left three times, and Pip holds the last jump.
   { id: 73, place: 'crystal', role: 'twist', dots: 2,
     rows: ['y...b', 'rb..b', '.bybr', '.r.by'],
     four: true,
@@ -53,7 +53,7 @@ export const LEVELS = [
     plan: [{ a: 16, b: 17 }, { a: 2, b: 3, pip: 'left' }, { a: 2, b: 8 }],
   },
 
-  // Two ice blocks make a gate, and the floe tips to the back and to both sides.
+  // Two ice blocks make a gate, and the floe tips to the front and to both sides.
   { id: 77, place: 'crystal', role: 'think', dots: 2,
     rows: ['gg.gb', 'b...b', 'bb.gg', '.gb..'],
     floor: ['.....', '.#.#.', '.....', '.....'],
@@ -69,7 +69,7 @@ export const LEVELS = [
     plan: [{ a: 12, b: 17 }, { a: 2, b: 7 }, { a: 3, b: 4 }],
   },
 
-  // A maze of little groups: Pip has to go over before the fourth jump.
+  // A maze of little groups: Pip has to go over before the second jump.
   { id: 79, place: 'crystal', role: 'peak', dots: 3,
     rows: ['rr.gr', '..b..', 'bb.bb', 'g.r.r', 'bg..r'],
     four: true,

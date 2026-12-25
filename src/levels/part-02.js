@@ -37,7 +37,7 @@ export const LEVELS = [
     pip: 'left',
     plan: [{ a: 5, b: 6 }, { a: 14, b: 19, pip: 'right' }] },
 
-  // A stair: after the first jump Pip has to go over.
+  // A stair: after two jumps Pip has to go over.
   { id: 16, place: 'floe', role: 'think', dots: 2,
     rows: ['gyrbb', 'gyby.', 'rr...', 'g....'],
     pip: 'left',
@@ -56,14 +56,14 @@ export const LEVELS = [
     pip: 'left',
     plan: [{ a: 9, b: 14, pip: 'left' }, { a: 5, b: 6, pip: 'right' }, { a: 0, b: 5 }] },
 
-  // A crowd on a floe with bitten corners: two jumps, and then Pip goes over.
+  // A crowd on a floe with bitten corners: one jump, and then Pip goes over.
   { id: 19, place: 'floe', role: 'peak', dots: 3,
     rows: ['.ryy.', 'ry.rg', 'gg.rr', '..r..'],
     floor: ['x...x', '.....', '.....', 'x...x'],
     pip: 'right',
     plan: [{ a: 1, b: 6 }, { a: 17, b: 18, pip: 'left' }, { a: 7, b: 12 }] },
 
-  // A crowd of friends: the feast, with fifteen penguins and four hats.
+  // A crowd of friends: the feast, with fifteen penguins and three hats.
   { id: 20, place: 'floe', role: 'feast', dots: 1,
     rows: ['yrg.', 'g.gr', 'ryyg', '.g..', 'yygy'],
     pip: 'right',

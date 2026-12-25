@@ -29,7 +29,7 @@ export const LEVELS = [
     plan: [{ a: 14, b: 15 }, { a: 9, b: 15 }, { a: 3, b: 9 }],
   },
 
-  // A wide round floe with Pip and the sleeper: after the first jump Pip walks over, and back.
+  // A wide round floe with Pip and the sleeper: after two jumps Pip walks over and holds twice.
   { id: 84, place: 'bay', role: 'choice', dots: 2,
     rows: ['...y..', 'rbrry.', 'brbr..', '.yr...', '...E..'],
     floor: ['x....x', '......', '......', '......', 'x....x'],
@@ -44,8 +44,7 @@ export const LEVELS = [
     plan: [{ a: 6, b: 7 }],
   },
 
-  // Front and back: the floe goes down at the front for three jumps, and then the sleeper takes it to the
-  // left.
+  // Front and back: the floe goes down at the front for two jumps, and then the sleeper takes it to the left.
   { id: 86, place: 'bay', role: 'think', dots: 2,
     rows: ['.yybb', '..yy.', 'E.gg.', '.gbyy'],
     four: true,
@@ -66,7 +65,7 @@ export const LEVELS = [
     plan: [{ a: 8, b: 13 }, { a: 2, b: 7 }, { a: 14, b: 19 }],
   },
 
-  // A full little floe with bitten corners: Pip holds, walks over, and the floe goes down on the sleeper's
+  // A full little floe with bitten corners: Pip walks over and holds, and then the floe goes down on the sleeper's
   // side.
   { id: 89, place: 'bay', role: 'peak', dots: 3,
     rows: ['.b..', 'byb.', 'gyg.', 'ygE.'],

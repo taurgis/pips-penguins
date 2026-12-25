@@ -37,7 +37,7 @@ export const LEVELS = [
     floor: ['.....', '....#', '.....', '.....'],
     plan: [{ a: 3, b: 8 }, { a: 0, b: 5 }, { a: 2, b: 3 }],
   },
-  // A snow fort behind two walls of ice: Pip has to walk twice.
+  // A snow fort behind two walls of ice: Pip has to get to the other side for the third jump.
   { id: 36, place: 'slide', role: 'think', dots: 2,
     rows: ['y.by.b', 'byggby', 'gb..yb', '.y....'],
     floor: ['......', '......', '..##..', '......'],

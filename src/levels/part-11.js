@@ -43,7 +43,8 @@ export const LEVELS = [
     plan: [{ a: 5, b: 6, pip: 'left' }, { a: 17, b: 18, pip: 'right' }],
   },
 
-  // Front and back with a hole at the back: two tips to the left, and the last slide goes down it.
+  // Front and back with a hole at the back: the floe tips to both sides, and the last slide, to the back, goes down
+  // it.
   { id: 106, place: 'bay', role: 'think', dots: 2,
     rows: ['...', 'ygg', 'y.r', 'rrg', 'yg.'],
     floor: ['.o.', '...', '...', '...', '...'],
@@ -66,7 +67,7 @@ export const LEVELS = [
     plan: [{ a: 5, b: 6 }, { a: 9, b: 14 }, { a: 14, b: 19 }],
   },
 
-  // Pip walks over and holds three times, and when he walks back the floe tips.
+  // Pip walks over and holds, walks back, and after that the floe goes down on the right every time.
   { id: 109, place: 'bay', role: 'peak', dots: 3,
     rows: ['.byEy', 'rby..', 'y.bgy', '..yrg', 'gr...'],
     pip: 'right',
