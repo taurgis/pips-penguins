@@ -14,6 +14,8 @@ import { registerPwa } from './platform/pwa.js';
 import { createStage } from './render/stage/StageView.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
+import { guardGhostTaps } from './ui/base/ghost-taps.js';
+import { countSlidTaps } from './ui/base/slid-taps.js';
 import { watchButtons } from './app/button-sound.js';
 import { createLevelStage } from './app/level-stage.js';
 import { createLoop } from './app/loop.js';
@@ -31,7 +33,10 @@ const SETTLE_MS = 6000;
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
   const root = document.getElementById('ui-root');
+  // Before anything else that hears taps.
+  guardGhostTaps();
   watchZoom(document, window.visualViewport);
+  countSlidTaps();
   // First: the browser offers to install early, and only once.
   const install = createInstall();
   let pwa = null;

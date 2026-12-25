@@ -15,7 +15,7 @@ import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createPartEnd } from './part-end.js';
-import { guardSettling, settle } from './settle.js';
+import { createSettle } from './settle.js';
 // Last, so that its rules win.
 import './words.css';
 
@@ -69,6 +69,7 @@ export function buttonsFor(level, isNew) {
  */
 export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach } = {}) {
   const coach = /** @type {CoachForm} */ (makeCoach({ ...callbacks, onPipSay() {} }));
+  const settle = createSettle(root.ownerDocument);
   /** @type {ReturnType<typeof createHud> | null} */
   let hud = null;
   /** @type {import('./card.js').Card | null} */
@@ -203,8 +204,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onBubble: tapBubble,
       });
       leftHanded();
-      guardSettling(hud.node);
-      settle([hud.offer, hud.restart, hud.undo, hud.help, hud.bubble]);
+      settle.guard(hud.node);
+      settle.wait([hud.offer, hud.restart, hud.undo, hud.help, hud.bubble]);
       root.append(hud.node);
       coach.start?.(next, { resumed, isNew: fresh, canHelp: shows.help });
       render();
@@ -247,7 +248,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       card = createPartEnd(result, words, callbacks) ?? createCard(result, words, callbacks);
       render();
       hud.node.append(card.node);
-      settle(card.node.querySelectorAll('button'));
+      settle.wait(card.node.querySelectorAll('button'), { card: true });
       // Without scrolling: on a low screen the heading would leave the card.
       card.primary.focus({ preventScroll: true });
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
