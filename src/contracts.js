@@ -72,12 +72,13 @@
 /**
  * One step of a chain. `rows`: the rows of three or more, `out`: everybody in them, once each, in the
  * order in which they dive. `thaw`: the figures that melt free beside them. For each floe: `tips`, the
- * way it leans, and `held`, why it stays level ('middle': as many from both sides or only from the
- * middle). `slides`: who slides from where to where, the first one in the way of the slide first.
+ * way it leans (to its heavier side, `core/tip.js`), and `held`, why it stays level ('even': both
+ * sides as heavy and the jump gives no side; 'pip': he holds his side down), and `pulled`, whether it
+ * is the sea elephant that takes it down. `slides`: who slides from where to where, the first one in the way of the slide first.
  * `gone`: into the sea through a hole. `state`: afterwards..
  */
 /** @typedef {{ rows: Spot[][], out: { id: number, spot: Spot, floe: number }[], thaw: number[],
- *              tips: Tip[], held: ('middle'|'pip'|'elephant'|null)[],
+ *              tips: Tip[], held: ('even'|'pip'|null)[], pulled: boolean[],
  *              slides: { id: number, from: Spot, to: Spot, gone: boolean, floe: number }[],
  *              state: State }} Link */
 
