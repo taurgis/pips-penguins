@@ -55,5 +55,5 @@
 @media (orientation: landscape) and (max-height: 340px) {
   .modal-card.gate-card { padding-top: var(--space-2); padding-bottom: var(--space-2); }
   .gate { row-gap: 2px; }
-  .gate > .gate-pad { margin-top: 48px; }
+  .gate > .gate-pad { margin-top: 52px; }
 }
