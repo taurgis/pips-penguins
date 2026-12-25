@@ -277,6 +277,7 @@ The first sketch of this game's own look was in `reference/prototype/` until the
 - **Manifest.** `id: '/pips-penguins/'`, `start_url` and `scope` relative. A relative `id` is resolved against the origin, and a browser would take two games for one.
 - **`storageWorks()`** has to look at the save that is there, not only at one it just made. Starfish has the correction and a test: keep both.
 - **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen.
+- **The first visit.** The first worker takes the page that brought it (`clientsClaim`). Without it, what that page had not loaded yet failed without a network until the game was opened again.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
 - **Buttons in Safari before 26** do not stretch what is in them, and centred grids inside a button can shrink to nothing. Look at every button with a picture in WebKit.
 - **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used. Without a voice the switch says something else.
