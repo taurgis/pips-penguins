@@ -61,8 +61,7 @@ export const LEVELS = [
     plan: [{ a: 0, b: 1 }, { a: 17, b: 22 }, { a: 18, b: 23 }, { a: 23, b: 24 }],
   },
 
-  // A shoal of herring between a hole and two heaps of snow: the snow catches some of them, the
-  // hole takes one.
+  // A shoal of herring between a heap of snow and a hole: the hole takes one of them.
   { id: 98, place: 'bay', role: 'think', dots: 2,
     rows: ['yyb..g', 'g.y.by', '.gygyb', 'g..b.g'],
     floor: ['......', '......', '......', '.~..o.'],
@@ -76,7 +75,7 @@ export const LEVELS = [
     plan: [{ a: 3, b: 7 }, { a: 4, b: 5 }, { a: 0, b: 4 }],
   },
 
-  // The big splash: a wide floe with bitten corners and a hole, where one more has to go through.
+  // The big splash: a tall floe with a hole in it, where the first swap drops one down and sets off two more jumps.
   { id: 100, place: 'bay', role: 'feast', dots: 1,
     rows: ['.r..', 'rgy.', 'rg.y', 'g.bb', 'yb.b'],
     floor: ['....', '....', '....', '.o..', '....'],

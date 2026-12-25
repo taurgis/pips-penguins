@@ -31,7 +31,7 @@ export const LEVELS = [
     floor: ['.....', '.....', '..#..', '.....', '.....'],
     plan: [{ a: 7, b: 8 }, { a: 8, b: 9 }, { a: 10, b: 15 }],
   },
-  // A nest with a block of ice in its corner: a rest, with one jump that sets off another.
+  // A nest with a block of ice at its side: a rest, with one jump that sets off another.
   { id: 35, place: 'slide', role: 'breather', dots: 1,
     rows: ['ry.ry', 'y.gg.', '..rrg', 'r..r.'],
     floor: ['.....', '....#', '.....', '.....'],
@@ -44,7 +44,7 @@ export const LEVELS = [
     pip: 'left',
     plan: [{ a: 10, b: 11, pip: 'left' }, { a: 6, b: 7, pip: 'left' }, { a: 6, b: 12, pip: 'right' }, { a: 0, b: 6, pip: 'right' }],
   },
-  // A ladder with two blocks for rungs: the snow keeps one for later.
+  // A ladder with a block of ice and two heaps of snow for rungs: the snow keeps one for later.
   { id: 37, place: 'slide', role: 'think', dots: 2,
     rows: ['gy...', 'yg.gy', 'y.y.g', 'g..yg'],
     floor: ['.....', '.....', '.#.~.', '...~.'],

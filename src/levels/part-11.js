@@ -60,7 +60,7 @@ export const LEVELS = [
     plan: [{ a: 0, b: 5 }, { a: 13, b: 14 }, { a: 7, b: 12 }],
   },
 
-  // Two ice blocks and a hole: the first slide sends the spare one down.
+  // A block of ice and a hole: the first slide sends the spare one down.
   { id: 108, place: 'bay', role: 'think', dots: 2,
     rows: ['....y', 'y.yyb', '..b.y', 'y.b..', 'by.yy'],
     floor: ['...#.', '.....', '...o.', '.....', '.....'],

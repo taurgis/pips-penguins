@@ -61,7 +61,7 @@ export const LEVELS = [
     plan: [{ a: 2, b: 3 }, { a: 12, b: 17 }, { a: 16, b: 17 }],
   },
 
-  // A den with a friend frozen on either side: both have to melt before the last jump.
+  // A den with two friends frozen in its wall: both have to melt before the last jump.
   { id: 78, place: 'crystal', role: 'think', dots: 2,
     rows: ['rRr..', 'r.y.r', 'R.rry', 'rr...', '.yrr.'],
     floor: ['.....', '.....', '.....', '.....', 'x...x'],
