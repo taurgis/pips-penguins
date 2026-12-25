@@ -107,3 +107,18 @@ test('with calm motion the camera is there at once, and a new level starts near 
   fit.frame(plan);
   assert.equal(fit.step, near);
 });
+
+test('on a phone on its side Pip\u2019s floe is whole, down to the water', () => {
+  const phone = PHONES.find((one) => one.name === '667x375');
+  const fit = fitOn(phone);
+  for (const level of LEVELS) {
+    const { plan } = stageOf(level, fit.near);
+    fit.frame(plan);
+    for (const [x, z] of Object.values(plan.seats)) {
+      for (const side of [-1, 1]) {
+        const corner = fit.toScreen(x + side * plan.seat[0], plan.water, z + plan.seat[1]);
+        assert.ok(onScreen(corner, phone), `level ${level.id}: ${corner.y.toFixed(0)}`);
+      }
+    }
+  }
+});

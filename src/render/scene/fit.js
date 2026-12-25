@@ -23,6 +23,8 @@ const TALL = 1.2;
 const PIP_TALL = 1.6;
 /** Round the lane: the half width of a swimmer. */
 const SWIMMER = 0.45;
+/** Under this many CSS pixels kept free at the bottom there is no sea to spare under Pip. */
+const LOW = 20;
 /** The floe keeps this far from the sides of the screen (a swipe from the edge is the browser's). */
 const EDGE = 16;
 /** From this short side on a screen has room to spare: more sea, in world units, beside and behind. */
@@ -43,9 +45,10 @@ const CLOSE = Object.freeze({ beyond: 0.05, back: 0.1, front: 0.3 });
 /**
  * The corners of what has to be seen, on the ice and above it.
  * @param {import('../../contracts.js').FloePlan} plan
- * @param {{ close: boolean, roomy: boolean }} how `close`: the floe and Pip, not all of the lane
+ * @param {{ close: boolean, roomy: boolean, low?: boolean }} how `close`: the floe and Pip, not all
+ *   of the lane
  */
-function cornersOf(plan, { close, roomy }) {
+function cornersOf(plan, { close, roomy, low = false }) {
   const [hx, hz] = plan.half;
   const box = { minX: -hx, maxX: hx, minZ: -hz, maxZ: hz };
   if (close) {
@@ -74,10 +77,12 @@ function cornersOf(plan, { close, roomy }) {
   const add = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => points.push(new Vector3(x, y, z));
   for (const x of [box.minX, box.maxX]) for (const z of [box.minZ, box.maxZ]) add(x, 0, z);
   for (const x of [-hx, hx]) for (const z of [-hz, hz]) add(x, TALL, z);
-  // Pip and his small floe are always whole.
+  // Pip and his small floe are always whole. Close by, where next to no room is left under them,
+  // `low` also asks for the side of his floe down to the water.
+  const foot = close && low ? plan.water : 0;
   for (const [x, z] of Object.values(plan.seats)) {
     add(x, PIP_TALL, z);
-    for (const sx of [-1, 1]) add(x + sx * (plan.seat?.[0] ?? 1), 0, z + (plan.seat?.[1] ?? 0.6));
+    for (const sx of [-1, 1]) add(x + sx * (plan.seat?.[0] ?? 1), foot, z + (plan.seat?.[1] ?? 0.6));
   }
   return points;
 }
@@ -163,7 +168,7 @@ export function createFit(engine) {
     let points = cornersOf(plan, { close: false, roomy });
     let at = nearest(points, roomX, roomY);
     if (!party && !roomy && stepOf(at) < WANTED) {
-      points = cornersOf(plan, { close: true, roomy: false });
+      points = cornersOf(plan, { close: true, roomy: false, low: bottom < LOW });
       at = nearest(points, roomX, roomY);
     }
     // never closer to the sides than a finger's width of the floe itself
