@@ -56,6 +56,12 @@ function nearest(stops, at) {
   return stops.reduce((best, stop) => (off(stop) < off(best) ? stop : best));
 }
 
+/** A plain button of the play screen, not one of a card or a dialog: the arrows may leave it. */
+function playButton(target) {
+  const button = target?.closest?.('.play button');
+  return button && !button.getAttribute('role') && !button.closest('[role="dialog"]') ? button : null;
+}
+
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {import('../contracts.js').SwipeHandlers} handlers
@@ -174,12 +180,16 @@ export function createSwipeInput(canvas, handlers) {
   }
 
   function onKey(event) {
-    // Buttons and fields keep their own keys.
+    // Buttons and fields keep their own keys. Only an arrow also counts on a button of the play
+    // screen, where Tab leaves the focus: it takes the focus back to the board.
     const free = event.target === canvas.ownerDocument.body || event.target === canvas;
-    if (!enabled || event.defaultPrevented || !free) return;
+    const left = event.key in ARROWS && !(event.altKey || event.ctrlKey || event.metaKey) ? playButton(event.target) : null;
+    if (!enabled || event.defaultPrevented || !(free || left)) return;
     const stops = handlers.stops();
     const marked = !mark.hidden && ring && stops.length ? nearest(stops, ring) : null;
     if (event.key in ARROWS && stops.length) {
+      // So that Enter goes to the ring and not to the button.
+      left?.blur();
       arrow(stops, ARROWS[event.key]);
     } else if ((event.key === 'Enter' || event.key === ' ') && marked) {
       armed = !armed;
