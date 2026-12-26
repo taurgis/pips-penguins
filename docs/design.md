@@ -249,7 +249,7 @@ A play-time limit never stops a level. A break is only a nudge.
 - **Now and then one slips.** Somebody who slides to another spot loses its feet: they shoot out from under it, it comes down on its back and goes on like that, turning round and kicking, lies a moment, scrambles up and stands there with three little stars going round its head. Rarely: never on the first turn after the game is opened, never two turns in a row, at most one in a turn, and only where it touches nobody. It is funny, never sad: no sound of pain, nothing is lost, and the child did nothing wrong. It changes nothing in the rules, and a tap ends it like any movement.
 - **Every row in a chain sounds one step higher,** because the chain follows from the child's own swap. No fireworks that did not.
 - Every sound tells something: a dive has a splash with the size of the group, a slide hisses, an ice block knocks, snow thuds softly, a level floe hums.
-- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
+- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
 - Calm motion (the system's setting or the game's own switch) stops swaying, leaping, confetti, snow and passers-by. Floes still lean and penguins still slide, short and even, because that shows what happens. Nobody flaps for balance or slips then.
 
 ## 11. The child test
