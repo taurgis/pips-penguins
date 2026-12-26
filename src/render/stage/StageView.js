@@ -7,7 +7,7 @@
  */
 
 import { WebGLRenderer } from 'three';
-import { describeDevice } from '../engine/Engine.js';
+import { describeDevice, rest } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
 import { createBackdrop } from './backdrop.js';
@@ -104,6 +104,11 @@ export function createStage(canvas) {
       if (content.update(dt)) draw();
     },
     resize,
+    rest() {
+      backdrop.free();
+      // Off the page until the child comes back, and resize() asks for the buffers again.
+      if (!lost) rest(renderer);
+    },
     dispose() {
       pip.dispose();
       colony?.dispose();
