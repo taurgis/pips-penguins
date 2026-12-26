@@ -2,22 +2,31 @@
  * @file The hats and scarves. Each hat has a shape of its own, so that they are
  * told apart in grey too: a round one with a bobble, a tall point, two big ear
  * muffs, a flat brim with a tube on it, and for the rainbow hat a bunch of balls.
+ * They also differ in lightness, for a child who sees colours poorly: the point is
+ * light, the muffs less so, the bobble hat middle with white, the tube dark.
  */
 
 import {
   blob, cyl, ring, soft,
 } from '../engine/geo.js';
+import { HAT_SEAT, HEAD_MIDDLE } from '../swim/body.js';
 
 /** @typedef {import('../../contracts.js').Hat} Hat */
 
 export const COLOURS = Object.freeze(/** @type {Record<Hat, string>} */ ({
-  bobble: '#ff4f62', party: '#ffc62e', muffs: '#2a9be6', top: '#3fae5c', rainbow: '#ffffff',
+  bobble: '#f0364d', party: '#ffd84a', muffs: '#6fcbff', top: '#17703f', rainbow: '#ffffff',
 }));
 const BOW = ['#ff4f62', '#ff9d2e', '#ffd23e', '#4fbf6a', '#2a9be6', '#9a6cf0'];
 const WHITE = '#fdfdff';
 const PINK = '#ff7fa8';
 
 const FLAT_ROUND = [Math.PI / 2, 0, 0];
+
+/** How much larger than its build every hat is drawn, about this height on the head. Ear muffs
+ *  grow less to the sides, where the neighbour is. */
+const BIG = 1.35;
+const WIDE = Object.freeze({ muffs: 1.12 });
+const ON_HEAD = 0.74;
 
 /** @type {Record<Hat, (fine: any) => import('three').BufferGeometry[]>} */
 const HATS = {
@@ -57,7 +66,11 @@ const HATS = {
 };
 
 /** @param {Hat} hat @param {any} fine how finely, from body.js */
-export const hatShapes = (hat, fine) => HATS[hat](fine);
+export const hatShapes = (hat, fine) => HATS[hat](fine).map((part) => {
+  part.translate(0, -ON_HEAD, 0).scale(WIDE[hat] ?? BIG, BIG, BIG).translate(0, ON_HEAD, 0);
+  const { up, back } = HAT_SEAT[hat];
+  return part.translate(0, -HEAD_MIDDLE, 0).rotateX(-back).translate(0, HEAD_MIDDLE + up, 0);
+});
 
 /** The scarf round its neck and the end that hangs down, in the colour of the hat. */
 export function scarfShapes(hat, fine) {

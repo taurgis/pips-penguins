@@ -23,7 +23,7 @@ const FLAT = { x: 0, z: 0 };
 const ACROSS = 0.55;
 const ACROSS_CALM = 0.4;
 /** Heights to go across at: high enough apart for a penguin with a party hat. */
-const LEVELS = [0, 1.45, 2.9, 4.35, 5.8, 7.25];
+const LEVELS = [0, 1.62, 3.24, 4.86, 6.48, 8.1];
 const WAIST = 0.55;
 const CLIMB_HIGH = [1.3, 1.9, 2.6, 3.4, 4.2];
 /** How much of a climb goes straight up before it goes over the edge; less when that is in the way. */

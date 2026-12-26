@@ -12,7 +12,7 @@ import { HOLD_FRONT, HOLD_OUT } from './floe.js';
 /** @typedef {import('../contracts.js').Tip} Tip */
 
 /** From the edge of the ice to the middle of the lane: at the sides and at the back. */
-const OFF_SIDE = 0.8;
+export const OFF_SIDE = 0.8;
 const OFF_BACK = 0.9;
 /** From Pip's floes to the middle of the lane. A swimmer is half a unit wide. */
 const OFF_PIP = 0.8;

@@ -79,7 +79,7 @@ A level has at most about 120 positions, and the reference looks at all of them 
 | `hold.js` | The penguin that a finger carries (`swim/carry.js`), and what `peek` says about it |
 | `fingers.js`, `targets.js` | Picking, shaking what cannot be done; which spot is nearest to a finger |
 | `glide.js` | A new level: the floe rises out of the sea with everybody on it |
-| `fit.js` | The camera with the space of the buttons kept free, and finger to board and back. All of the lane is in view while the step stays 60 px; on a phone it mostly does not, and the floe, Pip and the water where the divers come down set how near the camera is. For the party it eases out to the whole lane, in calm motion at once |
+| `fit.js` | The camera with the space of the buttons kept free, and finger to board and back. While playing, the floe, Pip and the water where the divers come down set how near the camera is: always on a large screen, and on a phone when the whole lane would make the step smaller than 60 px. For the party it eases out to the whole lane, on a large screen with more sea beside and behind, in calm motion at once |
 | `cast.js`, `scenery.js`, `things.js` | What a level is made of on the screen, made again when the quality changes; `things.js` for what the ideas add |
 | `host.js` | Pip in front of the floe: leaping across, looking, his moods. While the board says that he holds a floe (a thing with `userData.holds`, `ideas/pip.js`) he holds its edge down with his front paws, and turns round to the child to cheer (3.3 s: two pounces with a play bow, turned aside), then takes hold again. A leap across takes 1.1 s: gathered for a third of it, stretched out in the air, down on his front paws |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a swipe |
@@ -246,7 +246,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 **Fingers.** The nearest spot within 0.62 of a step counts. Home and the buttons at the bottom are at least 52 px, nothing under 44.
 
-**Board on the screen.** A step is at least 55 px on an ordinary phone (390x844), 45 on 320x568 and 46 on a phone on its side, for 5 columns (`tests/render/scene/camera.test.js` measures phones). On its side the buttons are at the sides, so that the board gets the height; on a tablet too. The camera looks down at 56 degrees.
+**Board on the screen.** A step is at least 55 px on an ordinary phone (390x844), 45 on 320x568 and 46 on a phone on its side, for 5 columns; on a tablet half of the levels have 80 px or more (`tests/render/scene/camera.test.js` measures both). On its side the buttons are at the sides, so that the board gets the height; on a tablet too. The camera looks down at 56 degrees.
 
 ## 6. Where code comes from
 

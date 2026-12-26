@@ -3,23 +3,23 @@
  * glides there when that room changes, as when a card comes up. It turns a finger into a point of the
  * ice and back.
  *
- * The floe comes first. All of the lane of the swimmers is in view when the step stays big enough for
- * a finger. On a phone it mostly does not: then the floe, Pip and the water where the divers come down
- * set how near the camera is, and it eases out to the whole lane for the party at the end. On a large
- * screen there is room to spare, and it goes to the water behind and beside, where the places have
- * their scenery.
+ * The floe comes first. While playing, the floe, Pip and the water where the divers come down set how
+ * near the camera is: always on a large screen, so that the penguins fill it, and on a phone whenever
+ * all of the lane would make the step too small for a finger. It eases out to the whole lane for the
+ * party at the end; a large screen then has room to spare, and shows more water behind and beside,
+ * where the places have their scenery.
  */
 
 import { PerspectiveCamera, Vector3 } from 'three';
 import { COLUMN } from '../../shared/floe.js';
-import { createLane } from '../../shared/lane.js';
+import { createLane, OFF_SIDE } from '../../shared/lane.js';
 import { toward } from './motion.js';
 
 const DOWN = (56 * Math.PI) / 180;
 /** A finger aims at the middle of a figure, not at its feet. */
 export const AIM = 0.36;
 /** How high a penguin with its hat reaches, and Pip. */
-const TALL = 1.2;
+const TALL = 1.4;
 const PIP_TALL = 1.6;
 /** Round the lane: the half width of a swimmer. */
 const SWIMMER = 0.45;
@@ -27,7 +27,8 @@ const SWIMMER = 0.45;
 const LOW = 20;
 /** The floe keeps this far from the sides of the screen (a swipe from the edge is the browser's). */
 const EDGE = 16;
-/** From this short side on a screen has room to spare: more sea, in world units, beside and behind. */
+/** From this short side on a screen has room to spare: at the party more sea, in world units, beside
+ *  and behind. */
 const ROOMY = 600;
 const MORE = Object.freeze({ side: 0.8, back: 1 });
 /** Of the height that is left over, this share goes above the floe. */
@@ -52,8 +53,8 @@ function cornersOf(plan, { close, roomy, low = false, cheer = false }) {
   const [hx, hz] = plan.half;
   const box = { minX: -hx, maxX: hx, minZ: -hz, maxZ: hz };
   if (close) {
-    // without a near lane there is nothing to aim at, but the camera may still come this close
-    const side = (plan.aside ?? 0.65) + CLOSE.beyond;
+    // as far out as the lane runs: near the ice on a phone, further from it on a large screen
+    const side = (plan.aside ?? OFF_SIDE) + CLOSE.beyond;
     box.minX -= side;
     box.maxX += side;
     box.minZ -= CLOSE.back;
@@ -167,7 +168,8 @@ export function createFit(engine) {
     const roomy = Math.min(width, height) >= ROOMY;
     let points = cornersOf(plan, { close: false, roomy, cheer: Boolean(party) });
     let at = nearest(points, roomX, roomY);
-    if (!party && !roomy && stepOf(at) < WANTED) {
+    // on a large screen the camera always comes near while playing: the penguins fill it
+    if (!party && (roomy || stepOf(at) < WANTED)) {
       points = cornersOf(plan, { close: true, roomy: false, low: bottom < LOW });
       at = nearest(points, roomX, roomY);
     }

@@ -1,6 +1,7 @@
 /**
- * @file The camera on a phone: near enough for a finger, whoever dives off is still seen to splash,
- * and for the party at the end everybody comes into view. Every level, on the sizes of real phones.
+ * @file The camera: near enough for a finger on a phone and near on a tablet too, whoever dives off is
+ * still seen to splash, and for the party at the end everybody comes into view. Every level, on the
+ * sizes of real phones and tablets.
  */
 
 import assert from 'node:assert/strict';
@@ -20,6 +21,11 @@ const PHONES = [
   { name: '375x667', width: 375, height: 667, insets: { top: 134, bottom: 96, left: 0, right: 0 } },
   { name: '402x874', width: 402, height: 874, insets: { top: 196, bottom: 130, left: 0, right: 0 } },
   { name: '667x375', width: 667, height: 375, insets: { top: 26, bottom: 4, left: 124, right: 124 } },
+];
+/** The same for tablets. */
+const TABLETS = [
+  { name: '1024x768', width: 1024, height: 768, insets: { top: 26, bottom: 4, left: 188, right: 188 } },
+  { name: '768x1024', width: 768, height: 1024, insets: { top: 92, bottom: 112, left: 0, right: 0 } },
 ];
 
 function fitOn({ width, height, insets }) {
@@ -50,10 +56,10 @@ function splashesOf(level) {
 
 const onScreen = (point, { width, height }) => point.x > 0 && point.x < width && point.y > 0 && point.y < height;
 
-test('whoever dives off is seen to splash, in every level on every phone', () => {
+test('whoever dives off is seen to splash, in every level on every screen', () => {
   const splashes = LEVELS.map(splashesOf);
   assert.ok(splashes.flat().length > LEVELS.length);
-  for (const phone of PHONES) {
+  for (const phone of [...PHONES, ...TABLETS]) {
     const fit = fitOn(phone);
     LEVELS.forEach((level, i) => {
       fit.frame(stageOf(level, fit.near).plan);
@@ -72,6 +78,22 @@ test('on a phone upright the floe is near enough for a finger', () => {
       return fit.step;
     }).sort((a, b) => a - b);
     assert.ok(steps[steps.length >> 1] >= wanted, `${name}: ${steps[steps.length >> 1].toFixed(1)}`);
+  }
+});
+
+test('on a tablet the penguins fill the screen, and the party still eases out', () => {
+  for (const [name, wanted] of [['1024x768', 80], ['768x1024', 80]]) {
+    const tablet = TABLETS.find((one) => one.name === name);
+    const fit = fitOn(tablet);
+    const steps = LEVELS.map((level) => {
+      fit.frame(stageOf(level, fit.near).plan);
+      return fit.step;
+    }).sort((a, b) => a - b);
+    assert.ok(steps[steps.length >> 1] >= wanted, `${name}: ${steps[steps.length >> 1].toFixed(1)}`);
+    fit.frame(stageOf(LEVELS[0], fit.near).plan);
+    const near = fit.step;
+    fit.wide(true);
+    assert.ok(fit.step < near - 2, `${name}: ${fit.step} < ${near}`);
   }
 });
 

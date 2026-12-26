@@ -20,21 +20,39 @@ const PENGUIN = [
   [0, 0.74, 0.21, 0.09],
 ];
 
+/** A large hat sits higher (`up`) and pushed back (`back`, radians, about the middle of the head),
+ *  so that it covers no eyes from where the camera looks. */
+export const HAT_SEAT = Object.freeze({
+  bobble: { up: 0.035, back: 0.14 }, party: { up: 0, back: 0 }, muffs: { up: 0, back: 0 },
+  top: { up: 0.045, back: 0.2 }, rainbow: { up: 0.035, back: 0.12 },
+});
+export const HEAD_MIDDLE = 0.68;
+
+/** The balls of a hat as it sits. The head turns, and the hat goes round with it: each ball stays
+ *  over the middle and grows by half of how far back it went. @param {Balls} balls @returns {Balls} */
+const seated = (/** @type {keyof typeof HAT_SEAT} */ hat, /** @type {Balls} */ balls) => balls.map(([x, y, z, r]) => {
+  const { up, back } = HAT_SEAT[hat];
+  const [c, s] = [Math.cos(back), Math.sin(back)];
+  const h = y - HEAD_MIDDLE;
+  return /** @type {Ball} */ ([x, HEAD_MIDDLE + h * c + z * s + up, z * c, r + 0.5 * Math.abs(h * s)]);
+});
+
 /** What a hat adds. The muffs are the widest thing, the party hat the highest. @type {Record<string, Balls>} */
 const HATS = {
-  bobble: [[0, 0.8, 0, 0.26], [0, 1, 0, 0.12]],
-  party: [[0, 0.9, 0, 0.17], [0, 1.08, 0, 0.1], [0, 1.22, 0, 0.07]],
+  bobble: seated('bobble', [[0, 0.82, 0, 0.32], [0, 1.08, 0, 0.14]]),
+  party: [[0, 0.95, 0, 0.24], [0, 1.18, 0, 0.16], [0, 1.37, 0, 0.09]],
   muffs: [
-    [0.33, 0.63, 0, 0.13], [-0.33, 0.63, 0, 0.13], [0, 0.85, 0, 0.12],
+    [0.27, 0.6, 0, 0.15], [-0.27, 0.6, 0, 0.15], [0.17, 0.82, 0, 0.11], [-0.17, 0.82, 0, 0.11], [0, 0.88, 0, 0.14],
     // the discs when the head turns
-    [0.28, 0.63, 0.15, 0.09], [-0.28, 0.63, 0.15, 0.09], [0.28, 0.63, -0.15, 0.09], [-0.28, 0.63, -0.15, 0.09],
+    [0.25, 0.6, 0.15, 0.11], [-0.25, 0.6, 0.15, 0.11], [0.25, 0.6, -0.15, 0.11], [-0.25, 0.6, -0.15, 0.11],
   ],
-  top: [
-    [0.15, 0.79, 0, 0.15], [-0.15, 0.79, 0, 0.15], [0, 0.95, 0, 0.21], [0, 1.02, 0, 0.17],
-    // the brim in front and behind
-    [0, 0.8, 0.13, 0.11], [0, 0.8, -0.13, 0.11],
-  ],
-  rainbow: [[0, 0.8, 0, 0.24], [0, 0.94, 0, 0.1]],
+  top: seated('top', [
+    [0.17, 0.82, 0, 0.14], [-0.17, 0.82, 0, 0.14], [0, 0.98, 0, 0.235], [0, 1.1, 0, 0.26],
+    // the brim in front and behind, and at its corners
+    [0, 0.82, 0.16, 0.13], [0, 0.82, -0.16, 0.135],
+    [0.14, 0.82, 0.14, 0.11], [-0.14, 0.82, 0.14, 0.11], [0.14, 0.82, -0.14, 0.115], [-0.14, 0.82, -0.14, 0.115],
+  ]),
+  rainbow: seated('rainbow', [[0, 0.82, 0, 0.3], [0, 1.02, 0, 0.14]]),
 };
 
 /**
