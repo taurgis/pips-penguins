@@ -16,6 +16,7 @@ import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createPartEnd } from './part-end.js';
 import { createSettle } from './settle.js';
+import { createSoundOffer } from './sound-offer.js';
 // Last, so that its rules win.
 import './words.css';
 
@@ -72,6 +73,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   const settle = createSettle(root.ownerDocument);
   /** @type {ReturnType<typeof createHud> | null} */
   let hud = null;
+  /** @type {ReturnType<typeof createSoundOffer>} */
+  let soundOffer;
   /** @type {import('./card.js').Card | null} */
   let card = null;
   /** @type {Level | null} */
@@ -135,8 +138,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (readable) bubble.setAttribute('title', t('play.readAloud'));
     else bubble.removeAttribute('title');
     speaker.style.display = readable ? '' : 'none';
-    // Sound off: the speaker stays, struck through, to say why nothing is read.
-    speakerOff.style.display = !readable && callbacks.readingSilenced() ? '' : 'none';
+    // Sound off: the speaker stays, struck through, until a tap offers the sound.
+    const offered = soundOffer.show(bubble, text);
+    speakerOff.style.display = !readable && callbacks.readingSilenced() && !offered ? '' : 'none';
     if (!bubble.hidden && said !== text) {
       said = text;
       callbacks.onPipSay(text, next.mood ?? 'talk');
@@ -154,9 +158,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
 
   function tapBubble() {
     if (callbacks.skip()) return;
-    if (callbacks.canReadAloud()) callbacks.onReadAloud(said);
-    // Without a voice Pip chirps the line again; with sound off that is silent too.
-    else callbacks.onPipSay(said, line()?.mood ?? 'talk');
+    soundOffer.tap(said, line()?.mood ?? 'talk');
+    render();
   }
 
   function removeCard() {
@@ -195,6 +198,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       canUndo = false;
       visit = (resumed && visits.get(next.id)) || { times: 0, lost: false };
       visits.set(next.id, visit);
+      soundOffer = createSoundOffer(callbacks);
       hud = createHud(next, {
         onHome: () => callbacks.onHome(),
         onUndo: () => callbacks.onUndo(),
@@ -203,6 +207,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onHelp: askPip,
         onBubble: tapBubble,
       });
+      hud.bubble.append(soundOffer.node);
       leftHanded();
       settle.guard(hud.node);
       settle.wait([hud.offer, hud.restart, hud.undo, hud.help, hud.bubble]);

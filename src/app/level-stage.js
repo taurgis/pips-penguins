@@ -40,6 +40,7 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
       onSolved: (levelId, moments) => state().solved(levelId, moments),
       solved: () => state().save.solved,
       leftHanded: () => state().save.leftHanded,
+      onSoundOn: () => state().change({ muted: false, soundChosen: true }),
       known: (idea) => state().save.help[idea] ?? 0,
       halfway: { get: () => state().save.halfway, set: (next) => state().keepHalfway(next) },
       onKnown: (idea, times) => state().change({ help: { ...state().save.help, [idea]: times } }),
