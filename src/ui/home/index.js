@@ -89,7 +89,10 @@ export function createHome(root, callbacks, { colony = createColonyScreen } = {}
      */
     picture(parent, setup, quality) {
       stage.mount(parent, setup, quality);
-      return () => stage.stop();
+      return () => {
+        stage.stop();
+        stage.rest();
+      };
     },
     /** Draw again, after a choice or a new save. Where the child is on the other screens stays. */
     refresh() {
@@ -98,6 +101,7 @@ export function createHome(root, callbacks, { colony = createColonyScreen } = {}
     close() {
       leave();
       clear();
+      stage.rest();
     },
   };
 }

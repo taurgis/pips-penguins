@@ -18,6 +18,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/`. A save of before has to load |
 | Penguins, guests and places | `src/render/figures/`, `src/render/guests/`, `src/render/places/`; see them in `tools/gallery.html`, `tools/guests.html` and `tools/places.html` | `tests/render/`, which holds the budgets |
 | Pip, the model shapes and the soft-toy look | Not here: [pips-engine](https://github.com/taurgis/pips-engine), pinned to a commit in `package.json`. Change them there, then change the commit here and run `npm install`. `src/render/pip/Pip.js` and `src/render/engine/{geo,materials}.js` pass them on | `tests/render/pip/` |
+| Light, colours, picture quality | `src/render/engine/`: the tone curve, where the sun of the board stands, what this game asks of the engine. Renderer, lamps, quality levels and warm-up are the shared engine's (`pips-engine/look/`): a change there is a change of the engine | `tests/render/engine/`; a new engine version: `npm run compare` in the engine |
 | Sound and music | `src/audio/`; listen in `tools/sounds.html` | `tests/audio/` |
 | Name, icons, launch images, pictures for the install window and the README | `tools/brand/`, then `npm run images` | look at every picture |
 
