@@ -22,8 +22,11 @@ const MOST = 24;
 /** A little narrower front to back, so that the row in front hides none of it. */
 const ROUND = [1, 1, 0.84];
 const COLOURS = { jump: '#ffc53d', pick: '#ffffff', help: '#2fbf6a' };
+/** Who is picked up has a double ring: a dark one this much wider, round the white one. */
+const PICK_OUTER = 1.14;
+const PICK_INNER = 0.93;
 /** Where the arrow of help points to, above the highest hat and a little before it. */
-const ARROW_Y = 1.45;
+const ARROW_Y = 1.75;
 const ARROW_Z = 0.12;
 const ARROW_SIZE = 1.25;
 /** How far under its origin the tip of the arrow is built. */
@@ -114,18 +117,24 @@ export function createMarks({ preset = 'balanced' } = {}) {
   let calm = false;
 
   function writeRings() {
-    const list = (marks.rings ?? []).slice(0, MOST);
-    rings.count = list.length;
-    rings.visible = list.length > 0;
-    list.forEach(({ x, z, y = 0, lean, kind = 'jump' }, i) => {
+    let count = 0;
+    for (const { x, z, y = 0, lean, kind = 'jump' } of marks.rings ?? []) {
       // What help points at and what is picked beats gently.
       const beat = calm || kind === 'jump' ? 1 : 1 + Math.sin(time * 5) * 0.06;
       // it lies on ice that leans, or half of it would sink in
       turned.setFromEuler(euler.set(lean?.x ?? 0, 0, lean?.z ?? 0));
-      matrix.compose(spot.set(x, y + 0.014, z), turned, size.set(ROUND[0] * beat, ROUND[1], ROUND[2] * beat));
-      rings.setMatrixAt(i, matrix);
-      rings.setColorAt(i, colour.set(COLOURS[kind]));
-    });
+      // one band in its colour; the pick has a dark one round a white one, to show on white ice
+      const bands = kind === 'pick' ? [[PICK_OUTER, INK, 0.014], [PICK_INNER, COLOURS.pick, 0.018]] : [[1, COLOURS[kind], 0.014]];
+      for (const [wide, tint, lift] of /** @type {[number, string, number][]} */ (bands)) {
+        if (count === MOST) break;
+        matrix.compose(spot.set(x, y + lift, z), turned, size.set(ROUND[0] * beat * wide, ROUND[1], ROUND[2] * beat * wide));
+        rings.setMatrixAt(count, matrix);
+        rings.setColorAt(count, colour.set(tint));
+        count += 1;
+      }
+    }
+    rings.count = count;
+    rings.visible = count > 0;
     rings.instanceMatrix.needsUpdate = true;
     rings.instanceColor.needsUpdate = true;
   }

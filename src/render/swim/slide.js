@@ -180,7 +180,7 @@ export function planSlide(stage, link, { calm = false, frozen = link.state.ice, 
       const z = mix(z0, z1, k);
       if (slide.gone && t >= arrive) {
         const s = clamp((t - arrive) / SINK_S);
-        return stand({ x, y: -1.9 * s * s, z, turn: turnTo(0, way, d ? 1 : 0), tilt: [0.4 * s, 0], how: 'dive', k: s });
+        return stand({ x, y: -1.9 * s * s, z, turn: turnTo(0, way, d ? 1 : 0), tilt: [0.3 * s, 0], how: 'dive', k: s });
       }
       if (!lies) return stand({ x, y: 0, z, tilt: [0, calm ? 0 : Math.sin(k * Math.PI * 2) * 0.05] });
       const pitch = pitchAt(t);

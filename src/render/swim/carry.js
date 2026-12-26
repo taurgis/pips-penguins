@@ -18,8 +18,8 @@ import { clamp, ease, mix, onFloe, stand } from './pose.js';
 /** @typedef {import('../../contracts.js').Finger} Finger */
 
 /** How high it is carried, and from where on it is clear of the highest hat. */
-const OVER = 1.5;
-const CLEAR = 1.38;
+const OVER = 1.66;
+const CLEAR = 1.53;
 /** A finger that only rests on it lifts it so far. So low it also hangs over the spot it came to, once
  *  the neighbour is gone from there: then nobody behind it is hidden, and it is under the finger. */
 const PERK = 0.2;

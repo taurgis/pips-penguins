@@ -13,6 +13,7 @@ import { LEVELS } from '../../../src/levels/index.js';
 import { ballsOf } from '../../../src/render/swim/body.js';
 import { bodyOf } from '../../../src/render/swim/gap.js';
 import { createSwim, stageOf } from '../../../src/render/swim/index.js';
+import { HOLD_FRONT } from '../../../src/shared/floe.js';
 import { onBoard, run } from './fake.js';
 
 const FRAME = 1 / 30;
@@ -120,7 +121,7 @@ test('no swimmer comes through Pip while he cheers, on any floe', () => {
       const { stand, clouds } = cheers.get(level.pip ? side : 'one');
       const stage = stageOf(level, near);
       // where he stands on this floe
-      const [sx, sz] = level.pip ? [stage.plan.seats[side][0] + (side === 'left' ? -0.3 : 0.3), stage.plan.half[1] + 0.6] : Object.values(stage.plan.seats)[0];
+      const [sx, sz] = level.pip ? [stage.plan.seats[side][0] + (side === 'left' ? -0.3 : 0.3), stage.plan.half[1] + HOLD_FRONT] : Object.values(stage.plan.seats)[0];
       if (level.pip) assert.ok(Math.abs(Math.abs(stand[0]) - Math.abs(stageOf(two).plan.seats[side][0]) - 0.3) < 1e-6, 'he stands where he holds');
       const swim = createSwim(stage.lane);
       swim.settle([0], 0);
@@ -153,7 +154,7 @@ test('nor in calm motion, where everybody lies still in a place of the lane', ()
     for (const side of sidesOf(level)) {
       const { clouds } = cheers.get(level.pip ? side : 'one');
       const stage = stageOf(level, near);
-      const [sx, sz] = level.pip ? [stage.plan.seats[side][0] + (side === 'left' ? -0.3 : 0.3), stage.plan.half[1] + 0.6] : Object.values(stage.plan.seats)[0];
+      const [sx, sz] = level.pip ? [stage.plan.seats[side][0] + (side === 'left' ? -0.3 : 0.3), stage.plan.half[1] + HOLD_FRONT] : Object.values(stage.plan.seats)[0];
       const swim = createSwim(stage.lane, { calm: true });
       const all = Array.from({ length: stage.lane.places }, (_, i) => i);
       swim.settle(all, 0);

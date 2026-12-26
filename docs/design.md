@@ -91,7 +91,7 @@ The rules know all ten from the first version. The board, the sounds, the words 
 ## 5. Playing, help and mistakes
 
 **Fingers.**
-- **Swipe:** a finger on a penguin lifts it a little, at once. As it moves the penguin sticks to it, above the others. From 0.45 of the way to the next spot the board shows what would happen: the neighbour walks under it to the free spot, who jumps gets a ring, a white ring lies where the penguin will come down, and the floe shows which way it would go. **Letting go does what is shown.** Going back to 0.3 undoes it, and nothing has happened.
+- **Swipe:** a finger on a penguin lifts it a little, at once. As it moves the penguin sticks to it, above the others. From 0.45 of the way to the next spot the board shows what would happen: the neighbour walks under it to the free spot, who jumps gets a ring, a double ring, white in a dark one, lies where the penguin will come down, and the floe shows which way it would go. **Letting go does what is shown.** Going back to 0.3 undoes it, and nothing has happened.
 - Towards a swap that makes no row it comes along less and less, as if on elastic, and the neighbour flaps because it has nowhere to go ([research/swapping.md](research/swapping.md)).
 - **Tap, tap:** a tap picks a penguin, which spreads its flippers, a tap on a spot beside it swaps. A tap on another one picks that one instead. A tap beside the floe lets go.
 - A tap counts for the nearest spot within reach. The child never has to aim.
@@ -155,7 +155,7 @@ Pip travels from the sunny sea to the big penguin party.
 ![Eighteen penguins swim one behind the other round the empty floe and round Pip](pictures/swimming.jpg)
 
 - **One lane.** All swimmers go round the floe and Pip in one closed lane, in the same direction. Each has a place of its own in it, and there are always at least two places more than penguins. At the party those who pass Pip swim a little round him, so that nobody comes through him while he cheers.
-- **On a phone the floe comes first.** The lane keeps closer to the ice and the camera comes near, so that a finger has room. Whoever dives off is still seen to splash, and may swim out of view further on.
+- **The floe comes first.** While playing the camera comes near, on a phone so that a finger has room and on a tablet so that the penguins fill the screen. On a phone the lane also keeps closer to the ice. Whoever dives off is still seen to splash, and may swim out of view further on; for the party the camera eases out to everybody.
 - **Who comes in** takes a free place near to where it landed and swims to it along the lane under water, never across.
 - **Who dives** lands where nobody else lands at that moment. A swimmer who is there ducks under for a moment.
 - **On the ice too.** Sliders start from the front, keep a hat's distance and lie still before the next one touches them. Two that change places go over and under each other: the one that is carried goes sideways only above the hats. Who rocks for balance or slips touches nobody either.
@@ -218,7 +218,7 @@ At most one of all these after a level. A level that was solved before never cou
 | Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the map and the colony. Two columns on a device on its side. Pip sits on a small floe in the light of the place of the next level, with up to three guests; the button for the colony comes with the first guest or treasure. Behind him lies the coast of that place, each with a shape of its own: a shelf of ice under peaks (sunny floe), round snow hills with flags (snow slide), crystals among the peaks (ice grotto), dark rock and a glacier (whale bay), low hills under the empty sky (northern lights), crags in driving snow (snowstorm), round hills with warm lamps (party). Icebergs and small floes with a blue side lie on the water, none where a penguin swims past. In four places a few soft clouds drift very slowly. Now and then a penguin swims past behind it all, one at a time. In calm motion nobody passes and nothing drifts or bobs |
 | Map | One winding way through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, a flag on a floe, and tapping it shows their levels. A finished part flies its flag |
 | Game | Top: Home and the level, and after three times stuck in one level a small "Another level". Bottom, from left to right: a small Again, Step back beside it, and the help button with Pip's face. A button that is not of use yet keeps its place. Left-handed turns this round; a phone or tablet on its side has them in a column, and Pip's words in the other column. Pip stands in front of the floe, or beside it where he can hold a side |
-| Solved | Low card at the edge. For the party the camera eases out until all swimmers are in view; in calm motion it is there at once |
+| Solved | Low card at the edge. For the party the camera eases out, on a phone and on a tablet, until all swimmers are in view; in calm motion it is there at once |
 | End of a part | Calm. The guest climbs on to the island, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On we go" (the map, after the last part that is live) |
 | End of the journey | The card of the last part to be finished: the whole colony, Pip cheers, and "Done for now" beside "Map". Nothing says that there is more |
 | Colony | The guests and treasures that were earned, on one island with a beach, stones and snow. Tapping one makes it do something and says what it was for |
@@ -240,7 +240,9 @@ A play-time limit never stops a level. A break is only a nudge.
 ## 10. Look and sound
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
-- **Hats differ in shape and colour:** a red bobble hat, a yellow party hat, blue earmuffs, a green top hat, a rainbow hat. Scarves have the colour of the hat. In grey they still read, also lying on the belly.
+- **Hats differ in shape, colour and lightness:** a red bobble hat with white, a yellow party hat, big light blue earmuffs, a dark green top hat, a rainbow hat. Scarves have the colour of the hat. In grey and with colour blindness they still read, also lying on the belly: from light to dark it goes party hat, earmuffs, bobble hat, top hat.
+- **The hats are large** (1.35 times their first size, earmuffs less to the sides where the neighbour is), and the bobble hat, the top hat and the rainbow hat sit a little high and pushed back, so that no hat covers the eyes.
+- **Who is picked up stands in a double ring,** white in a dark one: white alone did not show on the ice.
 - The middle column is a little darker: who stands there weighs on neither side. With front and back there is a middle row too, on floes that have one.
 - Penguins are smaller than their spots, and the camera looks down steeply enough (about 56 degrees) that a hat never hides the penguin behind it.
 - Leaning is shown by the whole floe: the heavy side goes down, the other one rises with water running off, and only then the first one slides. Afterwards it settles to where the weight is now. It tips, and they slide, slowly enough for a child to follow ([research/pace.md](research/pace.md)).
