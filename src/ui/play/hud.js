@@ -39,6 +39,6 @@ export function createHud(level, on) {
     [speaker, speakerOff, line]);
   bubble.hidden = true;
 
-  const node = el('div', { class: 'play' }, [top, bubble, bar]);
+  const node = el('main', { class: 'play' }, [top, bubble, bar]);
   return { node, offer, bar, restart, undo, help, hand, bubble, line, speaker, speakerOff };
 }
