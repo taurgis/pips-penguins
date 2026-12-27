@@ -5,6 +5,7 @@
  * species does is in its own file, as more numbers on top of these.
  */
 
+import { arch, chance, clamp, during, ease, mix } from 'pips-engine/creatures/motion.js';
 import { birdLimbs, birdTrunk } from './bird.js';
 
 /** @typedef {import('./bird.js').Look} Look */
@@ -24,17 +25,7 @@ export const REST = Object.freeze({
 });
 /** @typedef {{ -readonly [K in keyof typeof REST]: number }} Pose */
 
-export const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
-export const mix = (a, b, k) => a + (b - a) * k;
-/** 0 before `from`, 1 after `to`, smooth between. */
-export const ease = (from, to, x) => {
-  const k = clamp((x - from) / (to - from));
-  return k * k * (3 - 2 * k);
-};
-/** Up at `from`, held, and down again by `to`, each way in `ramp` seconds. */
-export const during = (from, to, x, ramp = 0.3) => ease(from, from + ramp, x) * (1 - ease(to - ramp, to, x));
-/** Up and down again between `from` and `to`. */
-export const arch = (from, to, x) => Math.sin(Math.PI * clamp((x - from) / (to - from)));
+export { arch, clamp, during, ease, mix };
 
 /** Both flippers at once. @param {Pose} p @param {'spread'|'sweep'} what */
 export function both(p, what, value) {
@@ -65,12 +56,6 @@ export function waddle(p, phase, much = 1) {
   p.spreadR += 0.18 * much;
   p.tail += wave * 0.45 * much;
   p.pitch += 0.1 * much;
-}
-
-/** A number from 0 to 1 that stays the same for the same two. */
-function chance(a, b) {
-  const v = Math.sin(a * 127.1 + b * 311.7 + 74.7) * 43758.5453;
-  return v - Math.floor(v);
 }
 
 /** Where the head turns by itself: held for a while, then quickly somewhere else. */
