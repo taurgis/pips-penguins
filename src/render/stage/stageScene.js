@@ -12,7 +12,7 @@
 import { Box3, CircleGeometry, Group, Mesh, MeshBasicMaterial, OrthographicCamera, Scene, Vector3 } from 'three';
 import { INK } from '../../shared/colors.js';
 import { addLights } from '../engine/lights.js';
-import { installToonShading } from '../engine/materials.js';
+import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
 import { createGuest, guestSteps } from '../guests/index.js';
 import { createPip, pipSteps } from '../pip/Pip.js';
 import { besidePip } from './colony-beside.js';
@@ -21,6 +21,10 @@ import { createScenery } from './scenery.js';
 import { createTraffic } from './traffic.js';
 
 installToonShading();
+// These screens draw before there is a board: they ask for the fresh shade and the lines in
+// the hue of their figure themselves (engine `createEngine({ fresh: true })`).
+installFreshShade();
+for (const line of [actorInk, sceneInk]) line.uniforms.uOwn.value = 1;
 
 /** How long a figure takes to come in. */
 const ARRIVE_S = 0.45;

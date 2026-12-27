@@ -18,6 +18,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sway } from '../water/clock.js';
 import { apart, createGlow } from './icebergs.js';
 import { createPlace, keepOut } from './kit.js';
+import { withMist } from '../engine/materials.js';
 
 /** How a vertex moves. */
 export const MOVE = Object.freeze({
@@ -91,6 +92,7 @@ float stirAngle() {
 	transformed.y += 0.14 * drift.y * sin( uSway * 0.9 + drift.x * 2.3 );`);
 };
 stirMaterial.customProgramCacheKey = () => 'pip-stir';
+withMist(stirMaterial);
 
 /**
  * Says how the shapes move. Call it before they are turned or moved anywhere.

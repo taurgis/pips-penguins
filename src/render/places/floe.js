@@ -42,6 +42,7 @@ const bergs = (first) => (_d, rnd) => BERGS.slice(first, first + 2)
 
 export default createPlace({
   name: 'floe',
+  mist: { lift: 0.3, strength: 0.35, grey: 0.15 },
   sea: { deep: 0x2b98d0, shallow: 0x84d3ec, light: 0xffffff },
   light: SUNLIGHT,
   ice: ICE,

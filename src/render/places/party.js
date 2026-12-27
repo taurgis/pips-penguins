@@ -163,6 +163,7 @@ const bergs = (first) => (d, rnd) => BERGS.slice(first, first + 2)
 
 export default createStirredPlace({
   name: 'party',
+  mist: { lift: -0.3, strength: 0.3, grey: 0.2 },
   sea: { deep: 0x5a3f74, shallow: 0xc97f88, light: 0xffc98e },
   light: LIGHT,
   ice: ICE,

@@ -7,6 +7,7 @@
  * A recipe (floe.js shows one):
  *
  *   name, sea      as `Place` in contracts.js
+ *   mist           how what stands round the board steps back (mist.js)
  *   light          { from, sun, sky, ground }: where the sun stands, its colour, and the colours of
  *                  the sky from above and below
  *   ice            { glow, top, rim, wall, foot, middle, spot, spotMiddle, line, round,
@@ -31,7 +32,7 @@ import { readLevel } from '../../core/board.js';
 import { spotAt } from '../../shared/floe.js';
 import { createLane } from '../../shared/lane.js';
 import { DETAIL, merge } from '../engine/geo.js';
-import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
+import { actorInk, plainMaterial, sceneInk, sceneryMaterial, tintedMaterial, withMist } from '../engine/materials.js';
 import { sway } from '../water/clock.js';
 import { createFoam, FOAM_MATERIALS } from '../water/foam.js';
 import { CLEAR, KEEL, ROOM, SQUARE } from './anchors.js';
@@ -54,11 +55,12 @@ driftMaterial.onBeforeCompile = (shader) => {
 	transformed.y += 0.035 * sin( uSway * 0.9 + drift.x * 2.3 );`);
 };
 driftMaterial.customProgramCacheKey = () => 'pip-drift';
+withMist(driftMaterial);
 
 /** How far a drifting floe goes to each side. */
 export const DRIFT = 0.25;
 
-const SHARED = new Set([plainMaterial, tintedMaterial, actorInk, sceneInk, driftMaterial, glowMaterial, ...FOAM_MATERIALS]);
+const SHARED = new Set([plainMaterial, sceneryMaterial, tintedMaterial, actorInk, sceneInk, driftMaterial, glowMaterial, ...FOAM_MATERIALS]);
 
 /** Sets the lights of the scene to those of a place (engine/lights.js made them). */
 export function lightScene(scene, light) {
@@ -289,6 +291,7 @@ export function createPlace(recipe) {
   return {
     name: recipe.name,
     sea: recipe.sea,
+    mist: recipe.mist,
     ice: recipe.ice,
     *steps(preset) {
       const job = jobFor(preset);
@@ -300,7 +303,7 @@ export function createPlace(recipe) {
       jobs.delete(preset);
       const group = new Group();
       group.name = 'place';
-      if (job.far) group.add(solid(job.far, 'far'));
+      if (job.far) group.add(solid(job.far, 'far', { material: sceneryMaterial }));
       const glow = preset === 'saver' ? null : createGlow(job.shine);
       if (glow) group.add(glow);
       return group;

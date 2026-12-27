@@ -14,7 +14,7 @@ import { FEATS } from '../../core/feats.js';
 import { INK } from '../../shared/colors.js';
 import { DETAIL } from '../engine/geo.js';
 import { addLights } from '../engine/lights.js';
-import { installToonShading } from '../engine/materials.js';
+import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
 import { createGuest, guestSteps, KINDS } from '../guests/index.js';
 import { createRigged, shaping } from '../guests/rig.js';
 import { createArrival, propsOf } from './colony-arrival.js';
@@ -25,6 +25,10 @@ import { ROOMS } from './colony-rooms.js';
 import { POKE_S, TREASURES, treasureKind } from './colony-treasures.js';
 
 installToonShading();
+// These screens draw before there is a board: they ask for the fresh shade and the lines in
+// the hue of their figure themselves (engine `createEngine({ fresh: true })`).
+installFreshShade();
+for (const line of [actorInk, sceneInk]) line.uniforms.uOwn.value = 1;
 
 /** The milliseconds of a frame that go to making figures. */
 const BUILD_MS = 8;

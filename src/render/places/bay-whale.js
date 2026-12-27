@@ -11,7 +11,7 @@
  */
 
 import { Group, Mesh, Vector3 } from 'three';
-import { plainMaterial, sceneInk } from '../engine/materials.js';
+import { sceneInk, sceneryMaterial } from '../engine/materials.js';
 import { createLane, SPEED } from '../../shared/lane.js';
 import { now, sway } from '../water/clock.js';
 import { CLEAR } from './anchors.js';
@@ -167,7 +167,7 @@ export function nextSpot(spots, water, camera, before) {
 /* -------------------------------------------------------------------- whale */
 
 function solid(geometry, name, ink = true) {
-  const mesh = new Mesh(geometry, plainMaterial);
+  const mesh = new Mesh(geometry, sceneryMaterial);
   mesh.name = name;
   if (ink) {
     const line = new Mesh(geometry, sceneInk);

@@ -13,6 +13,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sway } from '../water/clock.js';
 import { geometryOf } from './shapes.js';
+import { withMist } from '../engine/materials.js';
 
 /**
  * @typedef {Object} Shine the light water of a place
@@ -53,6 +54,7 @@ export const glowMaterial = new ShaderMaterial({
   depthWrite: false,
   toneMapped: false,
 });
+withMist(glowMaterial);
 
 /**
  * A band of light round a closed outline [x, z, outX, outZ], clockwise from

@@ -40,13 +40,13 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `shared/floe.js` | `planOf(level)` → `FloePlan`, `spotAt(level, spot)` → `[x, z]` |
 | `shared/lane.js` | `createLane(plan)` → `Lane` |
 | `shared/{play-time,pace,settings}.js` | As in Starfish; `pace.js` is pips-engine's |
-| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, and passes on `describeDevice` and `rest` |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, asks for `fresh` colours and lines, and passes on `describeDevice` and `rest` |
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createPenguins(crew, { preset })` → `Penguins`, `createMarks` (rings, the hand, the signs of help). No board logic |
 | `render/figures/jointed.js` | `createJointed(parts, material, name)`: parts that move on their own and cost one drawing (the fish basket and its signs) |
 | `render/swim/index.js` | `stageOf(level, near)` → what stands still (`near`: on a phone, where the lane keeps closer to the ice); `createSwim(lane, { calm })` → who swims in which place and who ducks; `planTurn(stage, turn, …)` and `planGlide(stage, from, to, …)` → a plan with `end`, `cues` and `sample(t)` (every pose, the lean of each floe, who is still frozen), and from `planTurn` also `fell`: who fell, when it lands and when it is up; `carry.js`: a penguin under a finger, a small step of time at a time; `planSwap(stage, state, a, b, { picked, from, calm })`, `planBack` and `planTry` run the same steps ahead, from where the finger was. Numbers only, no Three.js |
 | `render/water/index.js` | `createWater(preset)` → `Water`: the sea; `look(place, height)`, `ring` where somebody comes down, `under` for the shadows of who is under, `busy`, `update(dt, calm)`. The foam along the ice is part of a place's `front` |
-| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js`, its light included: the floe of a level sets it on the scene that draws it. The snowstorm and the party add to the kit with `moving.js`: what floats and moves is one drawing that moves in the shader, and what hangs on the ice is part of its drawing and leans with it. Icebergs and the light water round loose ice are in `icebergs.js`; that light water lies flat on the sea and is one see-through drawing of its own (`glow`), which Battery saver goes without. What a recipe cannot hold, such as the whale or bands of light on the sea, a place adds to what `front` returns (`bay.js`, `aurora.js`). The snow slide and the ice grotto do that with `living.js`: flags or crystals on the back corners of the floes, and close by the hill of the slide, or the rocks, drops and glints of the grotto. What moves there is moved in JavaScript and rests in calm motion |
+| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js`, its light included: the floe of a level sets it on the scene that draws it. A recipe's `mist` says what round the floe goes towards so that the floe stands out: `mist.js` mixes it from the colour of the shallow sea, paler or darker, and `scene/BoardScene.js` sets it with the floor and the box to keep clear (`engine.setPlace`). Only the scenery and the sea take it (`sceneryMaterial`, `withMist`), never a figure or a floe. The snowstorm and the party add to the kit with `moving.js`: what floats and moves is one drawing that moves in the shader, and what hangs on the ice is part of its drawing and leans with it. Icebergs and the light water round loose ice are in `icebergs.js`; that light water lies flat on the sea and is one see-through drawing of its own (`glow`), which Battery saver goes without. What a recipe cannot hold, such as the whale or bands of light on the sea, a place adds to what `front` returns (`bay.js`, `aurora.js`). The snow slide and the ice grotto do that with `living.js`: flags or crystals on the back corners of the floes, and close by the hill of the slide, or the rocks, drops and glints of the grotto. What moves there is moved in JavaScript and rests in calm motion |
 | `render/guests/index.js` | `createGuest(name, { preset })` → `Guest`, `guestSteps(name, preset)` |
 | `render/pip/Pip.js` | `createPip({ preset, chin })` → `PipFigure`, `pipSteps(preset)`, both from [pips-engine](https://github.com/taurgis/pips-engine) (`pips-engine/fox/`): the fox on four legs that all Pip games share, with his poses, moods, steps and skin. A change to him is made there and reaches this game with a newer commit in `package.json`. How a real fox moves: [research/fox-motion.md](research/fox-motion.md) |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
@@ -220,7 +220,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 | --- | --- | --- | --- | --- |
 | High | 80 | 200,000 | up to 2 | both |
 | Balanced | 60 | 100,000 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on figures and Pip only |
-| Battery saver | 40 | 40,000 | up to 1, at most 0.8 million pixels | neither |
+| Battery saver | 40 | 40,000 | up to 1, at most 0.8 million pixels | no shadows; ink on penguins and Pip, on a penguin round the body, the scarf and the larger parts of its hat |
 
 The counts include the shadow and ink passes, for the fullest moment: 19 penguins of which half swim, a splash, two ideas, Pip and the place's own scenery. How to share them:
 
@@ -232,10 +232,12 @@ The counts include the shadow and ink passes, for the fullest moment: 19 penguin
 | Penguins, all of them | 15 | 70,000 |
 | Rings, hand, splashes, bubbles | 8 | 6,000 |
 | Ideas, both together | 12 | 15,000 |
-| Pip and his small floes | 8 | 16,000 |
-| Kept free | 12 | 35,000 |
+| Pip and his small floes | 8 | 50,000 |
+| Kept free | 12 | 1,000 |
 
 Half of the triangles on Balanced, a fifth on Battery saver.
+
+The rounder Pip with a painted face takes more than the share he had. The parts above are at most; together the fullest levels draw far less: 103,000 triangles on High, 55,000 on Balanced and 28,000 on Battery saver, with 25, 20 and 17 calls (levels 60, 90 and 140, counted in the browser).
 
 - **Penguins are the dearest thing here,** because there are up to 19, each drawn up to three times. One drawing for each kind of hat, or one for all of them, with a few numbers for each penguin: where, how it lies, flippers, blink. About 1,200 triangles a penguin on High, 700 on Balanced, 400 on Battery saver, hat and face included. No mesh for each penguin, and no new geometry while they move. Rounded boxes with few triangles look like pillows: use other shapes for Battery saver.
 - **The sea hides what is under it.** One sheet that you cannot see through. A swimmer below it is only a shadow and bubbles painted on the sheet. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.

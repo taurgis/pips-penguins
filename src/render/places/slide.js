@@ -92,6 +92,7 @@ const snowHill = ([x, z, size]) => (d) => {
 
 export default livingPlace({
   name: 'slide',
+  mist: { lift: 0.3, strength: 0.35, grey: 0.15 },
   sea: { deep: 0x4a93c6, shallow: 0xa9dcf0, light: 0xffffff },
   light: { from: [-7, 12, 5], sun: '#fff8ee', sky: '#ffffff', ground: '#8fa6da' },
   ice: ICE,

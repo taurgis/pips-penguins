@@ -269,9 +269,11 @@ test('what moves does so on the clock that rests in calm motion, and nothing shi
   const shader = {
     uniforms: {},
     vertexShader: '#include <common>\n#include <beginnormal_vertex>\n#include <begin_vertex>',
+    fragmentShader: '#include <colorspace_fragment>',
   };
   stirMaterial.onBeforeCompile(/** @type {any} */ (shader), /** @type {any} */ (null));
-  assert.deepEqual(Object.keys(shader.uniforms), ['uSway']);
+  // What moves is scenery, so it takes the mist of the place too.
+  assert.deepEqual(Object.keys(shader.uniforms), ['uSway', 'uMist', 'uMistBox', 'uMistFade']);
   assert.match(shader.vertexShader, /stirAngle\(\)/);
   for (const name of NAMES) {
     for (const preset of PRESETS) {

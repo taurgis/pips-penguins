@@ -19,7 +19,8 @@ function cost(hats, preset) {
   for (const mesh of meshesOf(penguins)) {
     const own = mesh.geometry.index ? mesh.geometry.index.count / 3 : mesh.geometry.attributes.position.count / 3;
     let passes = 1;
-    if (mesh.userData.ink) passes = QUALITY[preset].actorInk ? 1 : 0;
+    // The engine keeps the line round the figures at every quality (`fresh`).
+    if (mesh.userData.ink) passes = 1;
     else if (mesh.castShadow && QUALITY[preset].shadows) passes = 2;
     calls += passes;
     triangles += own * passes;

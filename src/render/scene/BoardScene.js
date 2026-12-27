@@ -6,6 +6,7 @@
  */
 
 import { Group } from 'three';
+import { placeOf } from '../places/mist.js';
 import { createSwim, stageOf } from '../swim/index.js';
 import { createWater } from '../water/index.js';
 import { createCast } from './cast.js';
@@ -146,6 +147,7 @@ export function createBoard(engine, { random } = {}) {
     dress();
     water.look(where, now.stage.plan.water);
     engine.setBackground(where.sea.deep);
+    engine.setPlace?.(placeOf(where, now.stage.plan));
     fit.frame(now.stage.plan);
     compose();
     // Also for what shows only later, or a program is made in mid-play and the picture stands still.

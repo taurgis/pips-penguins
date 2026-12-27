@@ -126,6 +126,7 @@ const walls = (first) => (d, rnd) => WALLS.slice(first, first + 2)
 
 export default livingPlace({
   name: 'crystal',
+  mist: { lift: -0.35, strength: 0.35, grey: 0.2 },
   sea: {
     deep: 0x13286a, shallow: 0x2f64a8, light: 0x86ecff, wave: 0.55,
   },

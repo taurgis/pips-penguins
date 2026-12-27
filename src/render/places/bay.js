@@ -105,6 +105,7 @@ function brash(rnd, size) {
 
 const place = createPlace({
   name: 'bay',
+  mist: { lift: 0.2, strength: 0.3, grey: 0.15 },
   sea: SEA,
   light: LIGHT,
   ice: ICE,

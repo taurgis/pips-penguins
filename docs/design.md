@@ -177,7 +177,7 @@ He moves as a fox does ([research/fox-motion.md](research/fox-motion.md)). A paw
 - **Cheering** he pounces twice, with a play bow after each, his body turned aside and his face to the child: from the front it is all behind his head. **Waving** is a paw held out before him.
 - **Sorry** he shrinks back, ears down, and rubs his nose over his wrist, then looks up at the child over that paw. **Tired** he yawns and lies down, chin on his paws and tail round to his nose.
 
-In calm motion he goes to one still pose and stays there; on his way across the water he is simply there.
+In calm motion he goes to one pose and stays there; only his breath, his blinks and his face go on, and on his way across the water he is simply there.
 
 - **Ordinary level.** Everybody swims and leaps, with stars from where the last ones dived; a moment later (0.95 s, or at a tap) a low card with one large Next and a small Again. The next level comes in behind a wave. No prize, no counter.
 - **The colony.** When all ten levels of a part are solved, a guest comes to live on Pip's island. A tap makes it do something of its own.
@@ -241,6 +241,7 @@ A play-time limit never stops a level. A break is only a nudge.
 ## 10. Look and sound
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
+- **The floe stands out.** Round it the sea and the scenery step back into a thin mist of the colour of the water, paler by day and darker in the grotto, the aurora and at the party. Every figure wears a line in its own hue, on every quality, and shade keeps its own colour.
 - **Hats differ in shape, colour and lightness:** a red bobble hat with white, a yellow party hat, big light blue earmuffs, a dark green top hat, a rainbow hat. Scarves have the colour of the hat. In grey and with colour blindness they still read, also lying on the belly: from light to dark it goes party hat, earmuffs, bobble hat, top hat.
 - **The hats are large** (1.35 times their first size, earmuffs less to the sides where the neighbour is), and the bobble hat, the top hat and the rainbow hat sit a little high and pushed back, so that no hat covers the eyes.
 - **Who is picked up stands in a double ring,** white in a dark one: white alone did not show on the ice.
