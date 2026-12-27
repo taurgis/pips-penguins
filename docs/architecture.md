@@ -18,7 +18,7 @@ flowchart LR
 
 A swap goes into `core/`, and out comes a **Turn**: everything that this swap does, as data. Which rows dive, which floe leans and why it stays level, who slides from where to where, what melts, and the next step of the chain. The board plays that Turn, the help, the coach, the clever moments and the level tools read it. The picture never decides a rule, and the rules never wait for an animation.
 
-Because the rules are ahead of the picture, a finger is always answered at once: `board.finish()` puts everything where the state already says it is.
+Because the rules are ahead of the picture, a finger is never lost. While a turn still moves it waits and `board.hurry()` lets the rest go by in under half a second (`app/answer.js`); in calm motion, and before a level changes, `board.finish()` puts everything where the state already says it is.
 
 ## 2. Contracts
 
@@ -54,6 +54,8 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/stage/colony.js` | `createColonyScene()`: Pip's island, or one guest climbing on to it, shown with `StageView.showColony({ guests, treasures, arriving }, sound)`. `colony-layout.js` places everybody, as plain numbers |
 | `ui/home/colony.js`, `ui/play/part-end.js` | The screen of the island; the cards of a finished part and of a treasure |
 | `input/SwipeInput.js` | `createSwipeInput(canvas, handlers)` → `SwipeInput` |
+| `app/answer.js`, `app/ending.js` | The finger and the buttons that wait while a turn moves, and the ring and tick of a touch; the party and then the card |
+| pips-engine `feel/` | Hurry and waiting, the party, the burst, the ring and tick, the wave between levels. Their colours and the sound of the tick are this game's (`main.js`, `render/scene/finale.js`, `audio/`) |
 | `app/board-stops.js` | `createBoardStops(deps)`: the buttons over the floe for switches and screen readers (pips-engine `ui/board-buttons`), their texts in `ui/play/board-names.js`. A press is `SwipeInput.tap` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
@@ -85,7 +87,8 @@ A level has at most about 120 positions, and the reference looks at all of them 
 | `host.js` | Pip in front of the floe: leaping across, looking, his moods. While the board says that he holds a floe (a thing with `userData.holds`, `ideas/pip.js`) he holds its edge down with his front paws, and turns round to the child to cheer (3.3 s: two pounces with a play bow, turned aside), then takes hold again. A leap across takes 1.1 s: gathered for a third of it, stretched out in the air, down on his front paws |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a swipe |
 | `tumbles.js` | How rarely somebody may slip (`planTurn`'s `tumble`), and the stars over the head of who did |
-| `effects.js`, `prepare.js`, `rehearse.js` | Splashes and confetti; work done ahead, with the first turn worked out once unseen; the first level drawn once behind the start screen |
+| `finale.js` | The clock of a hurried turn and the stars of a win (pips-engine `feel/`) |
+| `effects.js`, `prepare.js`, `rehearse.js` | Splashes and snow; work done ahead, with the first turn worked out once unseen; the first level drawn once behind the start screen |
 | `ideas/` | One file for each idea, section 3 |
 | `guard.js`, `waiting.js` | A part that throws is left out and reported; who waits for something on the board |
 
@@ -197,7 +200,7 @@ docs/reference/         tested rules, the tunes, the first sketch, level drafts
 
 Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/`, `shared/` and `render/swim/` use no DOM, no Three.js and no `Math.random()`.
-- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `render/` also uses the shared engine's `feel/`, and `audio/` its `audio/`.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.

@@ -1,6 +1,6 @@
 /**
  * @file Small things that come and go: drops where somebody comes down, snow that sliders and those
- * who come down kick up, and confetti for a feast.
+ * who come down kick up.
  * One draw call of small flat squares that face the camera. Calm motion has none of them.
  */
 
@@ -12,7 +12,6 @@ const SKIDS = 0.6;
 const EVERY_S = 0.035;
 /** Who was carried and is this much lower in one picture, came down. */
 const DROP = 0.015;
-const PAPER = ['#ff6f61', '#19b8d0', '#ffc531', '#a27be8', '#5fbf4d'];
 /** The camera looks down at 56 degrees. */
 const FACING = -(56 * Math.PI) / 180;
 
@@ -136,16 +135,6 @@ export function createEffects() {
             });
           }
         }
-      }
-    },
-    /** Paper from above the floe. */
-    confetti(/** @type {number} */ half, /** @type {number} */ deep) {
-      if (calm) return;
-      for (let i = 0; i < MOST; i += 1) {
-        add({
-          x: between(-half - 1, half + 1), y: between(2.5, 6), z: between(-deep - 0.5, deep + 1.5), vx: between(-0.3, 0.3),
-          vy: between(-1.9, -1), long: 3.2, r: between(0.07, 0.12), spin: between(3, 8), flat: 0.6, floor: 0.02, colour: PAPER[i % PAPER.length],
-        });
       }
     },
     /** @param {number} dt */

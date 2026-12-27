@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
 import { LEVELS_PER_PART } from '../../src/shared/campaign.js';
-import { arrived, key, shot, solve, solved, swipeSwap } from './game.mjs';
+import { arrived, card, key, shot, solve, solved, swipeSwap } from './game.mjs';
 
 /**
  * Press Play on the device as it is kept and solve these levels one after the other.
@@ -21,7 +21,7 @@ export async function playThrough(game, { name, viewport, levels }) {
     if (process.env.PIP_SHOTS) await page.waitForTimeout(1000);
     await shot(page, `${name}-${level.id}`);
     await solve(page, level, swipeSwap);
-    await page.waitForSelector('.play-card:not([hidden])');
+    await card(page);
     // A finished part has a card of its own, with two ways on.
     if (level.id % LEVELS_PER_PART === 0) await page.waitForSelector('.play-card--part');
     await shot(page, `${name}-${level.id}-solved`);

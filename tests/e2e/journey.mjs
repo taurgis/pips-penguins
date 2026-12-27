@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
-import { arrived, deadEnd, fromPenguin, key, shot, solve, solved, swipeSwap } from './game.mjs';
+import { arrived, card, deadEnd, fromPenguin, key, shot, solve, solved, swipeSwap } from './game.mjs';
 import { createSession } from '../../src/core/session.js';
 
 /** Part 1: what these journeys are about. Later parts are played by parts.mjs. */
@@ -28,7 +28,7 @@ async function holdAndLetGo(page, { a, b }) {
 
 /** The card is up; its large button leads on. After the tenth, the card of the part leads home. */
 async function onFromCard(page, id) {
-  await page.waitForSelector('.play-card:not([hidden])');
+  await card(page);
   assert.deepEqual((await solved(page)).sort((x, y) => x - y), Array.from({ length: id }, (_, n) => n + 1));
   if (id < FIRST_TEN.length) {
     await page.click(key('next'));

@@ -291,11 +291,12 @@
  * `prepare` does ahead what the first level needs, in steps of at most 50 ms; `ahead` the same for a
  * place or a level that is to come, without showing it. `rehearse`, only under a cover: draw it once.
  * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when `calm`.
- * Any movement the board cannot see for itself asks for frames with `stir`.
+ * Any movement the board cannot see for itself asks for frames with `stir`. `hurry`: somebody waits,
+ * so the rest of what moves goes by in under half a second (not in calm motion).
  */
 /** @typedef {{
  *   load(level: Level, state: State, place: Place): void, show(state: State): void,
- *   play(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, finish(): void,
+ *   play(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, finish(): void, hurry(): void, readonly hurrying: boolean,
  *   pick(spot: Spot|null): void, grab(spot: Spot): void, hold(spot: Spot, finger: Finger, peek: Peek|null): void, let(): void,
  *   refuse(what: { a: Spot, b?: Spot, why: Why }): void, walk(side: Side): Promise<void>,
  *   at(x: number, y: number): Target | null, help(help: Help | null): void,
@@ -359,7 +360,7 @@
 /** @typedef {{ canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
  *              speak(text: string): void, stop(): void }} Reader */
 
-/** @typedef {Cue|'no'|'stuck'|'solved'|'colony'|'treasure'|'undo'|'button'|`guest-${GuestSound}`} SoundName */
+/** @typedef {Cue|'no'|'stuck'|'solved'|'colony'|'treasure'|'undo'|'tick'|'button'|`guest-${GuestSound}`} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. `keep`: play it when a sleeping context wakes, within a

@@ -74,6 +74,9 @@ export const solved = (page) => page.evaluate(() => JSON.parse(window.localStora
 export const arrived = (page, id) => page.waitForFunction(
   (level) => window.__pip.level() === level && !window.__pip.busy(), id, { timeout: 90_000 });
 
+/** The card, which comes after the last turn and the party: as slow as `arrived` on such a runner. */
+export const card = (page, selector = '.play-card:not([hidden])') => page.waitForSelector(selector, { timeout: 90_000 });
+
 /** Where a spot is on the screen, with nothing in front of it. */
 async function spotAt(page, spot) {
   const at = await page.evaluate((target) => window.__pip.screenOf(target), { spot });

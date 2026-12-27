@@ -43,7 +43,7 @@ These are exact. [`reference/rules/`](reference/rules/README.md) implements them
 
 **At rest** a floe stays a little down on its heavier side, more when the difference is bigger (the most from six on, in penguins times columns), and level when both are equal. It floats higher the less is on it, and water runs over its low edge. So a child sees before a swap where the weight is. This is only the picture: nobody slides before a dive.
 
-**On the water.** Who jumps pushes their side down first, and the floe answers a moment later. It comes up, swings through and dies out in about a second and a half, holds nearly its full lean while the others slide, and never leans further than full. In calm motion nothing is pushed and nothing swings; the floe goes to its rest in one smooth turn. Real ice with animals this size leans only a few degrees; the game shows up to about 13, so that a child sees it. A finger never waits for the water: it puts everything where it belongs at once.
+**On the water.** Who jumps pushes their side down first, and the floe answers a moment later. It comes up, swings through and dies out in about a second and a half, holds nearly its full lean while the others slide, and never leans further than full. In calm motion nothing is pushed and nothing swings; the floe goes to its rest in one smooth turn. Real ice with animals this size leans only a few degrees; the game shows up to about 13, so that a child sees it. A finger never waits for the water: what still moves then goes by in under half a second (in calm motion it is where it belongs at once).
 
 **Sliding.** Everybody slides in that direction until the edge or somebody else stops them, those in front first. Then the rows are looked at again. This goes on until there is no row.
 
@@ -95,7 +95,7 @@ The rules know all ten from the first version. The board, the sounds, the words 
 - Towards a swap that makes no row it comes along less and less, as if on elastic, and the neighbour flaps because it has nowhere to go ([research/swapping.md](research/swapping.md)).
 - **Tap, tap:** a tap picks a penguin, which spreads its flippers, a tap on a spot beside it swaps. A tap on another one picks that one instead. A tap beside the floe lets go.
 - A tap counts for the nearest spot within reach. The child never has to aim.
-- **A finger is answered at once.** If something still moves, everything is where it belongs in that same frame, and the tap counts.
+- **Every touch is answered.** If something still moves, the finger or button waits: the rest of the turn goes by in under half a second, and then what was asked happens. The turns of a level that shows something new keep their own pace the first time. In calm motion nothing waits: everything is where it belongs in that same frame, and the tap counts. Where nothing else answers a touch, a ring shows under it, with a very soft tick.
 - **Keys, switches and screen readers.** The keyboard walks over the floe with the arrows, Enter picks and an arrow swaps. A real, named button that nobody sees lies over every spot of the floe, and over Pip where he can walk. A press is a tap there: a penguin, then the spot beside. A button says where it is and what is there, and after a press it says who dived, how the floe lies and how many are left. A finger never meets the buttons.
 - One finger plays. A palm or a second finger changes nothing, and a hand that rests on the sea does not keep the next finger from playing. When the system takes the finger away, the penguin goes back.
 
@@ -179,7 +179,7 @@ He moves as a fox does ([research/fox-motion.md](research/fox-motion.md)). A paw
 
 In calm motion he goes to one still pose and stays there; on his way across the water he is simply there.
 
-- **Ordinary level.** Everybody swims and leaps, a low card with one large Next and a small Again. No prize, no counter.
+- **Ordinary level.** Everybody swims and leaps, with stars from where the last ones dived; a moment later (0.95 s, or at a tap) a low card with one large Next and a small Again. The next level comes in behind a wave. No prize, no counter.
 - **The colony.** When all ten levels of a part are solved, a guest comes to live on Pip's island. A tap makes it do something of its own.
 
 | After part | Guest | After part | Guest |
@@ -249,11 +249,11 @@ A play-time limit never stops a level. A break is only a nudge.
 - Leaning is shown by the whole floe: the heavy side goes down, the other one rises with water running off, and only then the first one slides. Afterwards it settles to where the weight is now. It tips, and they slide, slowly enough for a child to follow ([research/pace.md](research/pace.md)).
 - **Two floes that both lean do it one after the other,** first the left one and a moment later the right one, so that a child sees two floes move and not one.
 - **Keeping their balance.** While the ice tips, everybody on it flaps, rocks and leans into the slope, each at its own beat. Who stays only wobbles. Who slides gives in and flops onto its belly, and paddles along with snow flying up behind it.
-- **Now and then one slips.** Somebody who slides to another spot loses its feet: they shoot out from under it, it comes down on its back and goes on like that, turning round and kicking, lies a moment, scrambles up and stands there with three little stars going round its head. Rarely: never on the first turn after the game is opened, never two turns in a row, at most one in a turn, and only where it touches nobody. It is funny, never sad: no sound of pain, nothing is lost, and the child did nothing wrong. It changes nothing in the rules, and a tap ends it like any movement.
+- **Now and then one slips.** Somebody who slides to another spot loses its feet: they shoot out from under it, it comes down on its back and goes on like that, turning round and kicking, lies a moment, scrambles up and stands there with three little stars going round its head. Rarely: never on the first turn after the game is opened, never two turns in a row, at most one in a turn, and only where it touches nobody. It is funny, never sad: no sound of pain, nothing is lost, and the child did nothing wrong. It changes nothing in the rules, and a tap hurries it like any movement.
 - **Every row in a chain sounds one step higher,** because the chain follows from the child's own swap. No fireworks that did not.
 - Every sound tells something: a dive has a splash with the size of the group, a slide hisses, an ice block knocks, snow thuds softly, a level floe hums.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
-- Calm motion (the system's setting or the game's own switch) stops swaying, leaping, confetti, snow and passers-by. Floes still lean and penguins still slide, short and even, because that shows what happens. Nobody flaps for balance or slips then.
+- Calm motion (the system's setting or the game's own switch) stops swaying, leaping, stars, snow and passers-by, and the card comes after 0.3 s. Floes still lean and penguins still slide, short and even, because that shows what happens. Nobody flaps for balance or slips then.
 
 ## 11. The child test
 
