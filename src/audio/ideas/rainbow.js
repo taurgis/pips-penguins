@@ -3,7 +3,7 @@
  * the band. The form of a sound is at the top of `audio/sounds/board.js`.
  */
 
-import { note, noise } from '../steps.js';
+import { note, noise } from 'pips-engine/audio/steps.js';
 
 export default {
   rainbow: {

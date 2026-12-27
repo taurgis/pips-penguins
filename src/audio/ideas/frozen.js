@@ -3,8 +3,8 @@
  * top of `audio/sounds/board.js`; the cube itself takes 0.3 s (`render/scene/ideas/frozen.js`).
  */
 
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, bubbles, whoosh, tone } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, bubbles, whoosh, tone } from 'pips-engine/audio/steps.js';
 
 const around = (rng, value) => value * (0.9 + rng() * 0.2);
 

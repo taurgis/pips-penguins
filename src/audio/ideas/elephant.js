@@ -3,7 +3,7 @@
  * it is too heavy. The form of a sound is at the top of `audio/sounds/board.js`.
  */
 
-import { note, noise, glide, whoosh } from '../steps.js';
+import { note, noise, glide, whoosh } from 'pips-engine/audio/steps.js';
 
 export default {
   // Up and slowly down again, hollow with breath, two soft smacks of the lips, and a low note.

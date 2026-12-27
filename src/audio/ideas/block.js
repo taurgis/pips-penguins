@@ -3,8 +3,8 @@
  * `audio/sounds/board.js`.
  */
 
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, tone } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, tone } from 'pips-engine/audio/steps.js';
 
 export default {
   // A hard, hollow "tok" with a small glassy ring after it: ice, and not wood.

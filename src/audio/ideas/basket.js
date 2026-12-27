@@ -3,8 +3,8 @@
  * fish flap against each other. The form of a sound is at the top of `audio/sounds/board.js`.
  */
 
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, whoosh, tone } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, whoosh, tone } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 

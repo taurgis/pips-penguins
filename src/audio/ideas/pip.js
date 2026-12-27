@@ -3,8 +3,8 @@
  * the leap itself takes `WALK` in `render/scene/host.js`.
  */
 
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, whoosh, tone } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, whoosh, tone } from 'pips-engine/audio/steps.js';
 
 /** Seconds from the push off to the landing. */
 const LANDS = 0.62;
