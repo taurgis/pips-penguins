@@ -7,7 +7,7 @@
 
 import { Mesh, Vector3 } from 'three';
 import { DETAIL } from '../engine/geo.js';
-import { plainMaterial, sceneInk } from '../engine/materials.js';
+import { sceneInk, sceneryMaterial } from '../engine/materials.js';
 import { now, sway } from '../water/clock.js';
 import { createPlace } from './kit.js';
 import { addToIce } from './moving.js';
@@ -21,7 +21,7 @@ export function brighter(geometry, glow) {
 
 /** A still mesh with its ink line, which only High draws. */
 export function inked(geometry, name, ink = true) {
-  const mesh = new Mesh(geometry, plainMaterial);
+  const mesh = new Mesh(geometry, sceneryMaterial);
   mesh.name = name;
   mesh.receiveShadow = true;
   if (ink) {

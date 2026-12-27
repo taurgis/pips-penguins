@@ -39,6 +39,9 @@ const FINE = Object.freeze({
   },
 });
 
+/** Triangles of a hat that get the ink line on Battery saver, its first parts first: as many as the body. */
+const HAT_LINE = 80;
+
 /** Where the neck starts and ends to turn with the head. */
 const NECK_FROM = 0.5;
 const NECK_TO = 0.66;
@@ -61,7 +64,12 @@ function follow(geometry, pick) {
 const on = (joint) => () => [JOINT[joint], JOINT[joint], 0];
 const neck = (y) => [JOINT.sway, JOINT.head, Math.max(0, Math.min(1, (y - NECK_FROM) / (NECK_TO - NECK_FROM)))];
 
-/** Adds a part that follows its joints. An outlined part goes into the ink line too. */
+/**
+ * Adds a part that follows its joints. An outlined part goes into the ink line
+ * too. On Battery saver the line goes round the body, the scarf and the larger
+ * parts of the hat only: it is drawn there since the engine's `fresh` lines, and
+ * 19 penguins keep to their share of a frame without the small parts.
+ */
 const adder = (solid, line) => (geometry, pick, outlined = false) => {
   follow(geometry, pick);
   solid.push(geometry);
@@ -81,6 +89,7 @@ export function penguinBase(preset) {
   const line = [];
   const add = adder(solid, line);
 
+  const small = preset !== 'saver';
   add(body(fine.sides, fine.keep, soft(COAT)), neck, true);
   add(bodyPatch({ y: 0.3, wide: 1.05, high: 0.235 }, fine.belly, soft(BELLY)), neck);
   for (const side of [-1, 1]) {
@@ -90,12 +99,12 @@ export function penguinBase(preset) {
     if (fine.cheek) add(bodyPatch({ turn: 0.74 * side, y: 0.642, wide: 0.17, high: 0.025, lift: 0.01 }, fine.cheek, CHEEK), on('face'));
 
     const foot = side < 0 ? 'footL' : 'footR';
-    add(blob({ c: [0.115 * side, 0.032, 0.105], r: [0.085, 0.034, 0.118], seg: fine.foot }, soft(ORANGE)), on(foot), true);
-    add(flipper(side, fine.flipper), on(side < 0 ? 'flipL' : 'flipR'), true);
+    add(blob({ c: [0.115 * side, 0.032, 0.105], r: [0.085, 0.034, 0.118], seg: fine.foot }, soft(ORANGE)), on(foot), small);
+    add(flipper(side, fine.flipper), on(side < 0 ? 'flipL' : 'flipR'), small);
   }
-  add(cyl({ c: [0, 0.645, 0.232], r: 0.056, top: 0.01, len: 0.13, axis: 'z', sides: fine.beak }, soft(ORANGE)), on('face'), true);
+  add(cyl({ c: [0, 0.645, 0.232], r: 0.056, top: 0.01, len: 0.13, axis: 'z', sides: fine.beak }, soft(ORANGE)), on('face'), small);
   add(cyl({ c: [0, 0.612, 0.214], r: 0.04, top: 0.008, len: 0.095, axis: 'z', sides: fine.beak }, soft('#e57b17')), on('beak'));
-  add(cyl({ c: [0, 0.14, -0.252], r: 0.008, top: 0.068, len: 0.09, axis: 'z', sides: fine.tail }, soft(COAT)), on('tail'), true);
+  add(cyl({ c: [0, 0.14, -0.252], r: 0.008, top: 0.068, len: 0.09, axis: 'z', sides: fine.tail }, soft(COAT)), on('tail'), small);
   return { solid, line };
 }
 
@@ -112,7 +121,12 @@ export function penguinShape(hat, preset, base) {
   const [scarf, end] = scarfShapes(hat, fine);
   add(scarf, on('sway'), true);
   add(end, on('sway'));
-  for (const part of hatShapes(hat, fine)) add(part, on('head'), true);
+  let room = preset === 'saver' ? HAT_LINE : Infinity;
+  for (const part of hatShapes(hat, fine)) {
+    const size = part.index.count / 3;
+    add(part, on('head'), size <= room);
+    if (size <= room) room -= size;
+  }
 
   return { solid: merge(solid), line: merge(line) };
 }

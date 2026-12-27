@@ -7,6 +7,7 @@
 import {
   Color, Mesh, PlaneGeometry, ShaderMaterial,
 } from 'three';
+import { withMist } from '../engine/materials.js';
 import { sway } from './clock.js';
 
 /** Wide and deep enough for a tablet on its side. */
@@ -66,9 +67,9 @@ export function createSheet() {
     uLight: { value: new Color() },
   };
   // Pushed back a hair, or the foam that lies on it shows through only in places.
-  const material = new ShaderMaterial({
+  const material = withMist(new ShaderMaterial({
     uniforms, vertexShader, fragmentShader, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8,
-  });
+  }));
   const mesh = new Mesh(new PlaneGeometry(SIZE, SIZE, 8, 8).rotateX(-Math.PI / 2), material);
   mesh.name = 'sheet';
 

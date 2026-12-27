@@ -5,10 +5,11 @@
  * redraws the icons, the launch images and the drawings in index.html (loading screen,
  * name on the start screen, error screens).
  *
- * Head and scarf are Pip's Pocket Forts' own (`pip-fox` in its index.html, MIT, same
- * author), so that he is the same fox in every game.
+ * Head and scarf are the engine's flat Pip (`pips-engine/ui/pip-face/`), so that he is
+ * the same fox in every game, and the same on the help button.
  */
 
+import { pipFaceMarkup } from 'pips-engine/ui/pip-face/pip-face.js';
 import { INK } from '../../src/shared/colors.js';
 import { MAIN, NAME_WIDTH, PENGUIN_X, TOP } from './name.mjs';
 
@@ -21,19 +22,8 @@ const BEAK = '#ffa43d';
 const RED = '#ff5c63';
 const SUN = '#ffc53d';
 
-/** Pip from the front, in a field of 120 by 120 with his ears at the top. */
-const HEAD = [
-  `<path d="M28 42 25 12l24 17m43 13L95 12 71 29" fill="#e87b3c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
-  `<path d="m30 25 3 14 10-8zm60 0-3 14-10-8z" fill="${INK}"/>`,
-  `<path d="M27 47c0-19 15-29 33-29s33 10 33 29v15c0 20-15 31-33 31S27 82 27 62z" fill="#f29a4a" stroke="${INK}" stroke-width="4"/>`,
-  '<path d="M30 60c8-2 15-8 19-17 4 8 9 12 14 12s10-4 14-12c4 9 11 15 17 17 0 18-11 29-29 29S30 78 30 60z" fill="#fff3d6"/>',
-  `<circle cx="45" cy="52" r="4.5" fill="${INK}"/><circle cx="75" cy="52" r="4.5" fill="${INK}"/>`,
-  '<circle cx="46.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="76.5" cy="50.5" r="1.4" fill="#fff"/>',
-  `<path d="m54 68 6-4 6 4-6 5z" fill="${INK}"/>`,
-  `<path d="M60 73v4m0 0c-4 5-9 4-11 1m11-1c4 5 9 4 11 1" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
-  `<path d="M72 95 97 97 90 103 96 110 77 109z" fill="#19b8d0" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
-  `<path d="M39 91c12 7 30 7 42 0l4 10c-15 9-35 9-50 0z" fill="#19b8d0" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
-];
+/** Pip from the front, in a field of 120 by 120 with his ears at the top: the engine's flat Pip. */
+const HEAD = [pipFaceMarkup()];
 
 /** The outline of the penguin's back and head, round 0 0. */
 const BACK = 'M0-30c14 0 21 10 22 24 5 6 7 13 7 20 0 13-12 20-29 20s-29-7-29-20c0-7 2-14 7-20 1-14 8-24 22-24z';

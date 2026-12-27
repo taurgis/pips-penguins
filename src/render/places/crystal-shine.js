@@ -11,7 +11,7 @@ import {
 import {
   blob, cyl, DETAIL, merge, paint,
 } from '../engine/geo.js';
-import { plainMaterial } from '../engine/materials.js';
+import { sceneryMaterial } from '../engine/materials.js';
 import { sway } from '../water/clock.js';
 import { keepOut } from './kit.js';
 import { brighter, calmWatch, inked } from './living.js';
@@ -156,7 +156,7 @@ export const glintAt = (t, n) => Math.max(0, Math.sin(t * 1.3 + n * 2.4)) ** 10;
 
 /** Many of one shape, moved every picture and freed with its level. */
 function swarm(shape, count, name) {
-  const mesh = new InstancedMesh(shape, plainMaterial, count);
+  const mesh = new InstancedMesh(shape, sceneryMaterial, count);
   mesh.name = name;
   mesh.frustumCulled = false;
   shape.addEventListener('dispose', () => mesh.dispose());

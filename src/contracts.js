@@ -145,7 +145,7 @@
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   readonly beat: number, resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, warm(part: any): void, compile(): Promise<unknown>,
+ *   setBackground(color: number): void, setPlace?(place: any): void, warm(part: any): void, compile(): Promise<unknown>,
  *   render(lively?: boolean): void, dispose(): void }} Engine */
 
 /** How big the floe of a level is, in world units, and what lies around it. `half`: half of the
@@ -168,7 +168,8 @@
  *              front(level: Level, plan: FloePlan, preset: QualityPreset): { object: any, floes: any[] },
  *              sea: { deep: number, shallow: number, light: number, wave?: number },
  *              ice: { glow: number, top: string, rim: string, wall: string, foot: string },
- *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
+ *              steps?(preset: QualityPreset): Iterable<() => unknown>,
+ *              mist?: { lift: number, strength: number, grey: number } }} Place */
 
 /**
  * The sea (`render/water/index.js`): `createWater(preset)`. `object` stands at the height of the sea, and

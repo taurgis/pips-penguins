@@ -77,6 +77,7 @@ const bergs = (first) => (d, rnd) => BERGS.slice(first, first + 2)
 
 const place = createPlace({
   name: 'aurora',
+  mist: { lift: -0.35, strength: 0.35, grey: 0.2 },
   sea: SEA,
   light: LIGHT,
   ice: ICE,
