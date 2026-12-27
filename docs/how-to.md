@@ -12,7 +12,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | Swimming, diving and sliding | `src/shared/{floe,lane}.js`, `src/render/swim/` | `npm run clip`: nobody passes through anybody. Never weaken it |
 | Where the buttons, the bubble and the card stand | `src/ui/play/`, `src/ui/base/variables.css` | `tests/ui/play/` |
 | Start screen, map, island | `src/ui/home/`, `src/ui/base/`, `src/render/stage/` | `tests/ui/home/`, `tests/render/` |
-| Settings and the grown-ups corner | `src/ui/settings/` | `tests/ui/settings/` |
+| Settings, the grown-ups corner, the dialog, the sum, the cards, languages | Mostly pips-engine's (`ui/`, `i18n/`): a change there is a change of the engine. Here: what this game says its own way (`own-messages*.js`), the look (`ui/settings/{settings,corner}.css`) and what `src/ui/` hands the engine | `tests/ui/`; a new engine version: `npm run compare:screens` in the engine |
 | What happens in a level | `src/app/`, `src/input/` | `tests/app/`, `tests/input/` |
 | The privacy page | `tools/privacy/`: who is responsible in `page.html`, the texts in `west.html`, `middle.html` and `asia.html`. A change of what is kept or sent changes all 16 and the date | `tests/tooling/privacy-page.test.js`, `tests/e2e/privacy.e2e.mjs` |
 | The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/`. A save of before has to load |

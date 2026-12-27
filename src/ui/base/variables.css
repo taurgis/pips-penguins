@@ -28,6 +28,9 @@
   --hud-bottom: 96px;
   --hud-side: 0px;
 
+  /* A phone on its side, the smallest: the sum's keys stand this far under the top (pips-engine's gate.css). */
+  --gate-pad-low: 52px;
+
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

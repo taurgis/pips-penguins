@@ -39,7 +39,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `shared/guests.js` | `GUESTS`: name, and the part that brings it to the colony |
 | `shared/floe.js` | `planOf(level)` → `FloePlan`, `spotAt(level, spot)` → `[x, z]` |
 | `shared/lane.js` | `createLane(plan)` → `Lane` |
-| `shared/{play-time,pace,settings}.js` | As in Starfish; `pace.js` is pips-engine's |
+| `shared/{play-time,pace,settings}.js` | The files of pips-engine at the paths they had: the sums of the play limits, the steady pace, the choices of the settings |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, asks for `fresh` colours and lines, and passes on `describeDevice` and `rest` |
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createPenguins(crew, { preset })` → `Penguins`, `createMarks` (rings, the hand, the signs of help). No board logic |
@@ -60,7 +60,8 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
 | `audio/index.js`, pips-engine `audio/read-aloud.js` | `createAudio()` (pips-engine's `createSound` with this game's music and effects) → `Audio`, `createReader(...)` → `Reader` |
-| `platform/`, `app/state.js`, `i18n/index.js` | As in Starfish |
+| `platform/`, `app/state.js` | As in Starfish |
+| `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: `own-messages*.js` (what this game says its own way), the emblem of a notice, and the look (`variables.css`, `base.css`, `brand.css`, `settings.css`, `corner.css`). A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 
 ### Who is who
 To the rules two penguins with the same hat are the same: `keyOf` looks at hats only, so the study stays small. To the picture they are not. `crewOf(level)` numbers everybody at the start, and `State.spots` holds those numbers. **A move names spots, never a penguin.** Who stands nowhere, swims.
@@ -206,9 +207,9 @@ Checked by a test from A0:
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines. Two files of Starfish are at the limit already (`app/game.js`, `ui/play/coach.js`): split them while copying.
 
-**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others.
+**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's: `messages.js` there lays `own-messages.js` over them.
 
-**Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
+**Styles.** Each feature has its own CSS file. The shared variables are in `ui/base/`; the style sheets of buttons, dialogs, the sum, focus and the turn screen are pips-engine's, imported there.
 
 **Browser tests** find buttons through `data-key`, never through text or class names.
 
@@ -276,7 +277,7 @@ The rounder Pip with a painted face takes more than the share he had. The parts 
 | --- | --- |
 | The first level opens without a hitch: `Engine.warm`, empty pools that draw something, a reverb made in small steps | Fireflies, commit `27faa6f` |
 | Korean words stay whole: `word-break: keep-all !important`, because a rule on a part of the page wins otherwise | Fireflies, commit `0bf7954` |
-| Buttons in Safari before 26: `button { align-items: stretch; }` in `ui/base/buttons.css` | Wind-Ups, `src/ui/base/buttons.css` |
+| Buttons in Safari before 26: `button { align-items: stretch; }`, now in pips-engine's `ui/base/buttons.css` | Wind-Ups, `src/ui/base/buttons.css` |
 
 The first sketch of this game's own look was in `reference/prototype/` until the release check; it is in the git history.
 
@@ -295,7 +296,7 @@ The first sketch of this game's own look was in `reference/prototype/` until the
 - **Ink line.** A shape with an ink line has to come out of `merge()` of pips-engine (`render/engine/geo.js` passes it on), which adds `inkNormal`, and may not be turned afterwards. The ink of figures keeps what starts above 0 from going under it; a penguin on its belly and one in the water have to, so `render/figures/penguins.js` stores its shapes far under and lets the bones put them back.
 - **A floe that leans takes everybody on it along.** Positions on the floe are in its own coordinates. Who dives or is lifted by a finger is in those of the world. Change over without a jump.
 - **A dropped page.** iOS throws away a page in the background and loads it again. What a child would miss goes into the save at once, not when the page is hidden.
-- **A finger on a button.** Safari gives up a tap that slides about 15 px (`ui/base/slid-taps.js`), and a tap that follows another one quickly can land on the screen that has just come (`ui/base/ghost-taps.js`). A browser test that presses another button on the same spot at once has to wait half a second, as a person would.
+- **A finger on a button.** Safari gives up a tap that slides about 15 px (pips-engine `ui/base/slid-taps.js`), and a tap that follows another one quickly can land on the screen that has just come (pips-engine `ui/base/ghost-taps.js`). A browser test that presses another button on the same spot at once has to wait half a second, as a person would.
 - **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu: a finger that holds still is part of this game. `touchmove` is prevented as well: after a quick drag Chromium otherwise flings the page and swallows the next tap, on a button too.
 - **A swipe from the edge** of an iPhone is the browser's own "back". Keep the floe at least 16 px from the sides.
 - **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
