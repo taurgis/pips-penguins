@@ -3,7 +3,7 @@
  * `audio/sounds/board.js`.
  */
 
-import { noise, tone, whoosh } from '../steps.js';
+import { noise, tone, whoosh } from 'pips-engine/audio/steps.js';
 
 export default {
   // A soft, dull "poff" with the small crunches of new snow being pressed. No note: snow is quiet.

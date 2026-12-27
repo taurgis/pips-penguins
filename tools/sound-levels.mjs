@@ -1,7 +1,7 @@
 /**
- * How loud the game sounds, measured on its own mix in Chromium: `buildGraph`,
- * `MusicEngine`, `playEffect` and `playPipPlan` rendered with an
- * `OfflineAudioContext` at the default volumes.
+ * How loud the game sounds, measured on its own mix in Chromium: the engine's `buildGraph`,
+ * `MusicEngine`, `playEffect` and `playPipPlan`, with this game's themes and effects,
+ * rendered with an `OfflineAudioContext` at the default volumes.
  *
  * Run: node tools/sound-levels.mjs   (ends with status 1 when a target is missed)
  *
@@ -24,6 +24,9 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ENGINE = join(ROOT, 'node_modules', 'pips-engine', 'src');
+/** The page finds `pips-engine/` there, as the build does. */
+const PAGE = '<!doctype html><title>meter</title><script type="importmap">{"imports":{"pips-engine/":"/pips-engine/"}}</script>';
 const RATE = 48000;
 const MUSIC_SECONDS = 24;
 const SEEDS = [1, 2, 3, 4];
@@ -42,16 +45,17 @@ const PIP_LINES = [
   { name: 'pip oops', text: 'Zo lukt het niet meer. Eén stap terug!', mood: 'oops', target: -29 },
 ];
 
-/** Serves the sources, so that the page can import the game's own modules. */
+/** Serves the sources of the game and of the engine, so that the page can import them. */
 async function serve() {
   const server = createServer(async (request, response) => {
-    const path = normalize(join(ROOT, request.url.split('?')[0]));
-    if (request.url === '/') {
+    const url = request.url.split('?')[0];
+    const path = url.startsWith('/pips-engine/') ? normalize(join(ENGINE, url.slice('/pips-engine/'.length))) : normalize(join(ROOT, url));
+    if (url === '/') {
       response.setHeader('content-type', 'text/html');
-      return response.end('<!doctype html><title>meter</title>');
+      return response.end(PAGE);
     }
     try {
-      if (!path.startsWith(join(ROOT, 'src') + sep)) throw new Error('outside src');
+      if (![join(ROOT, 'src'), ENGINE].some((folder) => path.startsWith(folder + sep))) throw new Error('outside the sources');
       const body = await readFile(path);
       response.setHeader('content-type', 'text/javascript');
       return response.end(body);
@@ -66,9 +70,11 @@ async function serve() {
 
 /** Runs in the page: one take on the real graph, as base64 of interleaved floats. */
 async function renderTake({ rate, seconds, theme, seed, music, effect, detail, pip }) {
-  const [mixer, effects, engine, sequencer, themes, theory, voice] = await Promise.all([
-    'mixer', 'effects', 'music/engine', 'music/sequencer', 'music/themes', 'music/theory', 'pip-voice',
-  ].map((name) => import(`/src/audio/${name}.js`)));
+  const [mixer, player, engine, sequencer, theory, voice] = await Promise.all([
+    'mixer', 'effects', 'music/engine', 'music/sequencer', 'music/theory', 'pip-voice',
+  ].map((name) => import(`pips-engine/audio/${name}.js`)));
+  const effects = await import('/src/audio/effects.js');
+  const themes = await import('/src/audio/music/themes.js');
   const { DEFAULT_VOLUMES } = await import('/src/shared/settings.js');
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
   const graph = mixer.buildGraph(ctx);
@@ -79,7 +85,7 @@ async function renderTake({ rate, seconds, theme, seed, music, effect, detail, p
   graph.sfx.gain.value = gains.sfx;
   graph.musicFilter.frequency.value = mixer.MUSIC_CUTOFF_HZ;
   if (music) {
-    const band = new engine.MusicEngine(ctx, graph, { seed });
+    const band = new engine.MusicEngine(ctx, graph, { themes: themes.THEMES, seed });
     band.setTheme(theme);
     band.prepare(theme); // the built instruments, as after the first seconds of play
     const clock = sequencer.createSequencer(0);
@@ -92,7 +98,7 @@ async function renderTake({ rate, seconds, theme, seed, music, effect, detail, p
   }
   if (effect) {
     const rng = theory.mulberry32(theory.hashSeed(seed, 'sfx'));
-    effects.playEffect(ctx, graph.sfx, effects.effectPlan(effect, current, rng, detail), 0.1);
+    player.playEffect(ctx, graph.sfx, effects.effectPlan(effect, current, rng, detail), 0.1);
   }
   if (pip) voice.playPipPlan(ctx, graph.sfx, voice.planPipLine(pip.text, pip.mood), 0.1);
   const buffer = await ctx.startRendering();

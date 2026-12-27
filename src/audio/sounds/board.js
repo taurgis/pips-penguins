@@ -1,7 +1,7 @@
 /**
  * @file What the board does: penguins, the floe and the sea. The form of a sound:
  *
- * - `plan(k, rng, detail)`: the steps (`audio/steps.js`); `k(index, octave)` is a note in the key.
+ * - `plan(k, rng, detail)`: the steps (pips-engine's `audio/steps.js`); `k(index, octave)` is a note in the key.
  * - `trim`: a factor on the levels of the plan, set so that it lands on `target`.
  * - `target`: how loud its punch is in the mix, in LUFS (`tools/sound-levels.mjs`).
  * - `limits`: longest audible time in seconds, and the range of the dry peak on the effects bus.
@@ -11,8 +11,8 @@
  * - `telling`: it says what happened, so Pip does not talk through it.
  * - `lead`: seconds that it starts after the call.
  */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, glide, whoosh, tone, bubble, bubbles } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, glide, whoosh, tone, bubble, bubbles } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 const around = (rng, value, spread = 0.1) => value * (1 - spread + rng() * spread * 2);

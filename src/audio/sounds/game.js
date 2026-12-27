@@ -1,6 +1,6 @@
 /** @file The moments around the board: solved, the colony, a treasure, and the buttons. */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, whoosh, pop, bubbles } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, whoosh, pop, bubbles } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 

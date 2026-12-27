@@ -56,7 +56,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `input/SwipeInput.js` | `createSwipeInput(canvas, handlers)` → `SwipeInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
-| `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
+| `audio/index.js`, pips-engine `audio/read-aloud.js` | `createAudio()` (pips-engine's `createSound` with this game's music and effects) → `Audio`, `createReader(...)` → `Reader` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Starfish |
 
 ### Who is who
@@ -242,7 +242,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 **No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once (`Engine.warm`, `Board.rehearse`): the first drawing of each kind of mesh and the shader programs of the shadows are what made the first level of the earlier games stutter. What Next will open is made ahead while the level before it is played and while its card is up (`Board.ahead`): **that one level only**. The scenery of every place seen is kept.
 
-**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme, made a note at a time; the reverb in small steps after the first tap. How the notes sound (bodies, three tones for each seat, the playing rules of `express.js`, the room and the mix) is in `research/sound.md`.
+**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme, made a note at a time; the reverb in small steps after the first tap. How the notes sound (bodies, three tones for each seat, the playing rules of pips-engine's `audio/music/express.js`, the room and the mix) is in `research/sound.md`.
 
 **Fingers.** The nearest spot within 0.62 of a step counts. Home and the buttons at the bottom are at least 52 px, nothing under 44.
 
@@ -257,7 +257,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 | `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The browser tests are shared out over eight runners |
 | `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
 | `src/app/` | All of it. `game.js` follows this game's rules |
-| `src/audio/` | The engine as it is; other tunes, themes and effects |
+| `src/audio/` | The engine as it is; other tunes, themes and effects. Since 2026-12-27 the engine is pips-engine's (`audio/`), and only the tunes, themes and effects are here |
 | `src/render/pip/` | As it is, without the diving helmet: scarf only. Since then replaced by the fox on four legs of Pip's Burrow, and since 2026-12-26 taken from pips-engine, as are `render/engine/geo.js` and `materials.js` |
 | `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas, passers-by; the tide pool as an example for the colony |
 | `src/render/scene/`, `src/render/figures/` (`createParts`, `rig.js`), `src/render/places/{kit,shapes,anchors}.js`, `src/render/animals/` | The method. An animal is one skinned mesh whose pose follows from the time: guests are made the same way. Its `penguin.js` is a good start |
@@ -284,7 +284,7 @@ The first sketch of this game's own look was in `reference/prototype/` until the
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
 - **Buttons in Safari before 26** do not stretch what is in them, and centred grids inside a button can shrink to nothing. Look at every button with a picture in WebKit.
 - **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used. Without a voice the switch says something else.
-- **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` as it is.
+- **Sound on iOS.** The context can be interrupted or hang. pips-engine's `audio/sound.js` handles both; a fault there is fixed in the engine.
 - **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
 - **Ink line.** A shape with an ink line has to come out of `merge()` of pips-engine (`render/engine/geo.js` passes it on), which adds `inkNormal`, and may not be turned afterwards. The ink of figures keeps what starts above 0 from going under it; a penguin on its belly and one in the water have to, so `render/figures/penguins.js` stores its shapes far under and lets the bones put them back.
 - **A floe that leans takes everybody on it along.** Positions on the floe are in its own coordinates. Who dives or is lifted by a finger is in those of the world. Change over without a jump.
