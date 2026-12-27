@@ -21,6 +21,7 @@ export function fakeEngine({ width = 375, height = 667, preset = 'balanced' } = 
     nextLevel() {},
     setBackground() {},
     warm() {},
+    compile: () => Promise.resolve(),
     resize() {},
     render() {},
     dispose() {},

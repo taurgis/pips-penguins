@@ -145,6 +145,8 @@ export function createBoard(engine, { random } = {}) {
     engine.setBackground(where.sea.deep);
     fit.frame(now.stage.plan);
     compose();
+    // Also for what shows only later, or a program is made in mid-play and the picture stands still.
+    safely('compile', () => engine.compile());
     stir(0.3);
   }
 
