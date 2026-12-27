@@ -137,9 +137,8 @@
 
 /** @typedef {'high'|'balanced'|'saver'} QualityPreset */
 
-/** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality, pace })`. `pace` asks
- *  pips-engine for steady moving pictures, and `beat` is the ms between two of them (0: every
- *  frame), which the loop holds to. `nextLevel` is the one
+/** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `beat` is the ms between
+ *  two moving pictures (0: every frame), which the loop holds to. `nextLevel` is the one
  *  moment at which automatic quality may go up. `render(false)` is a picture at the resting rate.
  *  `warm(part)` draws one mesh into a single pixel, so that the first real picture finds it ready.
  *  `compile()` makes the programs of all that hangs in the scene, also what is hidden. */
