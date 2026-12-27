@@ -8,7 +8,6 @@ import { createSession } from '../core/session.js';
 import { createSwipeInput } from '../input/SwipeInput.js';
 import { placeFor } from '../render/places/index.js';
 import { createEngine } from '../render/engine/Engine.js';
-import { steadyTrial } from './trial.js';
 import { createBoard } from '../render/scene/BoardScene.js';
 import { nextLevel } from '../shared/campaign.js';
 import { createGame } from './game.js';
@@ -32,7 +31,7 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
    *   stops: ReturnType<typeof createBoardStops> } | null} */
   let stage = null;
 
-  const openEngine = () => (engine ??= createEngine(canvas, { pace: steadyTrial ? 'steady' : undefined }));
+  const openEngine = () => (engine ??= createEngine(canvas, {}));
 
   /** The board, and what cannot be without it. */
   function build() {

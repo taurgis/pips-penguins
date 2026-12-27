@@ -12,10 +12,13 @@ import { GRADE } from './tone.js';
 export { describeDevice, rest } from 'pips-engine/look/Engine.js';
 
 /**
+ * With `pace` a device that cannot keep the pace of its screen draws a steady 30
+ * at full sharpness, and only then gets softer (pips-engine `look/steady.js`).
+ *
  * @param {HTMLCanvasElement} canvas
- * @param {{ quality?: import('../../contracts.js').QualityPreset, pace?: 'auto'|'steady' }} [options]
+ * @param {{ quality?: import('../../contracts.js').QualityPreset }} [options]
  * @returns {import('../../contracts.js').Engine & { nextLevel(): void }}
  */
-export function createEngine(canvas, { quality, pace } = {}) {
-  return engine(canvas, { quality, pace, tone: GRADE, board: BOARD, ink: { actor: actorInk, scene: sceneInk } });
+export function createEngine(canvas, { quality } = {}) {
+  return engine(canvas, { quality, pace: 'auto', tone: GRADE, board: BOARD, ink: { actor: actorInk, scene: sceneInk } });
 }

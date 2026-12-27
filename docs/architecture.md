@@ -184,8 +184,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types, with contracts/screens.js
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, touch, level-stage, place-ahead, guard, state, menus, loop, warm-up,
-                        trial (`?rustig`: a steady 30, to try on a real tablet; not yet for everyone)
+src/app/                game, touch, level-stage, place-ahead, guard, state, menus, loop, warm-up
 src/core/               board, rows, tip, slide, rules, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs: campaign, guests, floe, lane
@@ -240,7 +239,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 - **Snow, mist and light bands** are painted on the sea and behind the floe. The camera of the board looks down so steeply that no sky is in view. No layer of flakes over the whole screen.
 - **One guest acts at a time** in the colony; the others go about their day, on a full island half of them in each picture.
 
-**Quality "Auto"** as in Starfish: starts at Balanced on phones and tablets, steps down when two windows of 3 seconds stay under 26 frames a second, climbs only at a level load.
+**Quality "Auto"** starts at Balanced on phones and tablets. A device that cannot keep the pace of its screen first gets 30 even pictures a second at full sharpness, then ×0.89, ×0.79 and ×0.63 of the pixels, and only then Battery saver (pips-engine `look/steady.js`, asked for with `pace: 'auto'`; the loop holds to `engine.beat`). A screen of 120 Hz is drawn at 60. It climbs only at a level load.
 
 **No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once (`Engine.warm`, `Board.rehearse`): the first drawing of each kind of mesh and the shader programs of the shadows are what made the first level of the earlier games stutter. As a level is loaded, the programs of all that hangs on the board are made, also of what shows only later (`Engine.compile`), so that none is made while it is played (`tests/e2e/programs.e2e.mjs`). What Next will open is made ahead while the level before it is played and while its card is up (`Board.ahead`): **that one level only**. The scenery of every place seen is kept.
 
