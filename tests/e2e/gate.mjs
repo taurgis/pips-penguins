@@ -1,5 +1,5 @@
 /** The sum that stands between a child and the grown-ups corner, answered in a browser. */
-import { challengeWords } from '../../src/ui/base/parental-gate.js';
+import { challengeWords } from 'pips-engine/ui/base/parental-gate.js';
 import { key } from './game.mjs';
 
 /** Every sum the gate can ask. */
