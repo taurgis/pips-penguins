@@ -254,7 +254,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 | From Starfish | Use |
 | --- | --- |
-| `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The browser tests are shared out over three runners |
+| `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The browser tests are shared out over eight runners |
 | `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
 | `src/app/` | All of it. `game.js` follows this game's rules |
 | `src/audio/` | The engine as it is; other tunes, themes and effects |
@@ -294,4 +294,5 @@ The first sketch of this game's own look was in `reference/prototype/` until the
 - **A swipe from the edge** of an iPhone is the browser's own "back". Keep the floe at least 16 px from the sides.
 - **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
+- **The browser test takes long.** The workflow shares its files out over eight runners, one file at a time on each. With files side by side a long run missed its time limit: browsers slow each other. One share of it: `node --import ./tests/helpers/register.mjs --test --test-concurrency=1 --test-shard=1/8 tests/e2e/*.e2e.mjs`, after `npm run build`.
 - **Words taken from another game.** A test looks for names of Starfish that were left over. It may not forbid words that this game uses itself: penguin, ice, fish, wave.
