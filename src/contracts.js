@@ -319,7 +319,10 @@
 /** @typedef {{ onDown(x: number, y: number): boolean | void, onMove(x: number, y: number): void,
  *              onUp(x: number, y: number, moved: boolean): void, onCancel(): void,
  *              stops(): ScreenPoint[], onWalk(): void, onBack(): void }} SwipeHandlers */
-/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} SwipeInput */
+/** `tap`: a press on a button over the floe (`app/board-stops.js`), as a tap of a finger there.
+ *  `look`: the ring on the place of the button that has the focus, null to take it away. */
+/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void,
+ *              tap(stop: ScreenPoint): void, look(stop: ScreenPoint|null): void }} SwipeInput */
 
 /** The start screen's Pip and the colony, in one canvas (`render/stage/StageView.js`).
  *  `showPip`: Pip on his floe in the light of `place`, with up to three guests. `showColony`: the
