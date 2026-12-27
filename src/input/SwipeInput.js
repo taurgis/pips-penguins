@@ -3,7 +3,8 @@
  * `SwipeHandlers`). A second finger changes nothing, unless the first came down on nothing, as a hand
  * that rests on the sea does: then the second one plays. The arrows move a ring to the next spot that
  * way. Enter picks there, and then an arrow swaps with the neighbour it points at; Enter once more,
- * or Escape, puts down what was picked.
+ * or Escape, puts down what was picked. The buttons over the board (app/board-stops.js) tap through
+ * the same calls, and the arrows go on from the one that has the focus.
  */
 
 import './input.css';
@@ -181,15 +182,20 @@ export function createSwipeInput(canvas, handlers) {
 
   function onKey(event) {
     // Buttons and fields keep their own keys. Only an arrow also counts on a button of the play
-    // screen, where Tab leaves the focus: it takes the focus back to the board.
+    // screen or over the board, where Tab leaves the focus: it takes the focus back to the board.
+    // Over the board Escape counts too.
     const free = event.target === canvas.ownerDocument.body || event.target === canvas;
-    const left = event.key in ARROWS && !(event.altKey || event.ctrlKey || event.metaKey) ? playButton(event.target) : null;
-    if (!enabled || event.defaultPrevented || !(free || left)) return;
+    const over = event.target?.matches?.('.board-button') ? event.target : null;
+    const left = event.key in ARROWS && !(event.altKey || event.ctrlKey || event.metaKey) ? over ?? playButton(event.target) : null;
+    if (!enabled || event.defaultPrevented || !(free || left || (over && event.key === 'Escape'))) return;
     const stops = handlers.stops();
     const marked = !mark.hidden && ring && stops.length ? nearest(stops, ring) : null;
     if (event.key in ARROWS && stops.length) {
+      // Leaving a button over the board takes its ring away; the arrow goes on from there.
+      const shown = !mark.hidden;
       // So that Enter goes to the ring and not to the button.
       left?.blur();
+      if (over && shown) mark.hidden = false;
       arrow(stops, ARROWS[event.key]);
     } else if ((event.key === 'Enter' || event.key === ' ') && marked) {
       armed = !armed;
@@ -214,6 +220,20 @@ export function createSwipeInput(canvas, handlers) {
   }
 
   return {
+    /** @param {ScreenPoint} stop */
+    tap(stop) {
+      if (!enabled || (finger && !finger.idle)) return;
+      armed = false;
+      ring = { x: stop.x, y: stop.y };
+      mark.hidden = true;
+      handlers.onDown(stop.x, stop.y);
+      handlers.onUp(stop.x, stop.y, false);
+    },
+    /** @param {ScreenPoint|null} stop */
+    look(stop) {
+      if (!stop) mark.hidden = true;
+      else if (enabled && (!finger || finger.idle)) place({ x: stop.x, y: stop.y });
+    },
     setEnabled(next) {
       enabled = next;
       if (next) return;

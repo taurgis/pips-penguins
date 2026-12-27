@@ -54,6 +54,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/stage/colony.js` | `createColonyScene()`: Pip's island, or one guest climbing on to it, shown with `StageView.showColony({ guests, treasures, arriving }, sound)`. `colony-layout.js` places everybody, as plain numbers |
 | `ui/home/colony.js`, `ui/play/part-end.js` | The screen of the island; the cards of a finished part and of a treasure |
 | `input/SwipeInput.js` | `createSwipeInput(canvas, handlers)` → `SwipeInput` |
+| `app/board-stops.js` | `createBoardStops(deps)`: the buttons over the floe for switches and screen readers (pips-engine `ui/board-buttons`), their texts in `ui/play/board-names.js`. A press is `SwipeInput.tap` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
 | `audio/index.js`, pips-engine `audio/read-aloud.js` | `createAudio()` (pips-engine's `createSound` with this game's music and effects) → `Audio`, `createReader(...)` → `Reader` |

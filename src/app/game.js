@@ -68,6 +68,8 @@ export function createGame({
   let done = false;
   /** A turn whose picture is still running. */
   let turning = null;
+  /** The last turn, for the buttons over the floe. */
+  let told = null;
   /** Counts up at every change of level, so that what was on its way knows that it is over. */
   let run = 0;
 
@@ -166,6 +168,7 @@ export function createGame({
     const mine = { turn: next, seenBefore: seen.has(key) };
     seen.add(key);
     turning = mine;
+    told = next;
     kept.note(play);
     guard(() => board.help(null));
     guard(() => board.hand(null));
@@ -368,6 +371,9 @@ export function createGame({
     get running() { return Boolean(play) && !done; },
     /** Something still moves. */
     get busy() { return Boolean(turning); },
+    /** An open level, not yet solved, and the penguin that waits for its neighbour. */
+    get open() { return play && !done ? { session: play.session, level, picked: touch.picked } : null; },
+    get told() { return told; },
     get levelId() { return level?.id ?? null; },
     relayout() {
       if (level) fit();

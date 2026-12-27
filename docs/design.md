@@ -96,6 +96,7 @@ The rules know all ten from the first version. The board, the sounds, the words 
 - **Tap, tap:** a tap picks a penguin, which spreads its flippers, a tap on a spot beside it swaps. A tap on another one picks that one instead. A tap beside the floe lets go.
 - A tap counts for the nearest spot within reach. The child never has to aim.
 - **A finger is answered at once.** If something still moves, everything is where it belongs in that same frame, and the tap counts.
+- **Keys, switches and screen readers.** The keyboard walks over the floe with the arrows, Enter picks and an arrow swaps. A real, named button that nobody sees lies over every spot of the floe, and over Pip where he can walk. A press is a tap there: a penguin, then the spot beside. A button says where it is and what is there, and after a press it says who dived, how the floe lies and how many are left. A finger never meets the buttons.
 - One finger plays. A palm or a second finger changes nothing, and a hand that rests on the sea does not keep the next finger from playing. When the system takes the finger away, the penguin goes back.
 
 | Something that cannot be done | What happens |
