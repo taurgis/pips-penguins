@@ -10,6 +10,7 @@ import { createSwim, stageOf } from '../swim/index.js';
 import { createWater } from '../water/index.js';
 import { createCast } from './cast.js';
 import { createEffects } from './effects.js';
+import { createFinale } from './finale.js';
 import { createFingers } from './fingers.js';
 import { createFit } from './fit.js';
 import { createFrame } from './frame.js';
@@ -81,6 +82,7 @@ export function createBoard(engine, { random } = {}) {
   const things = createThings(raft, guard);
   raft.add(tumbles.object);
   root.add(water.object, raft, effects.object);
+  const finale = createFinale(now, root, engine);
   const hold = createHold();
   const fingers = createFingers();
   const help = createHelp();
@@ -99,6 +101,7 @@ export function createBoard(engine, { random } = {}) {
 
   /** Forget everything that lies over the picture. */
   function clear() {
+    finale.clear();
     endTurn();
     arrived.done();
     rested.done();
@@ -169,8 +172,7 @@ export function createBoard(engine, { random } = {}) {
     fit.wide(now.calm);
     now.swim.giveWay(now.clock);
     host.mood('cheer');
-    const [half, deep] = now.stage.plan.half;
-    safely('effects', () => effects.confetti(half, deep));
+    safely('effects', finale.party);
     stir(3.5);
   }
 
@@ -210,22 +212,25 @@ export function createBoard(engine, { random } = {}) {
   function update(dt) {
     const { calm } = now;
     moves.work();
-    now.clock = Math.min(now.clock + dt, moves.until);
+    const step = finale.step(dt);
+    now.clock = Math.min(now.clock + step, moves.until);
     stirring = Math.max(0, stirring - dt);
     now.gaze = Math.max(0, now.gaze - dt);
     fit.check();
     fit.update(dt);
     water.update(dt, calm);
+    finale.update(dt);
     if (!now.level) return;
     glide.update(dt);
     sink();
-    hold.update(now.stage, now.state, dt, calm);
+    hold.update(now.stage, now.state, step, calm);
     fingers.update(dt);
     if (now.turning) {
-      safely('turning', () => now.turning.update(dt, now.clock));
+      safely('turning', () => now.turning.update(step, now.clock));
       if (guard.broken('turning')) endTurn();
       else if (now.turning.done) endTurn(false);
     }
+    if (!now.turning) finale.ease();
     if (arrived.open && !glide.busy) arrived.done();
     if (rested.open) {
       resting -= dt;
@@ -260,8 +265,16 @@ export function createBoard(engine, { random } = {}) {
       show(state);
     },
     /** @param {Turn} turn @param {OnCue} [onCue] */
-    play: (turn, onCue) => play(turn, onCue),
+    play(turn, onCue) {
+      finale.played(turn);
+      return play(turn, onCue);
+    },
     finish,
+    hurry() {
+      finale.hurry();
+      stir(0.6);
+    },
+    get hurrying() { return finale.hurrying; },
     /** @param {number|null} spot */
     pick(spot) {
       fingers.pick(spot);
@@ -334,6 +347,7 @@ export function createBoard(engine, { random } = {}) {
       now.calm = calm;
       host.setCalm(calm);
       effects.setCalm(calm);
+      if (calm) finale.clear();
       stir(0.2);
     },
     /** @param {QualityPreset} next */
@@ -361,7 +375,7 @@ export function createBoard(engine, { random } = {}) {
     update,
     get lively() {
       return stirring > 0 || now.turning !== null || partying || rested.open || glide.busy || hold.busy || fingers.busy
-        || effects.busy || tumbles.busy || host.busy || fit.moving || water.busy || Boolean(cast.marks?.moving);
+        || effects.busy || finale.active || tumbles.busy || host.busy || fit.moving || water.busy || Boolean(cast.marks?.moving);
     },
     get calm() { return now.calm; },
     stir,
@@ -372,6 +386,7 @@ export function createBoard(engine, { random } = {}) {
       host.dispose();
       scenery.dispose();
       effects.dispose();
+      finale.dispose();
       tumbles.dispose();
       water.dispose();
       engine.scene.remove(root);

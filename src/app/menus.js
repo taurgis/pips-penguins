@@ -33,6 +33,7 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {(levelId: number) => void} deps.onPlay
  * @param {() => boolean} deps.playing a level is on the screen
+ * @param {(swap: () => void) => unknown} [deps.pass] goes over to the level with no hard cut
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onSettled the start screen is all there: heavy work may begin
  * @param {() => void} deps.onForget progress was reset or restored
@@ -42,7 +43,7 @@ const SCREENS = { createHome, createPrompts, createSettings };
  */
 export function createMenus({
   root, back, reader, install, levels, state, onPlay, playing, onUpdate, onSettled, onForget, sfx, createStage,
-  screens = SCREENS,
+  screens = SCREENS, pass = (swap) => swap(),
 }) {
   let updateReady = false;
   /** A crash that no grown-up has been asked about yet. */
@@ -109,8 +110,10 @@ export function createMenus({
       prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(levelId) })) });
       return;
     }
-    home.close();
-    onPlay(levelId);
+    pass(() => {
+      home.close();
+      onPlay(levelId);
+    });
   }
 
   const home = screens.createHome(root, {

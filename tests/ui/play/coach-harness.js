@@ -99,8 +99,8 @@ export function open(id, { known = {}, solved, levels = LEVELS } = {}) {
       if (!picked) tap({ spot: b });
       tap({ spot: picked ? b : a });
       await settled();
-      // the game looks whether it can still be won
-      wait(0.1);
+      // the game looks whether it can still be won; after the last swap the party goes before the card
+      wait(game.running ? 0.1 : 1.1);
     },
     press(key) {
       browser.window.dispatch('pointerdown', { pointerId: 2 });

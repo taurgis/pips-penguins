@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
-import { arrived, fromPenguin, key, PORTRAIT, serveGame, solved, swipeSwap } from './game.mjs';
+import { arrived, card, fromPenguin, key, PORTRAIT, serveGame, solved, swipeSwap } from './game.mjs';
 import { FIRST_TEN, journey } from './journey.mjs';
 
 const game = serveGame();
@@ -24,7 +24,7 @@ test('swipes as fast as a program makes them are never lost', { timeout: 300_000
       await swipeSwap(page, fromPenguin(session, move));
       session.play(move);
     }
-    await page.waitForSelector('.play-card:not([hidden])');
+    await card(page);
     assert.equal((await solved(page)).includes(level.id), true, `level ${level.id}`);
     if (level.id < FIRST_TEN.length) await page.click(key('next'));
   }

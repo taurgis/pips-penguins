@@ -10,7 +10,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
-import { arrived, key, PORTRAIT, serveGame, solve } from './game.mjs';
+import { arrived, card, key, PORTRAIT, serveGame, solve } from './game.mjs';
 
 const game = serveGame();
 
@@ -43,7 +43,7 @@ for (const id of [1, 12, 60, 150]) {
     assert.ok(await page.evaluate(() => window.__links) > 0, 'the programs of the level were counted');
     await page.evaluate(() => { window.__fresh = new Set(); });
     await solve(page, LEVELS[id - 1]);
-    await page.waitForSelector('.play-card:not([hidden])');
+    await card(page);
     // The party on the floe goes on behind the end card.
     await page.waitForTimeout(1500);
     assert.equal(await page.evaluate(() => window.__waited), 0, 'programs a picture waited for');

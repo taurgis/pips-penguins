@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
-import { arrived, deadEnd, fromPenguin, key, LANDSCAPE, serveGame, solved } from './game.mjs';
+import { arrived, card, deadEnd, fromPenguin, key, LANDSCAPE, serveGame, solved } from './game.mjs';
 import { FIRST_TEN } from './journey.mjs';
 
 const game = serveGame();
@@ -55,7 +55,7 @@ test('the first ten levels with a keyboard', { timeout: 300_000 }, async () => {
       await keySwap(page, level, fromPenguin(session, move));
       session.play(move);
     }
-    await page.waitForSelector('.play-card:not([hidden])');
+    await card(page);
     assert.equal((await solved(page)).includes(level.id), true, `level ${level.id}`);
     // The large button of the card has the focus.
     await page.keyboard.press('Enter');

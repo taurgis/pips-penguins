@@ -1,123 +1,10 @@
-/**
- * The game screen with the real rules, and a board, play screen, sound and
- * reader that only write down what they were asked.
- */
+/** The game screen with the real rules (game-screen.js): solving, help, buttons and leaving. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame } from '../../src/app/game.js';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { EXAMPLES } from '../../docs/reference/rules/levels.mjs';
-
-/** The ten levels these tests are about: later parts must not move them. */
-const FIRST_TEN = LEVELS.slice(0, 10);
-/** A level with Pip on a side, for the walking. Its number is free above the ten. */
-const WITH_PIP = EXAMPLES.find((level) => level.pip);
-
-/** Lets the promises of the pictures resolve. */
-const settled = () => new Promise((resolve) => { setImmediate(resolve); });
-
-/** An object that records every call; `answers` gives what a call returns. */
-function recorder(calls, name, answers = {}) {
-  return new Proxy({}, {
-    get: (_target, method) => (...args) => {
-      calls.push([`${name}.${String(method)}`, ...args]);
-      return answers[method]?.(...args);
-    },
-  });
-}
-
-/**
- * The floe here is ten pixels a spot. A finger touches what `point` says, and the
- * picture of a turn ends only when the test says so.
- */
-function setUp({ solved = [], levels = [...FIRST_TEN, WITH_PIP] } = {}) {
-  const calls = [];
-  let target = null;
-  let level = levels[0];
-  let finishPlay = () => {};
-  const at = (spot) => ({ x: (spot % level.rows[0].length) * 10, y: Math.floor(spot / level.rows[0].length) * 10 });
-  const board = recorder(calls, 'board', {
-    load: (next) => { level = next; },
-    at: () => target,
-    play: () => new Promise((resolve) => { finishPlay = () => resolve(undefined); }),
-    finish: () => finishPlay(),
-    screenOf: (what) => ('spot' in what ? at(what.spot) : { x: -10, y: 0 }),
-    walk: () => Promise.resolve(),
-    arrive: () => Promise.resolve(),
-    rest: () => Promise.resolve(),
-  });
-  let callbacks;
-  // As the play screen does: a tap on Pip goes to the coach, which asks the game for help.
-  const ui = recorder(calls, 'ui', { covers: () => null, askPip: () => callbacks.onHelp() });
-  const done = [...solved];
-  const game = createGame({
-    root: /** @type {any} */ ({}),
-    board: /** @type {any} */ (board),
-    audio: /** @type {any} */ (recorder(calls, 'audio')),
-    reader: /** @type {any} */ (recorder(calls, 'reader')),
-    levels,
-    placeFor: (name) => /** @type {any} */ ({ name }),
-    onSolved(levelId) {
-      const isNew = !done.includes(levelId);
-      if (isNew) done.push(levelId);
-      calls.push(['onSolved', levelId]);
-      return { isNew, earned: null };
-    },
-    solved: () => done,
-    restNow: () => null,
-    onMoreTime: () => {},
-    leftHanded: () => false,
-    known: () => 0,
-    onKnown: () => {},
-    onHome: () => calls.push(['onHome']),
-    onMap: () => calls.push(['onMap']),
-    createUi: (_root, given) => {
-      callbacks = given;
-      return /** @type {any} */ (ui);
-    },
-    insets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
-    prepareAhead: () => {},
-  });
-
-  const of = (name) => calls.filter(([what]) => what === name).map(([, ...args]) => args);
-  const tap = (what) => {
-    target = what;
-    game.down(0, 0);
-    game.up(0, 0, false);
-  };
-  /** A finger from one spot, so far along the way to the next one. */
-  const swipe = (from, to, k) => {
-    target = { spot: from };
-    const [a, b] = [at(from), at(to)];
-    game.down(0, 0);
-    game.move((b.x - a.x) * k, (b.y - a.y) * k);
-    game.up((b.x - a.x) * k, (b.y - a.y) * k, true);
-  };
-  /** The picture of a turn comes to rest. */
-  const rest = async () => {
-    finishPlay();
-    await settled();
-    game.update(0.02);
-  };
-  return {
-    game, calls, of, tap, swipe, rest,
-    /** A finger comes down on a spot. */
-    touch: (spot) => {
-      target = { spot };
-      game.down(0, 0);
-    },
-    callbacks: () => callbacks,
-    sounds: () => of('audio.sfx').map(([name]) => name),
-    state: () => of('ui.sync').at(-1)[0],
-  };
-}
-
-/** Two taps on the two spots of a swap. */
-function move(t, { a, b }) {
-  t.tap({ spot: a });
-  t.tap({ spot: b });
-}
+import { move, setUp, settled, WITH_PIP } from './game-screen.js';
 
 test('level 1 is solved by two taps', async () => {
   const t = setUp();
@@ -127,6 +14,9 @@ test('level 1 is solved by two taps', async () => {
   assert.equal(t.game.busy, true);
   await t.rest();
   assert.deepEqual(t.of('onSolved'), [[1]]);
+  assert.equal(t.of('ui.solved').length, 0, 'first the party');
+  assert.equal(t.game.busy, true);
+  t.game.update(1);
   assert.equal(t.of('ui.solved')[0][0].isNew, true);
   assert.equal(t.game.busy, false);
   assert.equal(t.game.running, false);
@@ -225,21 +115,6 @@ test('a second tap on the picked penguin puts them down; a cancelled finger lift
   t.game.down(0, 0);
   t.game.cancelFinger();
   assert.equal(t.of('board.play').length, 0);
-});
-
-test('a finger that lands while a turn still moves is answered at once', async () => {
-  const t = setUp({ solved: [1, 2] });
-  t.game.start(3);
-  const [first, second] = LEVELS[2].plan;
-  move(t, first);
-  assert.equal(t.game.busy, true);
-  const finished = t.of('board.finish').length;
-  move(t, second);
-  assert.equal(t.of('board.finish').length, finished + 1);
-  assert.equal(t.of('ui.turned').length, 1, 'what the turn brought is said at once');
-  assert.equal(t.of('board.play').length, 2);
-  await settled();
-  assert.equal(t.of('ui.turned').length, 1, 'and only once');
 });
 
 test('Step back and Again', async () => {
@@ -346,15 +221,6 @@ test('a winning move is never lost, also when the child leaves at once', async (
   assert.deepEqual(t.of('onSolved'), [[1]]);
   await settled();
   assert.deepEqual(t.of('ui.close').length, 1, 'the screen is gone');
-});
-
-test('a tap ends the party', async () => {
-  const t = setUp();
-  t.game.start(1);
-  move(t, LEVELS[0].plan[0]);
-  await t.rest();
-  assert.equal(t.callbacks().skip(), true);
-  assert.equal(t.callbacks().skip(), false);
 });
 
 test('help that only points leaves a picked penguin picked, help that swaps puts them down', () => {

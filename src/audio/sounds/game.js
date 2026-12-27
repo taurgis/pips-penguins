@@ -46,6 +46,14 @@ export const GAME_SOUNDS = {
       whoosh(0, 0.24, 2900, 900, 0.34),
     ],
   },
+  // A touch that has no sound of its own: one very quiet wooden tap, never more than ten a second.
+  tick: {
+    gap: 0.09, trim: 0.78, target: -33, limits: [0.25, 0.01, 0.2],
+    plan: (k, rng) => [
+      note('marimba', k(5), 0, 0.03, 0.14, rng),
+      noise(0, 0.012, 2400, 0.06),
+    ],
+  },
   // Any other button: one soft wooden note, on either of two bars.
   button: {
     trim: 1.07, target: -23, limits: [0.45, 0.07, 0.4],

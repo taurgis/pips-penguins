@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
 import {
-  arrived, key, LANDSCAPE, PORTRAIT, serveGame, shot, solve, solved, swipeSwap, tapSwap,
+  arrived, card, key, LANDSCAPE, PORTRAIT, serveGame, shot, solve, solved, swipeSwap, tapSwap,
 } from './game.mjs';
 
 const game = serveGame();
@@ -39,7 +39,7 @@ for (const [name, how] of WAYS) {
     await arrived(page, 3);
     await shot(page, 'level-3');
     await solve(page, LEVELS[2], how);
-    await page.waitForSelector('.play-card:not([hidden])');
+    await card(page);
     assert.deepEqual(await solved(page), [1, 2, 3]);
     assert.deepEqual(problems, []);
     await context.close();
@@ -53,7 +53,7 @@ test('a level fits a screen on its side', { timeout: 90_000 }, async () => {
   await arrived(page, 3);
   await shot(page, 'level-3-wide');
   await solve(page, LEVELS[2]);
-  await page.waitForSelector('.play-card:not([hidden])');
+  await card(page);
   await shot(page, 'solved-3-wide');
   assert.deepEqual(problems, []);
   await context.close();
