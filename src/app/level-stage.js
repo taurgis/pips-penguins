@@ -12,6 +12,7 @@ import { steadyTrial } from './trial.js';
 import { createBoard } from '../render/scene/BoardScene.js';
 import { nextLevel } from '../shared/campaign.js';
 import { createGame } from './game.js';
+import { createBoardStops } from './board-stops.js';
 import { applyToBoard } from './preferences.js';
 import { showStartupError } from './startup-error.js';
 import { createWarmUp } from './warm-up.js';
@@ -27,7 +28,8 @@ import { createWarmUp } from './warm-up.js';
  */
 export function createLevelStage({ canvas, levels, state, parts, game: given }) {
   let engine = null;
-  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createSwipeInput> } | null} */
+  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createSwipeInput>,
+   *   stops: ReturnType<typeof createBoardStops> } | null} */
   let stage = null;
 
   const openEngine = () => (engine ??= createEngine(canvas, { pace: steadyTrial ? 'steady' : undefined }));
@@ -55,7 +57,7 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
     input.setEnabled(false);
     applyToBoard(state().save, board);
     parts.board = board;
-    stage = { board, game, input };
+    stage = { board, game, input, stops: createBoardStops({ root: given.root, canvas, board, game, input }) };
     return stage;
   }
 
