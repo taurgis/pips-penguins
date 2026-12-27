@@ -6,7 +6,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | --- | --- | --- |
 | A level | `src/levels/part-NN.js`, ten in each | `npm run levels check`; look at it with `npm run levels show 37` and in the game. The rules are in [level-plan.md](level-plan.md) |
 | A new board for a level | `npm run levels find 37` | the same |
-| A text | the `messages*.js` beside the feature, all 16 languages | `tests/i18n/` refuses a missing key. Look at it at 320x568, upright, and at 667x375, on its side |
+| A text | the `messages*.js` beside the feature, all 16 languages | `tests/i18n/` refuses a missing key. Look at it at 320x568, upright, and at 1024x521, a tablet on its side |
 | Rules and help | `src/core/` | `tests/core/`, `npm run levels check` |
 | An idea | the files with its name (`docs/architecture.md` section 3), one line in each `index.js` | architecture.md section 3 says which form an idea has |
 | Swimming, diving and sliding | `src/shared/{floe,lane}.js`, `src/render/swim/` | `npm run clip`: nobody passes through anybody. Never weaken it |
