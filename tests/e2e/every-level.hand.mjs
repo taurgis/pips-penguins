@@ -2,7 +2,7 @@
  * Every live level, solved by swiping. It takes a while, so it is not part of
  * `npm run e2e`; start it by hand after `npm run build`:
  *
- *   node --import ./tests/helpers/register.mjs --test tests/e2e/every-level.hand.mjs
+ *   node --import pips-engine/testing/register.mjs --test tests/e2e/every-level.hand.mjs
  *
  * PIP_FROM and PIP_TO choose the levels, PIP_SIDE=1 takes a screen on its side.
  */

@@ -30,7 +30,7 @@ jobs:
       # One file at a time on each runner: browsers side by side slow each other,
       # and the long runs then missed their time limit.
       e2e-parts: '[1, 2, 3, 4, 5, 6, 7, 8]'
-      e2e: npm run build && node --import ./tests/helpers/register.mjs --test --test-concurrency=1 --test-shard=$PART/$PARTS tests/e2e/*.e2e.mjs
+      e2e: npm run build && node --import pips-engine/testing/register.mjs --test --test-concurrency=1 --test-shard=$PART/$PARTS tests/e2e/*.e2e.mjs
       # Nobody passes through anybody: measured for every level (npm run clip), in three parts side by side.
       clip-parts: '[1, 2, 3]'
       clip: npm run clip -- --shard=$PART/3

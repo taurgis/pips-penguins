@@ -28,7 +28,7 @@ npm ci
 npm run dev                             # the game, on this computer and the local network
 npm run verify                          # lint, types, dead code, tests, build, licences
 npm run e2e                             # the built game in a real browser
-node --import ./tests/helpers/register.mjs --test tests/e2e/every-level.hand.mjs   # every live level in a browser, after a build
+node --import pips-engine/testing/register.mjs --test tests/e2e/every-level.hand.mjs   # every live level in a browser, after a build
 npm run images                          # icons, launch pictures, the drawn name and the pictures of the game, from tools/brand/
 node docs/reference/rules/check.mjs     # the rules, the first ten levels and 400 drafts
 ```

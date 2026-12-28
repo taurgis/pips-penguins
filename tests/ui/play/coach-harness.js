@@ -6,7 +6,7 @@ import { createGame } from '../../../src/app/game.js';
 import { createSession } from '../../../src/core/session.js';
 import { setLocale } from '../../../src/i18n/index.js';
 import { LEVELS } from '../../../src/levels/part-01.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** Lets the promises of the pictures resolve. */
 const settled = () => new Promise((resolve) => { setImmediate(resolve); });
