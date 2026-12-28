@@ -13,6 +13,7 @@ import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { colonySign, mapSign, placeSign } from './art.js';
 import { guestsBeside, partsOf } from './progress.js';
+import { updateBanner } from 'pips-engine/ui/update/index.js';
 
 /**
  * @param {Object} deps
@@ -90,11 +91,6 @@ export function createStart({ callbacks, go, hasColony, stage: host, from }) {
   }, [icon('settings', 'home')]);
 
   const actions = [play, el('div', { class: 'home-places' }, Object.values(places))];
-  if (updateReady) {
-    actions.push(el('button', { class: 'btn btn--small home-update', 'data-key': 'update', onClick: () => callbacks.onUpdate() }, [
-      icon('restart', 'home'), el('span', { text: t('home.update') }),
-    ]));
-  }
 
   const stage = el('div', { class: 'home-stage' });
   // The whole screen, behind all the rest: what swims past has the room for it.
@@ -106,6 +102,7 @@ export function createStart({ callbacks, go, hasColony, stage: host, from }) {
     el('h1', { class: 'home-title', dir: 'ltr' }, [el('span', { class: 'brand-words', text: t('home.name') }), wordmark()]),
     stage,
     el('div', { class: 'home-actions' }, actions),
+    ...(updateReady ? [updateBanner({ onUpdate: () => callbacks.onUpdate() })] : []),
   ]);
 
   /** Pip in the canvas of the start screen: a tap on him or on a guest is answered. */
