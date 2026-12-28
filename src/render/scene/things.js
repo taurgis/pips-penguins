@@ -8,7 +8,7 @@ import { BOARD_IDEAS } from './ideas/index.js';
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 
-/** @param {any} root @param {ReturnType<typeof import('./guard.js').createGuard>} guard */
+/** @param {any} root @param {ReturnType<typeof import('pips-engine/world/guard.js').createGuard>} guard */
 export function createThings(root, { safely }) {
   /** @type {{ idea: import('./ideas/index.js').BoardIdea, prop: import('./ideas/index.js').Prop|null }[]} */
   let here = [];

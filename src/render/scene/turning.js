@@ -4,8 +4,8 @@
  * and splashes where somebody comes down, and what the ideas add.
  */
 
+import { createTimeline } from 'pips-engine/world/timeline.js';
 import { BOARD_IDEAS } from './ideas/index.js';
-import { createTimeline } from './timeline.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Cue} Cue */

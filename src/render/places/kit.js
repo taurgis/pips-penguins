@@ -27,7 +27,8 @@
 import {
   BufferAttribute, Group, Mesh, MeshStandardMaterial,
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { inSteps, freeScenery as free, lightScene } from 'pips-engine/world/place.js';
+import { glue } from 'pips-engine/world/shapes.js';
 import { readLevel } from '../../core/board.js';
 import { spotAt } from '../../shared/floe.js';
 import { createLane } from '../../shared/lane.js';
@@ -62,36 +63,12 @@ export const DRIFT = 0.25;
 
 const SHARED = new Set([plainMaterial, sceneryMaterial, tintedMaterial, actorInk, sceneInk, driftMaterial, glowMaterial, ...FOAM_MATERIALS]);
 
-/** Sets the lights of the scene to those of a place (engine/lights.js made them). */
-export function lightScene(scene, light) {
-  const sun = scene.children.find((child) => child.isDirectionalLight && child.userData.sky);
-  if (!sun) return;
-  sun.color.set(light.sun);
-  sun.position.set(...light.from);
-  sun.userData.sky.color.set(light.sky);
-  sun.userData.sky.groundColor.set(light.ground);
-}
-
 /** Ice is white as nothing else is: its colours are turned up, which the film
  *  curve of the game (engine/tone.js) would otherwise turn down to grey. */
 function bright(geometry, glow) {
   const colours = geometry.attributes.color.array;
   for (let i = 0; i < colours.length; i += 1) colours[i] *= glow;
   return geometry;
-}
-
-/** Glues shapes that have their ink directions already, or need none: much the
- *  quicker way (engine/geo.js, `merge`, works those out again for every point). */
-function join(parts) {
-  const list = parts.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()])));
-  if (list.some((g) => g.attributes.inkNormal)) {
-    for (const g of list) {
-      if (!g.attributes.inkNormal) g.setAttribute('inkNormal', new BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
-    }
-  }
-  const joined = mergeGeometries(list, false);
-  for (const part of list) part.dispose();
-  return joined;
 }
 
 /** A mesh that keeps its own colours and takes shadows, with its ink line. */
@@ -174,7 +151,7 @@ function floeOf(recipe, level, plan, n, d) {
   group.position.x = middle;
   const about = { from, to, middle };
   group.add(
-    solid(bright(join([merge(iceSlab(local, recipe.ice, KEEL)), ...marks(recipe.ice, level, about, d)]), recipe.ice.glow), 'ice'),
+    solid(bright(glue([merge(iceSlab(local, recipe.ice, KEEL)), ...marks(recipe.ice, level, about, d)]), recipe.ice.glow), 'ice'),
   );
   return { group, outline };
 }
@@ -209,7 +186,7 @@ function floaters(recipe, d) {
   const rnd = random(31);
   return (recipe.drift?.at ?? []).map(([, , size, tall], n) => {
     const [solids, shine] = apart(recipe.drift.shape(d, rnd, size, tall));
-    const geometry = join([merge(solids)]);
+    const geometry = glue([merge(solids)]);
     for (const part of [geometry, ...shine]) {
       const count = part.attributes.position.count;
       const drift = new Float32Array(count * 2);
@@ -232,7 +209,7 @@ function drifting(recipe, plan, made) {
     shine.push(...made[n].shine.map((part) => part.clone().translate(x, plan.water, z)));
     return made[n].solid.clone().translate(x, plan.water, z);
   });
-  const mesh = solid(join(parts), 'drift', { material: driftMaterial, ink: false });
+  const mesh = solid(glue(parts), 'drift', { material: driftMaterial, ink: false });
   // It moves in the shader, a little beyond where it was built.
   mesh.geometry.computeBoundingSphere();
   mesh.geometry.boundingSphere.radius += DRIFT * 2;
@@ -259,8 +236,6 @@ function frontOf(recipe, level, plan, preset, floating) {
 
 /** @returns {import('../../contracts.js').Place} */
 export function createPlace(recipe) {
-  /** Scenery being made, per quality: what is still to do and what came out. */
-  const jobs = new Map();
   /** What floats, per quality: made with the scenery and kept for every level. */
   const afloat = new Map();
   const floating = (preset) => {
@@ -269,38 +244,31 @@ export function createPlace(recipe) {
     return made;
   };
 
-  function jobFor(preset) {
-    let job = jobs.get(preset);
-    if (job) return job;
+  /** Scenery being made, per quality: what is still to do and what came out. */
+  const jobs = inSteps((preset) => {
     const d = DETAIL[preset];
     const parts = [];
-    job = { todo: [], shine: [] };
+    const job = { todo: [], shine: [] };
     job.todo.push(
       ...recipe.far.map((part, n) => () => {
         const [solids, shine] = apart(part(d, random(5 + n)).flat());
         parts.push(merge(solids));
         job.shine.push(...shine);
       }),
-      () => { job.far = parts.length ? bright(join(parts), recipe.ice.glow) : null; },
+      () => { job.far = parts.length ? bright(glue(parts), recipe.ice.glow) : null; },
       () => { floating(preset); },
     );
-    jobs.set(preset, job);
     return job;
-  }
+  });
 
   return {
     name: recipe.name,
     sea: recipe.sea,
     mist: recipe.mist,
     ice: recipe.ice,
-    *steps(preset) {
-      const job = jobFor(preset);
-      for (let left = job.todo.length; left > 0; left -= 1) yield () => job.todo.shift()?.();
-    },
+    steps: jobs.steps,
     build(preset) {
-      const job = jobFor(preset);
-      while (job.todo.length) job.todo.shift()();
-      jobs.delete(preset);
+      const job = jobs.finish(preset);
       const group = new Group();
       group.name = 'place';
       if (job.far) group.add(solid(job.far, 'far', { material: sceneryMaterial }));
@@ -312,22 +280,10 @@ export function createPlace(recipe) {
   };
 }
 
-/**
- * Frees everything that `build` or `front` made. The shared materials stay.
- * @param {any} object
- */
-export function freeScenery(object) {
-  if (!object) return;
-  const geometries = new Set();
-  const materials = new Set();
-  object.traverse((node) => {
-    if (node.geometry) geometries.add(node.geometry);
-    if (node.material && !SHARED.has(node.material)) materials.add(node.material);
-  });
-  for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) material.dispose();
-  object.removeFromParent();
-}
+/** Frees everything that `build` or `front` made. The shared materials stay. @param {any} object */
+export const freeScenery = (object) => free(object, SHARED);
+
+export { lightScene };
 
 /** A drifting floe: a small slab of the place's ice, lower than the one of the level. */
 export function smallFloe(ice, size, seed) {
