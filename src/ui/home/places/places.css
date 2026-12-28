@@ -1,0 +1,17 @@
+/* Made by `npm run map` of pips-engine; run it again instead of editing.
+ * The pictures of this game's places, for pips-engine/ui/walk/walk.css. */
+.walk-at--floe { --walk-shape: 1152 / 672; --walk-ground: #2c98d0; --walk-sky: #84d3ec; --walk-behind: #2b98d0; }
+.walk-at--floe::before { background-image: url('./floe.webp'); }
+.walk-at--slide { --walk-shape: 1152 / 727; --walk-ground: #4a93c6; --walk-sky: #a9dcf0; --walk-behind: #4a93c6; }
+.walk-at--slide::before { background-image: url('./slide.webp'); }
+.walk-at--crystal { --walk-shape: 1152 / 835; --walk-ground: #13286a; --walk-sky: #2f64a8; --walk-behind: #13286a; }
+.walk-at--crystal::before { background-image: url('./crystal.webp'); }
+.walk-at--bay { --walk-shape: 1152 / 824; --walk-ground: #17606e; --walk-sky: #66b5ae; --walk-behind: #17606e; }
+.walk-at--bay::before { background-image: url('./bay.webp'); }
+.walk-at--aurora { --walk-shape: 1152 / 687; --walk-ground: #0b1842; --walk-sky: #1d3562; --walk-behind: #0b1842; }
+.walk-at--aurora::before { background-image: url('./aurora.webp'); }
+.walk-at--storm { --walk-shape: 1152 / 709; --walk-ground: #3d5a74; --walk-sky: #7b98ac; --walk-behind: #3d5a74; }
+.walk-at--storm::before { background-image: url('./storm.webp'); }
+.walk-at--party { --walk-shape: 1152 / 681; --walk-ground: #5b4074; --walk-sky: #c97f88; --walk-behind: #5a3f74; }
+.walk-at--party::before { background-image: url('./party.webp'); }
+.walk-pip { background-image: url('./pip.webp'); }
