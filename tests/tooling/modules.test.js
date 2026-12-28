@@ -1,6 +1,6 @@
 /** Every module of docs/architecture.md section 2 exists and keeps its interface. */
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { moduleRules } from 'pips-engine/testing/code-rules.js';
+import { repo } from '../helpers/files.mjs';
 
 const MODULES = {
   'core/board.js': ['readLevel', 'crewOf', 'neighbours'],
@@ -42,16 +42,4 @@ const MODULES = {
   'i18n/index.js': ['t', 'setLocale', 'detectLocale', 'registerMessages', 'onLocale'],
 };
 
-for (const [path, names] of Object.entries(MODULES)) {
-  test(`${path} exports ${names.join(', ')}`, async () => {
-    const module = await import(`../../src/${path}`);
-    for (const name of names) assert.equal(typeof module[name], 'function', name);
-  });
-}
-
-test('the lists that others add a line to are lists', async () => {
-  for (const [path, name] of [['ui/play/ideas/index.js', 'IDEAS'], ['levels/index.js', 'LEVELS']]) {
-    const module = await import(`../../src/${path}`);
-    assert.ok(Array.isArray(module[name]), `${path} ${name}`);
-  }
-});
+moduleRules({ repo, modules: MODULES, lists: [['ui/play/ideas/index.js', 'IDEAS'], ['levels/index.js', 'LEVELS']] });
