@@ -20,7 +20,7 @@ const look = {
   coat: '#66748f',
   hood: { from: 0.71, colour: HEAD },
   belly: { half: 1.0, low: 0.06, high: 0.67 },
-  eye: { y: 0.875, phi: 0.56, r: 0.033, iris: '#c08457' },
+  eye: { y: 0.875, phi: 0.56, r: 0.033, iris: '#8f6248', soft: true },
   bill: { y: 0.83, long: 0.23, thick: 0.038, colour: '#444b5c', lower: '#ff8a26', droop: 0.022 },
   feet: { colour: '#4a4754', long: 0.12, wide: 0.08 },
   flipper: { colour: '#55627c', long: 0.34, wide: 0.066 },

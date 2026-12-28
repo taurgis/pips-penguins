@@ -19,7 +19,7 @@ const look = {
   neck: 0.66,
   coat: '#232c42',
   belly: { half: 1.08, low: 0.06, high: 0.6 },
-  eye: { y: 0.805, phi: 0.55, r: 0.047, iris: '#e8402e' },
+  eye: { y: 0.805, phi: 0.55, r: 0.047, iris: '#b04a38', soft: true },
   bill: { y: 0.73, long: 0.18, thick: 0.074, colour: '#d9712f', lower: '#b8561f', droop: 0.025 },
   feet: { colour: '#ff9d9c' },
   marks(surface, detail, fine) {

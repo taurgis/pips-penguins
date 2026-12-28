@@ -35,7 +35,7 @@ const SEAT_TWO = 0.8;
 /** Where he holds a floe he stands this far outwards of the middle of his small floe. */
 export const HOLD_OUT = 0.3;
 /** And this far in front of the floe he holds. */
-export const HOLD_FRONT = 0.68;
+export const HOLD_FRONT = 1.02;
 
 const sizeOf = (/** @type {Level} */ level) => [level.rows[0].length, level.rows.length];
 

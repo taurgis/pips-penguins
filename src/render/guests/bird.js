@@ -22,8 +22,9 @@ import { FLAT, surfaceOf } from './shapes.js';
  * @property {string} [front] the colour of the belly
  * @property {{ from: number, colour: string }} [hood] a head of another colour, from this height up
  * @property {{ half: number, low: number, high: number }} belly half its angle, and where it starts and ends
- * @property {{ y: number, phi: number, r: number, iris: string, ring?: string }} eye height, angle from the
- *   front, size and colour, and the colour of a ring round it
+ * @property {{ y: number, phi: number, r: number, iris: string, ring?: string, soft?: boolean }} eye height, angle from the
+ *   front, size and colour, and the colour of a ring round it; `soft` leaves only a
+ *   thin ring of the colour round a large pupil, so that it does not stare
  * @property {{ y: number, long: number, thick: number, colour: string, lower?: string, droop?: number }} bill its root and shape; `droop` bends its tip down
  * @property {{ colour: string, long?: number, wide?: number }} feet each of three toes
  * @property {{ colour?: string, long?: number, wide?: number }} [flipper] the coat's colour when left out
@@ -77,8 +78,9 @@ function eyes(look, j, detail) {
     }, colour);
     if (look.eye.ring) out.push(ball(r * 1.5, -r * 0.2, look.eye.ring));
     out.push(ball(r, 0, look.eye.iris));
-    out.push(ball(r * 0.66, r * 0.3, INK, 0, 0, detail.small));
-    out.push(ball(r * 0.25, r * 0.66, '#ffffff', r * 0.24, r * 0.34, detail.tiny));
+    const { soft } = look.eye;
+    out.push(ball(r * (soft ? 0.82 : 0.66), r * 0.3, INK, 0, 0, detail.small));
+    out.push(ball(r * (soft ? 0.32 : 0.25), r * 0.66, '#ffffff', r * 0.24, r * 0.34, detail.tiny));
   }
   return out;
 }
