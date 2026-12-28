@@ -1,7 +1,8 @@
 /** What the start screen and the map show (docs/plan.md, H1). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { guestsBeside, partsOf, stretches, waitingLevel } from '../../../src/ui/home/progress.js';
+import { stretches } from 'pips-engine/ui/walk/progress.js';
+import { guestsBeside, partsOf, waitingLevel } from '../../../src/ui/home/progress.js';
 import { levels, upTo } from './harness.js';
 
 test('a part is reached when something of it can be played, and finished when all is solved', () => {
