@@ -59,6 +59,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `app/board-stops.js` | `createBoardStops(deps)`: the buttons over the floe for switches and screen readers (pips-engine `ui/board-buttons`), their texts in `ui/play/board-names.js`. A press is `SwipeInput.tap` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
+| `ui/home/map.js` | `createMap` → the map. The way with its stops, the levels of a part, the way back and what is reached are those of all Pip games, from `pips-engine/ui/walk/` (`map.js`, `map.css`, `progress.js`); this file and `map.css` beside it give them this game's parts, drawings, words and colours |
 | `ui/home/places/` | The pictures of the map: each place without its sky, Pip, and `places.css`. Made by `npm run map -- <this checkout>` in pips-engine from `tools/map-scenes.js`; `walk.css` of pips-engine lays them on the walk. Make them again when a place or Pip changes. Loaded with the map, kept offline |
 | `audio/index.js`, pips-engine `audio/read-aloud.js` | `createAudio()` (pips-engine's `createSound` with this game's music and effects) → `Audio`, `createReader(...)` → `Reader` |
 | `platform/`, `app/state.js` | As in Starfish |
