@@ -65,8 +65,7 @@ export function createBoard(engine, { random } = {}) {
   let preset = engine.preset;
   let stirring = 0;
   let resting = 0;
-  /** The level is won, and the swimmers leap as soon as they are all up. */
-  let partying = false;
+  let partying = false; // the level is won: the swimmers leap as soon as they are all up
   const turned = createWaiting();
   const arrived = createWaiting();
   const rested = createWaiting();
@@ -363,6 +362,7 @@ export function createBoard(engine, { random } = {}) {
       preset = engine.preset;
       stir(0.3);
     },
+    setExtraClear(on) { engine.setExtraClear?.(on); scenery.setExtraClear(on); finale.setExtraClear(on); stir(0.3); },
     /** @param {import('../../contracts.js').Insets} insets */
     setInsets(insets) {
       fit.setInsets(insets);

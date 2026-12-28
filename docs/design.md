@@ -244,6 +244,7 @@ A play-time limit never stops a level. A break is only a nudge.
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
 - **The floe stands out.** Round it the sea and the scenery step back into a thin mist of the colour of the water, paler by day and darker in the grotto, the aurora and at the party. Every figure wears a line in its own hue, on every quality, and shade keeps its own colour.
+- **Extra clear,** a switch of a grown-up (settings, accessibility), off unless it is put on; on by itself where the device asks for more contrast. All of the sea steps back to its deepest colour, so that only the floes are white; the line round a figure and the cream edge get thicker; the scenery that drifts or lives beside the floes goes, and a win comes without stars. Nothing else changes.
 - **Hats differ in shape, colour and lightness:** a red bobble hat with white, a yellow party hat, big light blue earmuffs, a dark green top hat, a rainbow hat. Scarves have the colour of the hat. In grey and with colour blindness they still read, also lying on the belly: from light to dark it goes party hat, earmuffs, bobble hat, top hat.
 - **The hats are large** (1.35 times their first size, earmuffs less to the sides where the neighbour is), and the bobble hat, the top hat and the rainbow hat sit a little high and pushed back, so that no hat covers the eyes.
 - **Who is picked up stands in a double ring,** white in a dark one: white alone did not show on the ice.

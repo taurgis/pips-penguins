@@ -26,7 +26,7 @@ export function createHud(level, on) {
   // The hand lies on Step back when the coach points at it.
   const hand = el('span', { class: 'play-hand', 'aria-hidden': 'true' }, [icon('hand', 'play')]);
   hand.hidden = true;
-  const restart = button('restart', on.onRestart, 'play-again', [icon('restart', 'play'), word('restart')]);
+  const restart = button('restart', on.onRestart, 'play-again', [icon('again', 'play'), word('restart')]);
   const undo = button('undo', on.onUndo, 'play-undo', [icon('undo', 'play'), word('undo'), hand]);
   const help = button('help', on.onHelp, 'play-help', [pipFace({ className: 'play-face' }), word('help')]);
   const bar = el('div', { class: 'play-bar' }, [restart, undo, help]);

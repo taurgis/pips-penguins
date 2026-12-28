@@ -145,7 +145,7 @@
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   readonly beat: number, resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, setPlace?(place: any): void, warm(part: any): void, compile(): Promise<unknown>,
+ *   setBackground(color: number): void, setPlace?(place: any): void, setExtraClear?(on: boolean): void, warm(part: any): void, compile(): Promise<unknown>,
  *   render(lively?: boolean): void, dispose(): void }} Engine */
 
 /** How big the floe of a level is, in world units, and what lies around it. `half`: half of the
@@ -307,7 +307,8 @@
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   ahead(place: Place, level?: Level): Iterable<() => unknown>,
  *   rehearse(level: Level, state: State, place: Place): Iterable<() => unknown>,
- *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
+ *   setCalm(calm: boolean): void, setExtraClear(on: boolean): void, setQuality(preset: QualityPreset): void,
+ *   setInsets(insets: Insets): void,
  *   pipMood(mood: PipMood): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */
