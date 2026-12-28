@@ -14,7 +14,7 @@
 import {
   BufferAttribute, BufferGeometry, Mesh, MeshStandardMaterial,
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { glue } from 'pips-engine/world/shapes.js';
 import { sway } from '../water/clock.js';
 import { apart, createGlow } from './icebergs.js';
 import { createPlace, keepOut } from './kit.js';
@@ -167,17 +167,9 @@ export function stamp(shape, at) {
   return geometry;
 }
 
-/** Glues shapes into one. */
-function join(parts) {
-  const list = parts.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()])));
-  const joined = mergeGeometries(list, false);
-  for (const part of list) part.dispose();
-  return joined;
-}
-
 /** One thing of the same quality, ready to be copied to any level. Ice is turned up, as in the kit. */
 export function prepare(parts, glow) {
-  const geometry = join(parts);
+  const geometry = glue(parts);
   geometry.deleteAttribute('inkNormal');
   const colours = geometry.attributes.color.array;
   for (let i = 0; i < colours.length; i += 1) colours[i] *= glow;
@@ -220,7 +212,7 @@ export function afloat(things, shapes, plan, more) {
     return bob(geometry.translate(x, plan.water, z), thing.with ?? n);
   });
   for (const geometry of more?.(box) ?? []) parts.push(geometry);
-  const mesh = new Mesh(join(parts), stirMaterial);
+  const mesh = new Mesh(glue(parts), stirMaterial);
   mesh.name = 'drift';
   mesh.receiveShadow = true;
   // It moves in the shader, beyond where it was built.
@@ -275,7 +267,7 @@ export function addToIce(floe, parts, glow) {
     // No direction of its own for the ink line: it grows along the normal.
     part.setAttribute('inkNormal', new BufferAttribute(new Float32Array(part.attributes.position.count * 3), 3));
   }
-  const geometry = join([before.clone(), ...parts]);
+  const geometry = glue([before.clone(), ...parts]);
   ice.geometry = geometry;
   for (const child of ice.children) child.geometry = geometry;
   before.dispose();

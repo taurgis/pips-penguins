@@ -3,6 +3,7 @@
  * shader programs that draw them, so that no tap has to wait for them.
  */
 
+import { compiler, oneAStep } from 'pips-engine/world/prepare.js';
 import { act, allowed, start } from '../../core/rules.js';
 import { createSwim, stageOf, turnSteps } from '../swim/index.js';
 
@@ -14,31 +15,9 @@ import { createSwim, stageOf, turnSteps } from '../swim/index.js';
 const PROGRAMS = 12;
 
 /**
- * Make the shader programs of everything under `object`, one material a step.
- * @param {import('../../contracts.js').Engine} engine
- * @param {ReturnType<typeof import('./guard.js').createGuard>} guard
- */
-function compiler(engine, { safely }) {
-  return (/** @type {any} */ object) => {
-    const renderer = engine.renderer;
-    if (!renderer?.compile) return [];
-    const meshes = new Map();
-    object.traverse((node) => {
-      if (node.material && !meshes.has(node.material)) meshes.set(node.material, node);
-    });
-    return [...meshes.values()].map((mesh) => () => safely('compile', () => {
-      // Ask for its uniforms too: that waits for the program to be linked, here and not in a frame.
-      for (const material of renderer.compile(mesh, engine.camera, engine.scene)) {
-        /** @type {any} */ (renderer.properties.get(material)).currentProgram?.getUniforms();
-      }
-    }));
-  };
-}
-
-/**
  * Work out the first turn of the plan once, unseen: the very first planning of a visit would
  * otherwise be far slower than every later one.
- * @param {Level} level @param {ReturnType<typeof import('./guard.js').createGuard>} guard
+ * @param {Level} level @param {ReturnType<typeof import('pips-engine/world/guard.js').createGuard>} guard
  * @yields {() => unknown}
  */
 function* rehearsePlanning(level, { safely }) {
@@ -69,15 +48,8 @@ export function* prepareSteps({ engine, guard, host, scenery, cast, ideas, root 
   yield* cast.steps(level, preset, true);
   yield* ideas.steps(level, preset, compiler(engine, guard));
   yield* rehearsePlanning(level, guard);
-  /** @type {(() => void)[]|null} */
-  let programs = null;
   const compile = compiler(engine, guard);
-  for (let i = 0; i < PROGRAMS; i += 1) {
-    yield () => {
-      programs ??= [root, ...scenery.objects(place, preset)].flatMap(compile);
-      programs.shift()?.();
-    };
-  }
+  yield* oneAStep(PROGRAMS, () => [root, ...scenery.objects(place, preset)].flatMap(compile));
 }
 
 /**
