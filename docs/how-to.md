@@ -23,6 +23,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | Name, icons, launch images, pictures for the install window and the README | `tools/brand/`, then `npm run images` | look at every picture |
 
 After a change of a screen, the board or `app/`: `npm run verify`, `npm run e2e`, and pictures at 375x667 and 1024x768 that you look at.
+`npm run screens` opens the start screen, the map, the settings and a level and refuses small letters, small buttons and what axe finds; GitHub runs it too, also in WebKit (`npm run screens -- webkit`).
 
 `npm run e2e` plays some of the levels through the browser. After a change of the rules, the levels or the drawing, play all 200 (about an hour on a slow build machine):
 
