@@ -12,7 +12,7 @@ import { createBoard } from '../render/scene/BoardScene.js';
 import { nextLevel } from '../shared/campaign.js';
 import { createGame } from './game.js';
 import { createBoardStops } from './board-stops.js';
-import { applyToBoard } from './preferences.js';
+import { applyToBoard } from 'pips-engine/app/preferences.js';
 import { showStartupError } from './startup-error.js';
 import { createWarmUp } from './warm-up.js';
 

@@ -12,8 +12,8 @@ import { createAudio } from './audio/index.js';
 import { createReader } from 'pips-engine/audio/read-aloud.js';
 import { getLocale } from './i18n/index.js';
 import { LEVELS } from './levels/index.js';
-import { createBackNavigation } from './platform/back-navigation.js';
-import { createInstall } from './platform/install.js';
+import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
+import { createInstall } from 'pips-engine/platform/shell.js';
 import { registerPwa } from './platform/pwa.js';
 import { createStage } from './render/stage/StageView.js';
 import { onSystemContrast } from 'pips-engine/ui/base/contrast.js';
@@ -24,14 +24,14 @@ import { guardGhostTaps } from './ui/base/ghost-taps.js';
 import { countSlidTaps } from './ui/base/slid-taps.js';
 import { watchButtons } from './app/button-sound.js';
 import { createLevelStage } from './app/level-stage.js';
-import { createLoop } from './app/loop.js';
-import { onNewSize } from './app/on-new-size.js';
+import { createLoop } from 'pips-engine/app/loop.js';
+import { onNewSize } from 'pips-engine/app/on-new-size.js';
 import { createMenus } from './app/menus.js';
-import { createPlayTime } from './app/play-time.js';
+import { createPlayTime } from 'pips-engine/app/play-time.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
-import { attachTestHook } from './app/test-hook.js';
+import { attachTestHook } from 'pips-engine/app/test-hook.js';
 import { watchZoom } from './app/zoom.js';
 
 /** The warm-up waits for the figures of the start screen, but not longer than this. */
@@ -72,7 +72,7 @@ function boot() {
     state: () => state,
     game: {
       root, audio, reader, marks, pass,
-      restNow: () => playTime.levelDone(),
+      restNow: () => playTime.done(),
       onMoreTime: (granted) => menus.moreTime(granted),
       onHome: () => leaveGame(),
       onMap: () => leaveGame('map'),
