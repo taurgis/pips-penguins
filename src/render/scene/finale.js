@@ -2,8 +2,8 @@
  * @file Two things about time and winning. A turn that somebody waits for goes
  * by quicker (GF2), and a win bursts stars from where the last penguins dived,
  * then from where those before them did, one after another (GF1). None of either
- * in calm motion. The clock and the burst come from the engine
- * (pips-engine/feel/).
+ * in calm motion, and no stars in "Extra clear". The clock and the burst come
+ * from the engine (pips-engine/feel/).
  */
 
 import { createBurst } from 'pips-engine/feel/burst.js';
@@ -23,6 +23,7 @@ export function createFinale(now, parent, engine) {
   const rush = createHurry();
   /** Somebody waits, and the plan has not yet said how long the turn still is. */
   let asked = false;
+  let clear = false;
   /** The turn that was played last: the one that wins. */
   let last = /** @type {import('../../contracts.js').Turn|null} */ (null);
 
@@ -51,7 +52,7 @@ export function createFinale(now, parent, engine) {
     },
     party() {
       stars.clear();
-      if (now.calm || !now.stage) return;
+      if (now.calm || clear || !now.stage) return;
       // The row that won first, then what led up to it.
       const spots = [...last?.links ?? []].reverse().flatMap((link) => link.out.map((one) => one.spot));
       const places = spots.slice(0, PLACES).map((spot) => {
@@ -59,6 +60,11 @@ export function createFinale(now, parent, engine) {
         return /** @type {[number, number, number]} */ ([x, UP, z]);
       });
       stars.burst(places.length ? places : [[0, 0.8, 0]], { count: 16, size: 0.3, speed: 4, late: 0.14, long: 1.2 });
+    },
+    /** @param {boolean} on "Extra clear": a win without stars. */
+    setExtraClear(on) {
+      clear = on;
+      if (on) stars.clear();
     },
     /** Another picture: nothing flies and nothing hurries. */
     clear() {

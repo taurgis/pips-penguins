@@ -12,7 +12,8 @@ const NIGHT = '#141a3a';
 
 /**
  * The place of a level: ice is light, so the line round a figure is darker and thicker,
- * and the mist comes up outside the floes, the lane and Pip's seats.
+ * and the mist comes up outside the floes, the lane and Pip's seats. In "Extra clear" all
+ * of the sea steps back to its deepest colour: white floes on it.
  *
  * @param {import('../../contracts.js').Place} place
  * @param {import('../../contracts.js').FloePlan} plan
@@ -31,5 +32,6 @@ export function placeOf(place, plan) {
     box.maxZ = Math.max(box.maxZ, z + halfZ);
   }
   const around = [[box.minX, 0, box.minZ], [box.maxX, 0, box.minZ], [box.minX, 0, box.maxZ], [box.maxX, 0, box.maxZ]];
-  return { floor, mist: { color, strength, grey, around } };
+  // The floes wear no mist, so no corners: the sea steps back right up to the ice, and no square shows.
+  return { floor, mist: { color, strength, grey, around }, extraMist: { color: `#${new Color(place.sea.deep).getHexString()}`, around: [] } };
 }

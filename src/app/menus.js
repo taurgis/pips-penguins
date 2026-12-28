@@ -180,7 +180,7 @@ export function createMenus({
       leaveSettings();
       if (!playing()) home.refresh();
     },
-  });
+  }, { extraClear: true });
 
   return {
     moreTime,

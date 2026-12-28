@@ -60,6 +60,8 @@
 /* The drawing above the word: a child finds the button by its drawing. */
 .play-bar .btn { flex-direction: column; gap: 2px; padding: var(--space-1); font-family: var(--display); line-height: 1.1; }
 /* One long word ("Recommencer") makes its button wider, so that it stays inside. */
+/* Two arrows round and one arrow back: large enough to tell apart without the word. */
+.play-bar .play-icon { width: 34px; height: 34px; }
 .play-bar .play-again { flex: 0 1 88px; min-width: min-content; min-height: 64px; font-size: 14px; }
 .play-bar .play-undo { position: relative; flex: 0 1 112px; min-width: 76px; min-height: 72px; font-size: 15px; }
 .play-bar .play-help { flex: 0 1 96px; min-width: 72px; min-height: 80px; font-size: 15px; }

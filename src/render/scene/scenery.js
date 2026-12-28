@@ -12,6 +12,8 @@ import { planOf } from '../../shared/floe.js';
 /** @typedef {ReturnType<Place['front']>} Front */
 
 const FRONTS = 2;
+/** What stays of a level's floes in "Extra clear": nothing that drifts or lives beside them. */
+const KEPT = new Set(['floe', 'pip floe', 'foam']);
 
 /** @param {any} root what the place is added to */
 export function createScenery(root) {
@@ -24,6 +26,7 @@ export function createScenery(root) {
   let front = null;
   /** The floes made ahead. @type {{ level: Level, preset: string, front: Front }[]} */
   const fronts = [];
+  let clear = false;
 
   const keyOf = (/** @type {Place} */ place, /** @type {string} */ preset) => `${place.name}/${preset}`;
 
@@ -49,6 +52,12 @@ export function createScenery(root) {
   const made = (/** @type {Level} */ level, /** @type {string} */ preset) =>
     fronts.findIndex((one) => one.level === level && one.preset === preset);
 
+  /** Takes the loose and living things round the floes away, or puts them back. */
+  function thin() {
+    for (const child of front?.object.children ?? []) child.visible = !clear || KEPT.has(child.name);
+    for (const child of here?.object.children ?? []) if (child.name === 'glow') child.visible = !clear;
+  }
+
   function dropFront() {
     if (front) freeScenery(front.object);
     front = null;
@@ -56,6 +65,11 @@ export function createScenery(root) {
 
   return {
     get front() { return front; },
+    /** @param {boolean} on "Extra clear": fewer things round the floes. */
+    setExtraClear(on) {
+      clear = on;
+      thin();
+    },
     /** @param {Place} place @param {Level} level @param {QualityPreset} preset */
     load(place, level, preset) {
       const next = build(place, preset);
@@ -69,6 +83,7 @@ export function createScenery(root) {
       const at = made(level, preset);
       front = at < 0 ? place.front(level, planOf(level), preset) : fronts.splice(at, 1)[0].front;
       root.add(front.object);
+      thin();
       return front;
     },
     /**
