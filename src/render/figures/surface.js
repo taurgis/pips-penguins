@@ -41,10 +41,12 @@ export function body(sides, keep, colour) {
 /**
  * An oval on the front of the body: centred `turn` radians round from the front
  * at height `y`, `wide` radians and `high` to each side. It lies a hair above.
- * @param {{ turn?: number, y: number, wide: number, high: number, lift?: number }} where
+ * With a `slant` it leans: it drops that much in height for every radian away
+ * from the front, to the right when `turn` is positive and to the left when not.
+ * @param {{ turn?: number, y: number, wide: number, high: number, lift?: number, slant?: number }} where
  * @param {number[]} fine corners round about, and rings from the middle
  */
-export function bodyPatch({ turn = 0, y, wide, high, lift = 0.013 }, fine, colour) {
+export function bodyPatch({ turn = 0, y, wide, high, lift = 0.013, slant = 0 }, fine, colour) {
   const [corners, rings] = fine;
   const positions = [];
   const normals = [];
@@ -52,7 +54,7 @@ export function bodyPatch({ turn = 0, y, wide, high, lift = 0.013 }, fine, colou
   const push = (ring, k) => {
     const angle = (k / corners) * Math.PI * 2;
     const phi = turn + (Math.cos(angle) * wide * ring) / rings;
-    const h = y + (Math.sin(angle) * high * ring) / rings;
+    const h = y + (Math.sin(angle) * high * ring) / rings - slant * Math.sign(turn) * (phi - turn);
     const r = radiusAt(h) + lift;
     positions.push(Math.sin(phi) * r, h, Math.cos(phi) * r * FLAT);
     // How steeply the body narrows here.

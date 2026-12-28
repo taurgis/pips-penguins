@@ -93,9 +93,12 @@ export function penguinBase(preset) {
   add(body(fine.sides, fine.keep, soft(COAT)), neck, true);
   add(bodyPatch({ y: 0.3, wide: 1.05, high: 0.235 }, fine.belly, soft(BELLY)), neck);
   for (const side of [-1, 1]) {
-    add(bodyPatch({ turn: 0.4 * side, y: 0.7, wide: 0.43, high: 0.098, lift: 0.01 }, fine.face, BELLY), on('face'));
-    add(blob({ c: [0.082 * side, 0.7, 0.206], r: [0.043, 0.052, 0.028], seg: fine.eye }, INK), on('eyes'));
-    if (fine.shine) add(blob({ c: [0.082 * side + 0.014, 0.722, 0.232], r: [0.016, 0.017, 0.01], seg: fine.shine }, '#ffffff'), on('eyes'));
+    // Round the eye and lower outside: seen from above, level patches made a frown.
+    add(bodyPatch({ turn: 0.38 * side, y: 0.695, wide: 0.39, high: 0.126, lift: 0.01, slant: 0.17 }, fine.face, BELLY), on('face'));
+    add(blob({ c: [0.084 * side, 0.697, 0.207], r: [0.053, 0.065, 0.033], seg: fine.eye }, INK), on('eyes'));
+    // the light spot: a ball, and on Battery saver a flat one of four triangles just before the eye
+    add(fine.shine ? blob({ c: [0.084 * side + 0.014, 0.713, 0.233], r: [0.02, 0.021, 0.011], seg: fine.shine }, '#ffffff')
+      : bodyPatch({ turn: 0.36 * side, y: 0.713, wide: 0.07, high: 0.019, lift: 0.056 }, [4, 1], '#ffffff'), on('eyes'));
     if (fine.cheek) add(bodyPatch({ turn: 0.74 * side, y: 0.642, wide: 0.17, high: 0.025, lift: 0.01 }, fine.cheek, CHEEK), on('face'));
 
     const foot = side < 0 ? 'footL' : 'footR';

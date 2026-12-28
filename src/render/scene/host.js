@@ -12,7 +12,7 @@ import { HOLD_TURN } from '../swim/stage.js';
 import { smooth } from './motion.js';
 
 /** He is drawn to the size that the swimmers keep clear of (`render/swim/body.js`, `PIP`). */
-const SIZE = 0.98;
+export const SIZE = 0.98;
 /** A leap to the other floe: seconds, height, and how far it swings out over the water. */
 const WALK = { long: 1.1, high: 0.72, out: 0.55 };
 /** Of those seconds: gathered until here, in the air until there, then down on his paws. */
@@ -22,7 +22,7 @@ const ROUND = { long: 0.34, high: 0.16, out: 0 };
 /** Nose up on the way up, and down on the way down. */
 const NOSE = 0.3;
 /** The board is seen from above, so he holds his chin up. */
-const CHIN = 0.3;
+export const CHIN = 0.3;
 /** Seconds after which a mood that would go on for ever is over. */
 const ENDS = { cheer: 3.3, talk: 2.6, heave: 1 };
 /** Where the child's eyes are, seen from him: above and in front. */

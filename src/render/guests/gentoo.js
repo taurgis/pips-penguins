@@ -16,7 +16,7 @@ const look = {
   neck: 0.66,
   coat: '#2b3854',
   belly: { half: 1.12, low: 0.06, high: 0.66 },
-  eye: { y: 0.815, phi: 0.5, r: 0.052, iris: '#c08457' },
+  eye: { y: 0.815, phi: 0.5, r: 0.052, iris: '#8f6248', soft: true },
   bill: { y: 0.755, long: 0.17, thick: 0.054, colour: '#ff6a2b', lower: '#e8531c' },
   feet: { colour: '#ffbda0' },
   tail: { long: 0.2 },
