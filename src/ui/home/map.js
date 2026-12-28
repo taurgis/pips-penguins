@@ -3,14 +3,17 @@
  * the first at the bottom. Every part of ten that can be played has a flag on a
  * floe, flying when all of it is solved. A tap on it shows the levels of that
  * part. Nothing shows what is missing: no lock, no empty place and no count.
+ * Each stretch wears the picture of its place, made by `npm run map` of
+ * pips-engine from tools/map-scenes.js.
  */
 
+import 'pips-engine/ui/walk/walk.css';
+import './places/places.css';
 import './map.css';
 import { t } from '../../i18n/index.js';
 import { LEVELS_PER_PART, levelAt, partOf } from '../../shared/campaign.js';
-import { pipEmblem } from '../base/brand.js';
 import { el } from '../base/dom.js';
-import { flagFloe, penguinSign, placeSign, way } from './art.js';
+import { flagFloe, penguinSign, way } from './art.js';
 import { partsOf, stretches, waitingLevel } from './progress.js';
 
 /** Where the way is, 0 to 100 from the left, `s` parts from its start: it passes
@@ -18,6 +21,8 @@ import { partsOf, stretches, waitingLevel } from './progress.js';
 const bend = (s) => 50 + 23 * Math.sin((s * Math.PI) / 2);
 /** Steps of the way in one row. */
 const STEPS = 12;
+/** The way's places across one row, the `i`-th from the bottom. */
+const acrossRow = (i) => Array.from({ length: STEPS + 3 }, (_, k) => bend(i - 0.5 + (k - 1) / STEPS));
 
 /** "11–20", the same in every language and direction. */
 const range = (part) => `${levelAt(part, 1)}–${levelAt(part, LEVELS_PER_PART)}`;
@@ -64,20 +69,16 @@ export function createMap({ callbacks, back }) {
     stops.clear();
     let index = 0;
     const sections = stretches(parts).map((stretch) => {
-      const rows = stretch.parts.map((part, n) => {
+      const rows = stretch.parts.map((part) => {
         const i = index++;
         const at = bend(i);
-        const across = Array.from({ length: STEPS + 3 }, (_, k) => bend(i - 0.5 + (k - 1) / STEPS));
+        const across = acrossRow(i);
         // The way is lit from a finished flag on to the next one, so it changes
         // under a flag. Past the last part there is nothing: it ends there.
         const middle = STEPS / 2 + 1;
-        const row = el('div', { class: `home-row${part.finished ? ' is-done' : ''}` },
+        const row = el('div', { class: `home-row walk-over${part.finished ? ' is-done' : ''}` },
           [way(across, { to: middle, lit: (parts[i - 1] ?? part).finished })]);
         if (i < parts.length - 1) row.append(way(across, { from: middle, lit: part.finished }));
-        // Something of the place stands where the way is not, at both ends of the stretch.
-        if (n === 0 || n === stretch.parts.length - 1) {
-          row.append(placeSign(stretch.place, at >= 50 - 1e-6 ? 'home-grows--left' : 'home-grows--right'));
-        }
         if (part.reached) {
           const spot = el('div', { class: 'home-spot' }, [stop(part)]);
           spot.style.left = `${at}%`;
@@ -85,17 +86,22 @@ export function createMap({ callbacks, back }) {
           if (part.part === here) {
             // On the side with the most room.
             const side = at > 51 ? 'left' : 'right';
-            const pip = el('span', { class: `home-pip home-pip--${side}`, 'aria-hidden': 'true' }, [pipEmblem()]);
+            const pip = el('span', { class: `home-pip home-pip--${side} walk-pip`, 'aria-hidden': 'true' });
             pip.style.left = `${at}%`;
             row.append(pip);
           }
         }
         return row;
       });
-      return el('section', { class: `home-stretch home-at--${stretch.place}`, 'aria-label': t(`home.place.${stretch.place}`) }, rows);
+      // The way comes in from below, so that the child sees something of the first place.
+      if (index === rows.length) rows.unshift(el('div', { class: `home-row walk-over${parts[0].finished ? ' is-done' : ''}` }, [way(acrossRow(-1), { lit: parts[0].finished })]));
+      return el('section', { class: `home-stretch walk-place walk-at--${stretch.place}`, 'aria-label': t(`home.place.${stretch.place}`) }, rows);
     });
-    return el('div', { class: 'home-field' }, [el('div', { class: 'home-way' }, sections)]);
+    return field(sections);
   }
+
+  /** What scrolls, with the stretches in it from the bottom up. @param {HTMLElement[]} sections */
+  const field = (sections) => el('div', { class: 'home-field walk-field' }, [el('div', { class: 'home-way walk-way' }, sections)]);
 
   /** The level of the open part that waits, if one does. @type {HTMLElement|null} */
   let waiting = null;
@@ -112,12 +118,11 @@ export function createMap({ callbacks, back }) {
   }
 
   function partBody(part) {
-    return el('div', { class: `home-field home-inside home-at--${part.place}` }, [
-      placeSign(part.place, 'home-grows--top'),
-      el('p', { class: 'home-range', dir: 'ltr', text: range(part.part) }),
+    return field([el('div', { class: `home-stretch home-inside walk-place walk-at--${part.place}` }, [
+      el('p', { class: 'home-range walk-over', dir: 'ltr', text: range(part.part) }),
       // Only what can be played: the others come as the child gets there.
-      el('div', { class: 'home-levels' }, part.slots.filter((slot) => slot.state !== 'ahead').map(levelButton)),
-    ]);
+      el('div', { class: 'home-levels walk-over' }, part.slots.filter((slot) => slot.state !== 'ahead').map(levelButton)),
+    ])]);
   }
 
   function put(page) {
