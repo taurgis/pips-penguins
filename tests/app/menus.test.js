@@ -1,8 +1,10 @@
-/** The screens around a level, with screens that only note what they are asked. */
+/**
+ * The screens around a level as this game wires them, with screens that only note what they are asked. What
+ * they do is tested in pips-engine (`tests/app/menus.test.js`, `around.test.js`).
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMenus } from '../../src/app/menus.js';
-import { today } from '../../src/shared/play-time.js';
 import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 function setUp(save = {}) {
@@ -42,8 +44,9 @@ function setUp(save = {}) {
         };
         return { open: (name) => seen.home.push(name), close() {}, refresh() {}, picture };
       },
-      createSettings: (_root, callbacks) => {
+      createSettings: (_root, callbacks, options) => {
         settings = callbacks;
+        seen.options = options;
         return { open: (name) => seen.opened.push(name), close() {} };
       },
       createPrompts: () => ({
@@ -57,41 +60,20 @@ function setUp(save = {}) {
   return { menus, seen, state, colonies, home: () => home, settings: () => settings };
 }
 
-test('Play without an answer about sound is a no, and it is asked once', () => {
-  const { home, state, seen } = setUp();
-  home().onPlay(1);
-  assert.deepEqual([state.save.muted, state.save.soundChosen], [true, true]);
-  assert.deepEqual(seen.played, [1]);
-});
-
-test('a used-up day gives the card about resting instead of the level', () => {
-  const playToday = { ...today({}, new Date()), seconds: 20 * 60 };
-  const { home, seen } = setUp({ parental: { limitMin: 15 }, playToday, soundChosen: true });
-  home().onPlay(1);
-  assert.equal(seen.tired, 1);
-  assert.deepEqual(seen.played, []);
-});
-
-test('starting again in the settings forgets the levels that were half way', () => {
+test('the settings have the privacy page and Extra clear, and starting again forgets what was half way', () => {
   const { settings, seen } = setUp();
+  assert.equal(settings().privacyPage(), './privacy.html');
+  assert.deepEqual(seen.options, { extraClear: true });
   settings().onReset();
   assert.equal(seen.forgot, 1);
 });
 
-test('the map lies over the start screen', () => {
-  const { menus, seen } = setUp();
+test('Play opens the level, and the map lies over the start screen', () => {
+  const { menus, home, seen } = setUp();
+  home().onPlay(1);
+  assert.deepEqual(seen.played, [1]);
   menus.showHome('map');
   assert.deepEqual(seen.home, ['start', 'map']);
-});
-
-test('after a crash a grown-up is asked once, and a no is kept', () => {
-  const { menus, seen, state } = setUp();
-  menus.crashed();
-  seen.crash.onNo();
-  assert.equal(state.save.crashPromptDismissed, true);
-  seen.crash = null;
-  menus.showHome();
-  assert.equal(seen.crash, null);
 });
 
 test('the card of a part shows its guest; at the end of the journey it shows the whole colony', () => {
