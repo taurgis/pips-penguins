@@ -12,9 +12,9 @@ import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { createAnswer } from './answer.js';
 import { createEnding } from './ending.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 import { createKept } from './kept-level.js';
-import { createPlaceAhead } from './place-ahead.js';
+import { createPlaceAhead } from 'pips-engine/app/place-ahead.js';
 import { createThinking } from './thinking.js';
 import { createTouch } from './touch.js';
 

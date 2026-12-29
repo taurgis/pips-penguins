@@ -7,7 +7,7 @@
  */
 
 import { createWaiting } from 'pips-engine/feel/hurry.js';
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 
 /** While the rest of a turn hurries by, only what it brought is heard. */
 const BROUGHT = new Set(['row', 'dive', 'splash', 'thaw', 'hole', 'rainbow', 'leap']);

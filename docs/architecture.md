@@ -41,7 +41,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `shared/lane.js` | `createLane(plan)` → `Lane` |
 | `shared/{play-time,pace,settings}.js` | The files of pips-engine at the paths they had: the sums of the play limits, the steady pace, the choices of the settings |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, asks for `fresh` colours and lines, and passes on `describeDevice` and `rest` |
-| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
+| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` (pips-engine's, with Pip above the words) asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createPenguins(crew, { preset })` → `Penguins`, `createMarks` (rings, the hand, the signs of help). No board logic |
 | `render/figures/jointed.js` | `createJointed(parts, material, name)`: parts that move on their own and cost one drawing (the fish basket and its signs) |
 | `render/swim/index.js` | `stageOf(level, near)` → what stands still (`near`: on a phone, where the lane keeps closer to the ice); `createSwim(lane, { calm })` → who swims in which place and who ducks; `planTurn(stage, turn, …)` and `planGlide(stage, from, to, …)` → a plan with `end`, `cues` and `sample(t)` (every pose, the lean of each floe, who is still frozen), and from `planTurn` also `fell`: who fell, when it lands and when it is up; `carry.js`: a penguin under a finger, a small step of time at a time; `planSwap(stage, state, a, b, { picked, from, calm })`, `planBack` and `planTry` run the same steps ahead, from where the finger was. Numbers only, no Three.js |
@@ -62,7 +62,8 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `ui/home/map.js` | `createMap` → the map. The way with its stops, the levels of a part, the way back and what is reached are those of all Pip games, from `pips-engine/ui/walk/` (`map.js`, `map.css`, `progress.js`); this file and `map.css` beside it give them this game's parts, drawings, words and colours |
 | `ui/home/places/` | The pictures of the map: each place without its sky, Pip, and `places.css`. Made by `npm run map -- <this checkout>` in pips-engine from `tools/map-scenes.js`; `walk.css` of pips-engine lays them on the walk. Make them again when a place or Pip changes. Loaded with the map, kept offline |
 | `audio/index.js`, pips-engine `audio/read-aloud.js` | `createAudio()` (pips-engine's `createSound` with this game's music and effects) → `Audio`, `createReader(...)` → `Reader` |
-| `platform/`, `app/state.js` | As in Starfish |
+| pips-engine `platform/`, `app/` | What all Pip games do alike: the loop, the guard against throwing parts, a lost or refused picture, preferences, play time and its limits, the button sounds, installing, updates, the back button, crash reports and the test hook. `pips-engine/platform/shell.js` is the seam: the web's version, or with the export condition `app` the one for an app, which has no installing, no updates and no crash reports |
+| `platform/`, `app/state.js` | `platform/store.js`: the save. `platform/{pwa,crash-reports}.js` and `app/{crash,recovery,startup-error,button-sound}.js` hand the engine what is this game's: the service worker, the DSN and the SDK, the name and the drawing above a notice, its own sounding buttons |
 | `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: `own-messages*.js` (what this game says its own way), the emblem of a notice, and the look (`variables.css`, `base.css`, `brand.css`, `settings.css`, `corner.css`). A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 
 ### Who is who
@@ -190,7 +191,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types, with contracts/screens.js
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, touch, level-stage, place-ahead, guard, state, menus, loop, warm-up
+src/app/                game, touch, level-stage, state, menus, warm-up, and what passes this game's own to pips-engine
 src/core/               board, rows, tip, slide, rules, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs: campaign, guests, floe, lane
@@ -203,7 +204,7 @@ docs/reference/         tested rules, the tunes, the first sketch, level drafts
 
 Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/`, `shared/` and `render/swim/` use no DOM, no Three.js and no `Math.random()`.
-- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `render/` also uses the shared engine's `feel/`, and `audio/` its `audio/`.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `render/` also uses the shared engine's `feel/`, `audio/` its `audio/`, and `platform/` its `platform/`.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
