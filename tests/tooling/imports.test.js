@@ -13,7 +13,7 @@ importRules({
       ui: ['ui/base/', 'i18n/', 'shared/', 'contracts.js'],
     },
     packages: {
-      i18n: ['pips-engine/i18n/'], shared: ['pips-engine/look/pace.js', 'pips-engine/platform/', 'pips-engine/ui/settings/choices.js'],
+      i18n: ['pips-engine/i18n/'], shared: ['pips-engine/look/pace.js', 'pips-engine/platform/', 'pips-engine/shared/', 'pips-engine/ui/settings/choices.js'],
       audio: ['pips-engine/audio/'], render: ['three', 'pips-engine/'], platform: ['pips-engine/platform/', '@sentry/', 'virtual:pwa-register'],
       app: ['three', 'pips-engine/'], ui: ['pips-engine/ui/'],
     },
