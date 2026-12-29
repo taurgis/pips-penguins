@@ -219,7 +219,7 @@ export function createBoard(engine, { random } = {}) {
     now.gaze = Math.max(0, now.gaze - dt);
     fit.check();
     fit.update(dt);
-    water.update(dt, calm);
+    water.update(dt, calm); scenery.update(dt, calm);
     finale.update(dt);
     if (!now.level) return;
     glide.update(dt);
