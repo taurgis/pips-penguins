@@ -14,7 +14,8 @@ function setUp() {
   function tap({ key = null, inside = ['.btn'], disabled = false, settling = false, detail = 1 } = {}) {
     const button = {
       disabled,
-      getAttribute: (name) => ({ 'data-key': key, 'aria-disabled': settling ? 'true' : null })[name] ?? null,
+      getAttribute: (name) => ({ 'data-key': key, 'data-settling': settling ? '' : null })[name] ?? null,
+      hasAttribute: (name) => name === 'data-settling' && settling,
       closest: (selector) => (inside.includes(selector) ? button : null),
     };
     const before = pressed;
