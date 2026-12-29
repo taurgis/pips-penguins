@@ -19,7 +19,7 @@ import { partsOf } from './progress.js';
  * `back` says whether the back button had a page of its own to leave.
  * @typedef {(deps: {
  *   callbacks: import('../../contracts.js').HomeCallbacks, back: HTMLElement,
- *   stage: ReturnType<typeof import('./stage.js').createStageHost>
+ *   stage: ReturnType<typeof import('pips-engine/ui/home/stage.js').createStageHost>
  * }) => { node: HTMLElement, draw(): HTMLElement, back?(): boolean, close?(): void }} ColonyScreen
  */
 
@@ -81,7 +81,7 @@ export function createColonyScreen({ callbacks, back, stage: host }) {
     node,
     /** Call once the node is on the page. @returns {HTMLElement} what to focus */
     draw() {
-      mounted = Boolean(host.mount(island, (view) => view.showColony(colony, (name) => callbacks.onSfx(`guest-${name}`)), state.quality));
+      mounted = Boolean(host.mount(island, (/** @type {import('../../contracts.js').StageView} */ view) => view.showColony(colony, (name) => callbacks.onSfx(`guest-${name}`)), { quality: state.quality }));
       // Without pictures the buttons are the island.
       if (!mounted) list.classList.add('is-shown');
       else {
