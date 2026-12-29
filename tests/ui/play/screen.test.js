@@ -260,3 +260,11 @@ test('a line that the coach ends by time goes away', () => {
   at.ui.update(1);
   assert.equal(at.byClass('play-bubble').hidden, true);
 });
+
+test('a button that has just come waits a moment before a finger counts, Home does not', () => {
+  const at = open();
+  at.ui.start(level(), false, false);
+  const waits = (key) => at.find(key).getAttribute('data-settling') === '';
+  assert.equal(waits('home'), false);
+  for (const key of ['restart', 'help']) assert.equal(waits(key), true, key);
+});

@@ -16,4 +16,4 @@ const OWN_SOUND = ['undo', 'restart', 'sound', 'unmute', 'read-aloud'];
  * @param {Pick<Document, 'addEventListener'>} page
  * @param {() => void} onPress
  */
-export const watchButtons = (page, onPress) => watch(page, onPress, { settles: true, own: OWN_SOUND });
+export const watchButtons = (page, onPress) => watch(page, onPress, { own: OWN_SOUND });

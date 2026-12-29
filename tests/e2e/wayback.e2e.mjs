@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { LATEST_MS, QUIET_MS } from '../../src/ui/play/settle.js';
+import { LATEST_MS, QUIET_MS } from 'pips-engine/ui/play/settle.js';
 import { arrived, fromPenguin, key, LANDSCAPE, PORTRAIT, serveGame, solve, tapSwap } from './game.mjs';
 
 const game = serveGame();
@@ -35,7 +35,7 @@ test('a half-played level is still there after a reload', { timeout: 300_000 }, 
   await page.waitForFunction(() => window.__pip);
   await page.click(key('play'));
   await arrived(page, level.id);
-  // The buttons of a level that has just come wait a moment (ui/play/settle.js).
+  // The buttons of a level that has just come wait a moment (pips-engine, ui/play/settle.js).
   await page.waitForSelector(`${key('undo')}:not([aria-disabled])`);
   assert.equal(await page.locator(key('undo')).isDisabled(), false, 'it goes on where it was');
   assert.deepEqual(await halfway(page), stored);
