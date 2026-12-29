@@ -1,7 +1,7 @@
 /**
  * @file Pip's coach: what he says and when he helps (docs/onboarding.md sections 3 and 4). The play
  * screen only shows it (`CoachForm` in `index.js`). The words are in `coach-words.js`, what is kept
- * of a visit in `coach-visit.js`, and `coach-watch.js` sees a finger on the glass.
+ * of a visit in `coach-visit.js`, and pips-engine's `ui/play/fingers.js` sees a finger on the glass.
  *
  * Help is counted per idea, not per level. Below `KNOWN` unaided successes an idea is fresh: Pip
  * says what happens and help comes soon. A known one is left alone. A child that wanders or waits
@@ -11,7 +11,7 @@
 import { isDialogOpen } from '../base/dialog.js';
 import { createHand } from './coach-hand.js';
 import { KNOWN, newVisit, QUIET, walkedAbout, WANDER, wentRound } from './coach-visit.js';
-import { watchFingers } from './coach-watch.js';
+import { watchFingers } from 'pips-engine/ui/play/fingers.js';
 import { createWords } from './coach-words.js';
 import { IDEAS } from './ideas/index.js';
 

@@ -58,6 +58,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | pips-engine `feel/` | Hurry and waiting, the party, the burst, the ring and tick, the wave between levels. Their colours and the sound of the tick are this game's (`main.js`, `render/scene/finale.js`, `audio/`) |
 | `app/board-stops.js` | `createBoardStops(deps)`: the buttons over the floe for switches and screen readers (pips-engine `ui/board-buttons`), their texts in `ui/play/board-names.js`. A press is `SwipeInput.tap` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
+| pips-engine `ui/play/`, `input/` | What the screen of a level and the keys have in all Pip games: the card after a level and the two lasting rewards, what a card says about resting, the offer of sound, the watch for a finger, the words that are the same, and the ring of the keys (`ring.js`, `ring.css`, `still.js`). `ui/play/{card,part-end}.js` hand it this game's pictures, words and classes; `card.css` there keeps what differs. `ui/play/settle.js`, the wait before a button answers, is still this game's |
 | `ui/home/start.js` | What is this game's on the start screen. The one canvas, the parts of the screen, the screens and the way back and the words that are the same are pips-engine's (`ui/home/`) |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
 | `ui/home/map.js` | `createMap` → the map. The way with its stops, the levels of a part, the way back and what is reached are those of all Pip games, from `pips-engine/ui/walk/` (`map.js`, `map.css`, `progress.js`); this file and `map.css` beside it give them this game's parts, drawings, words and colours |
@@ -186,7 +187,7 @@ The forms are those of Starfish, adapted. What stays the same for every idea: `n
 
 **Pip's words for an idea** (`CoachIdea`, the typedef in `ui/play/ideas/index.js`). `name` is the idea's name, the same as a level's `lesson.idea`. `uses(level)`. `messages` holds its own texts. `say` and `win` are for the level that brings it, `turned` for after a swap (only while the idea is fresh), `refused` for what cannot be moved, `hopeless` for when the level is lost because of it (`because` is its name), `help` for the words with a step of help or a walk, `waiting` for a child that waits before the first swap of a fresh idea, with a hand if it asks for one. Each gives `{ key }` from its own messages, or null to leave it to the common words.
 
-The coach is in `ui/play/coach*.js`: `coach.js` decides when, `coach-words.js` which words, `coach-visit.js` what is kept of a visit, `coach-hand.js` the hand of level 1, and `coach-watch.js` sees a finger on the glass, because a finger is not silence.
+The coach is in `ui/play/coach*.js`: `coach.js` decides when, `coach-words.js` which words, `coach-visit.js` what is kept of a visit, `coach-hand.js` the hand of level 1, and pips-engine's `ui/play/fingers.js` sees a finger on the glass, because a finger is not silence.
 
 Every idea has its own drawing; no plain stand-in is left. What lies on the floe (snow, the block, the hole) stands on the leaning floe and leans with it.
 
@@ -216,7 +217,7 @@ Checked by a test from A0:
 - Only the save that `platform/store.js` sets up touches `localStorage` (through pips-engine's `platform/store.js`), and nobody clears it.
 - No file in `src/` is longer than 400 lines. Two files of Starfish are at the limit already (`app/game.js`, `ui/play/coach.js`): split them while copying.
 
-**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's: `messages.js` there lays `own-messages.js` over them.
+**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's: `messages.js` there lays `own-messages.js` over them. The words of the play screen that are the same in all games are pips-engine's too (`ui/play/messages.js`); `ui/play/messages.js` here holds what is this game's and merges the two.
 
 **Styles.** Each feature has its own CSS file. The shared variables are in `ui/base/`; the style sheets of buttons, dialogs, the sum, focus and the turn screen are pips-engine's, imported there.
 
