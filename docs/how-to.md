@@ -10,7 +10,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | Rules and help | `src/core/` | `tests/core/`, `npm run levels check` |
 | An idea | the files with its name (`docs/architecture.md` section 3), one line in each `index.js` | architecture.md section 3 says which form an idea has |
 | Swimming, diving and sliding | `src/shared/{floe,lane}.js`, `src/render/swim/` | `npm run clip`: nobody passes through anybody. Never weaken it |
-| Where the buttons, the bubble and the card stand | `src/ui/play/`, `src/ui/base/variables.css` | `tests/ui/play/` |
+| Where the buttons, the bubble and the card stand | `src/ui/play/` (what all games share of them is pips-engine's `ui/play/`), `src/ui/base/variables.css` | `tests/ui/play/` |
 | Start screen, map, island | `src/ui/home/`, `src/ui/base/`, `src/render/stage/` | `tests/ui/home/`, `tests/render/` |
 | Settings, the grown-ups corner, the dialog, the sum, the cards, languages | Mostly pips-engine's (`ui/`, `i18n/`): a change there is a change of the engine. Here: what this game says its own way (`own-messages*.js`), the look (`ui/settings/{settings,corner}.css`) and what `src/ui/` hands the engine | `tests/ui/`; a new engine version: `npm run compare:screens` in the engine |
 | What happens in a level | `src/app/`, `src/input/` | `tests/app/`, `tests/input/` |
