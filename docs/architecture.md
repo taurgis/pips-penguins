@@ -88,6 +88,7 @@ A level has at most about 120 positions, and the reference looks at all of them 
 | `glide.js` | A new level: the floe rises out of the sea with everybody on it |
 | `fit.js` | The camera with the space of the buttons kept free, and finger to board and back. While playing, the floe, Pip and the water where the divers come down set how near the camera is: always on a large screen, and on a phone when the whole lane would make the step smaller than 60 px. For the party it eases out to the whole lane, on a large screen with more sea beside and behind, in calm motion at once |
 | `cast.js`, `scenery.js`, `things.js` | What a level is made of on the screen, made again when the quality changes; `things.js` for what the ideas add |
+| `life.js` | What lives in the sea round the floes, from pips-engine `world/life/`: fish, a turtle, a jellyfish, and balloons beside the floe of the party. Which place has whom stands in `PLACES` |
 | `host.js` | Pip in front of the floe: leaping across, looking, his moods. While the board says that he holds a floe (a thing with `userData.holds`, `ideas/pip.js`) he holds its edge down with his front paws, and turns round to the child to cheer (3.3 s: two pounces with a play bow, turned aside), then takes hold again. A leap across takes 1.1 s: gathered for a third of it, stretched out in the air, down on his front paws |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a swipe |
 | `tumbles.js` | How rarely somebody may slip (`planTurn`'s `tumble`), and the stars over the head of who did |
@@ -97,6 +98,8 @@ A level has at most about 120 positions, and the reference looks at all of them 
 | pips-engine `world/guard.js`, `world/waiting.js` | A part that throws is left out and reported; who waits for something on the board |
 
 The picture is built once a frame, in `update`, from the state. So ending a movement early is only dropping what lies over it and putting the swimmers where the state says (`swim.settle`). A part that throws is left out and reported, and the turn still ends where the state says. **The party leaps only when everybody has come up:** a leap of somebody who is still on the way under water would go into the others.
+
+**What lives round the floes** (`life.js`) has at most two kinds of animal in a level. What swims is drawn flat just over the sea, so the ice, the penguins in the water and Pip cover it: it reads as swimming below them, and it is not part of the measure below. The balloons stand beside the ice and are never seen over it. All of it rests in calm motion and hides in "Extra clear", costs at most 4 draw calls and 8,000 triangles (a swimmer is made one step less round than the figures), and `tests/render/scene/life.test.js` holds it to this.
 
 ### Nobody passes through anybody
 The demand of the owner, solved in numbers before it is drawn.

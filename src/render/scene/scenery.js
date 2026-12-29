@@ -5,6 +5,7 @@
 
 import { freeScenery } from '../places/index.js';
 import { planOf } from '../../shared/floe.js';
+import { createLife } from './life.js';
 
 /** @typedef {import('../../contracts.js').Place} Place */
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -27,6 +28,7 @@ export function createScenery(root) {
   /** The floes made ahead. @type {{ level: Level, preset: string, front: Front }[]} */
   const fronts = [];
   let clear = false;
+  const life = createLife(root);
 
   const keyOf = (/** @type {Place} */ place, /** @type {string} */ preset) => `${place.name}/${preset}`;
 
@@ -65,10 +67,13 @@ export function createScenery(root) {
 
   return {
     get front() { return front; },
+    /** What lives in the sea round this level. @param {number} dt @param {boolean} calm */
+    update: (dt, calm) => life.update(dt, calm),
     /** @param {boolean} on "Extra clear": fewer things round the floes. */
     setExtraClear(on) {
       clear = on;
       thin();
+      life.setExtraClear(on);
     },
     /** @param {Place} place @param {Level} level @param {QualityPreset} preset */
     load(place, level, preset) {
@@ -84,6 +89,7 @@ export function createScenery(root) {
       front = at < 0 ? place.front(level, planOf(level), preset) : fronts.splice(at, 1)[0].front;
       root.add(front.object);
       thin();
+      life.show(place.name, level, preset);
       return front;
     },
     /**
@@ -107,6 +113,7 @@ export function createScenery(root) {
     objects: (/** @type {Place} */ place, /** @type {string} */ preset) =>
       [kept.get(keyOf(place, preset))?.object, ...fronts.map((one) => one.front.object)].filter(Boolean),
     dispose() {
+      life.dispose();
       dropFront();
       for (const one of fronts.splice(0)) freeScenery(one.front.object);
       for (const one of kept.values()) freeScenery(one.object);
