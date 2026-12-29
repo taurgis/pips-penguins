@@ -39,7 +39,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `shared/guests.js` | `GUESTS`: name, and the part that brings it to the colony |
 | `shared/floe.js` | `planOf(level)` → `FloePlan`, `spotAt(level, spot)` → `[x, z]` |
 | `shared/lane.js` | `createLane(plan)` → `Lane` |
-| `shared/{play-time,pace,settings}.js` | The files of pips-engine at the paths they had: the sums of the play limits, the steady pace, the choices of the settings |
+| `shared/{play-time,settings}.js` | The files of pips-engine at the paths they had: the sums of the play limits, the choices of the settings |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, asks for `fresh` colours and lines, and passes on `describeDevice` and `rest` |
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` (pips-engine's, with Pip above the words) asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createPenguins(crew, { preset })` → `Penguins`, `createMarks` (rings, the hand, the signs of help). No board logic |
@@ -58,6 +58,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | pips-engine `feel/` | Hurry and waiting, the party, the burst, the ring and tick, the wave between levels. Their colours and the sound of the tick are this game's (`main.js`, `render/scene/finale.js`, `audio/`) |
 | `app/board-stops.js` | `createBoardStops(deps)`: the buttons over the floe for switches and screen readers (pips-engine `ui/board-buttons`), their texts in `ui/play/board-names.js`. A press is `SwipeInput.tap` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
+| `ui/home/start.js` | What is this game's on the start screen. The one canvas, the parts of the screen, the screens and the way back and the words that are the same are pips-engine's (`ui/home/`) |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. What the play screen asks of it is `CoachForm` in `ui/play/index.js`; the screen says the line aloud, the coach does not |
 | `ui/home/map.js` | `createMap` → the map. The way with its stops, the levels of a part, the way back and what is reached are those of all Pip games, from `pips-engine/ui/walk/` (`map.js`, `map.css`, `progress.js`); this file and `map.css` beside it give them this game's parts, drawings, words and colours |
 | `ui/home/places/` | The pictures of the map: each place without its sky, Pip, and `places.css`. Made by `npm run map -- <this checkout>` in pips-engine from `tools/map-scenes.js`; `walk.css` of pips-engine lays them on the walk. Make them again when a place or Pip changes. Loaded with the map, kept offline |
@@ -65,7 +66,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | pips-engine `platform/`, `app/` | What all Pip games do alike: the loop, the guard against throwing parts, a lost or refused picture, preferences, play time and its limits, the button sounds, installing, updates, the back button, crash reports and the test hook. `pips-engine/platform/shell.js` is the seam: the web's version, or with the export condition `app` the one for an app, which has no installing, no updates and no crash reports |
 | `app/state.js`, `merge-saves.js`, `menus.js` | The save as it is now, two tabs, a level solved and the screens around a level are pips-engine's (`app/state.js`, `levels.js`, `merge.js`, `around.js`, `menus.js`). Here: the moments a level brings, the fields two tabs may both add to, and the picture at the end of a part |
 | `platform/`, `app/state.js` | `platform/store.js`: what the save holds and its key; the storage, with the backup copy, export and restore, is pips-engine's (`platform/store.js`, `save-fields.js`). `platform/{pwa,crash-reports}.js` and `app/{crash,recovery,startup-error,button-sound}.js` hand the engine what is this game's: the service worker, the DSN and the SDK, the name and the drawing above a notice, its own sounding buttons |
-| `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: `own-messages*.js` (what this game says its own way), the emblem of a notice, and the look (`variables.css`, `base.css`, `brand.css`, `settings.css`, `corner.css`). A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
+| `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: `own-messages*.js` (what this game says its own way), the emblem of a notice, and the look (`variables.css`, `base.css`, `brand.css`, `settings.css`, `corner.css`, `ui/home/home.css`): what the games share of it is pips-engine's, which these files import, and what differs is here. A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 
 ### Who is who
 To the rules two penguins with the same hat are the same: `keyOf` looks at hats only, so the study stays small. To the picture they are not. `crewOf(level)` numbers everybody at the start, and `State.spots` holds those numbers. **A move names spots, never a penguin.** Who stands nowhere, swims.
@@ -138,7 +139,7 @@ Key `pip-penguins.v1`, with `pip-penguins.v1.backup`.
 - A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.
 
 ### Only what moves is drawn
-While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, because somebody always swims, and in calm motion only when something changed (`shared/pace.js`). Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second.
+While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, because somebody always swims, and in calm motion only when something changed (pips-engine `look/pace.js`). Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second.
 
 ### A guest
 

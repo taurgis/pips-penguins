@@ -1,96 +1,47 @@
 /**
  * @file The start screen: Pip on a small floe in the light of the place of the
- * next level, the name, one large yellow Play and the small buttons. The top row
- * is the same as in the other Pip games: the language, then sound and settings.
- * Until it is answered, the sound button asks about sound.
+ * next level, the name, one large yellow Play and the small buttons. The parts
+ * that the Pip games share are pips-engine's; until it is answered, the sound
+ * button asks about sound.
  */
 
-import { getLocale, t } from '../../i18n/index.js';
-import { LOCALES } from '../../i18n/locale-list.js';
+import { updateBanner } from 'pips-engine/ui/update/index.js';
+import {
+  languageButton, placeButton, playButton, playLine, settingsButton, soundButton, titleOf, topRow,
+} from 'pips-engine/ui/home/parts.js';
+import { t } from '../../i18n/index.js';
 import { nextLevel } from '../../shared/campaign.js';
 import { wordmark } from '../base/brand.js';
 import { el } from '../base/dom.js';
-import { icon } from '../base/icons.js';
 import { colonySign, mapSign, placeSign } from './art.js';
 import { guestsBeside, partsOf } from './progress.js';
-import { updateBanner } from 'pips-engine/ui/update/index.js';
 
 /**
  * @param {Object} deps
  * @param {import('../../contracts.js').HomeCallbacks} deps.callbacks
  * @param {(name: 'map'|'colony') => void} deps.go
- * @param {boolean} deps.hasColony there is a screen for the colony
- * @param {ReturnType<typeof import('./stage.js').createStageHost>} deps.stage
+ * @param {boolean} deps.hasMore there is a screen for the colony
+ * @param {ReturnType<typeof import('pips-engine/ui/home/stage.js').createStageHost>} deps.stage
  * @param {'start'|'map'|'colony'|null} deps.from the screen that was left, whose button gets the focus
  */
-export function createStart({ callbacks, go, hasColony, stage: host, from }) {
+export function createStart({ callbacks, go, hasMore, stage: host, from }) {
   const { levels, solved, feats, newest, updateReady, quality } = callbacks.getState();
   // With every level solved, the journey starts again at level 1.
   const next = nextLevel(solved, levels.length);
   const { place } = levels.find((level) => level.id === next);
   const guests = guestsBeside(partsOf(levels, solved), newest);
 
-  const play = el('button', {
-    class: 'btn btn--primary home-play', 'data-key': 'play',
+  const play = playButton({
+    words: playLine(placeSign(place), el('span', { text: t('home.level', { number: next }) })),
     onClick: () => callbacks.onPlay(next),
-  }, [
-    icon('play', 'home'),
-    el('span', { class: 'home-play-text' }, [
-      el('span', { text: t('home.play') }),
-      el('span', { class: 'home-play-level' }, [placeSign(place), el('span', { text: t('home.level', { number: next }) })]),
-    ]),
-  ]);
-
-  const small = (name, sign) => el('button', {
-    class: `btn home-place home-place--${name}`, 'data-key': name,
-    onClick: () => {
-      callbacks.onSfx('button');
-      go(name);
-    },
-  }, [sign, el('span', { text: t(`home.${name}`) })]);
+  });
+  const small = (name, sign) => placeButton(name, sign, t(`home.${name}`), () => {
+    callbacks.onSfx('button');
+    go(name);
+  });
   const places = { map: small('map', mapSign()) };
   // The colony is there once a guest or a treasure lives in it.
-  if (hasColony && (guests.length || feats.length)) places.colony = small('colony', colonySign());
-
-  // The language in its own name, so that it is found by someone who reads no other.
-  const language = LOCALES.find((locale) => locale.id === getLocale())?.name ?? '';
-  const globe = el('button', {
-    class: 'btn home-lang', 'data-key': 'language',
-    'aria-label': `${t('home.language')}: ${language}`, onClick: () => callbacks.onLanguage(),
-  }, [icon('globe', 'home'), el('span', { class: 'home-lang-name', text: language })]);
-
-  const sound = el('button', { class: 'btn home-sound', 'data-key': 'sound' });
-  function syncSound() {
-    const { muted, soundChosen } = callbacks.getState();
-    const asking = !soundChosen;
-    sound.classList.toggle('is-asking', asking);
-    if (asking) {
-      sound.removeAttribute('aria-pressed');
-      sound.removeAttribute('aria-label');
-      sound.replaceChildren(icon('soundOn', 'home'), el('span', { text: t('home.askSound') }));
-    } else {
-      // A switch keeps its name; the drawing and `aria-pressed` show how it stands.
-      sound.setAttribute('aria-pressed', String(!muted));
-      sound.setAttribute('aria-label', t('home.soundOn'));
-      sound.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'home'));
-    }
-  }
-  sound.addEventListener('click', () => {
-    const { muted, soundChosen } = callbacks.getState();
-    // A tap on the question is a yes.
-    const silent = soundChosen ? !muted : false;
-    callbacks.onSound(silent);
-    // A hello, so that the child hears that it works.
-    if (!silent) callbacks.onSfx('button');
-    syncSound();
-  });
-  syncSound();
-
-  const settings = el('button', {
-    class: 'btn home-settings', 'data-key': 'settings', 'aria-label': t('home.settings'), onClick: () => callbacks.onSettings(),
-  }, [icon('settings', 'home')]);
-
-  const actions = [play, el('div', { class: 'home-places' }, Object.values(places))];
+  if (hasMore && (guests.length || feats.length)) places.colony = small('colony', colonySign());
 
   const stage = el('div', { class: 'home-stage' });
   // The whole screen, behind all the rest: what swims past has the room for it.
@@ -98,16 +49,16 @@ export function createStart({ callbacks, go, hasColony, stage: host, from }) {
   const node = el('main', { class: `home home--start home-at--${place}` }, [
     el('div', { class: 'home-sky', 'aria-hidden': 'true' }),
     sea,
-    el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
-    el('h1', { class: 'home-title', dir: 'ltr' }, [el('span', { class: 'brand-words', text: t('home.name') }), wordmark()]),
+    topRow(languageButton(callbacks.onLanguage), soundButton(callbacks).node, settingsButton(callbacks.onSettings)),
+    titleOf({ mark: wordmark(), words: t('home.name') }),
     stage,
-    el('div', { class: 'home-actions' }, actions),
+    el('div', { class: 'home-actions' }, [play, el('div', { class: 'home-places' }, Object.values(places))]),
     ...(updateReady ? [updateBanner({ onUpdate: () => callbacks.onUpdate() })] : []),
   ]);
 
   /** Pip in the canvas of the start screen: a tap on him or on a guest is answered. */
   function showPip() {
-    if (!host.mount(sea, (view) => view.showPip(place, guests), quality, stage)) return;
+    if (!host.mount(sea, (view) => view.showPip(place, guests), { quality, room: stage })) return;
     stage.onclick = (event) => {
       const guest = host.at(event.clientX, event.clientY);
       host.act(guest ?? undefined);
