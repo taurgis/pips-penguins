@@ -84,5 +84,5 @@ It holds, in this order:
 - State what you did not check. A phone-sized browser is not a phone, draw calls are not frames per second, and a simulated child is not a child.
 - Update the document your change makes wrong, in the same pull request. In `docs/research/`, keep what was found and add what changed.
 
-## Code taken from the other Pip games
-Most of it comes from `https://github.com/taurgis/pips-starfish`, MIT, by the same author. `docs/architecture.md` section 6 says what, and which three things are better in Fireflies and Wind-Ups. Write the commit in your report, and remove what this game does not use.
+## Code from the other Pip games
+Most of this game began as a copy of `https://github.com/taurgis/pips-starfish`, MIT, by the same author. `docs/architecture.md` section 6 records what came from where. What the games share now lives in pips-engine (see "The engine" above): a change to it is made there, and it is not copied from another game.
