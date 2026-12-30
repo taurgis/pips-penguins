@@ -224,6 +224,7 @@ At most one of all these after a level. A level that was solved before never cou
 | End of the journey | The card of the last part to be finished: the whole colony, Pip cheers, and "Done for now" beside "Map". Nothing says that there is more |
 | Colony | The guests and treasures that were earned, on one island with a beach, stones and snow. Tapping one makes it do something and says what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games. The title, Back and the close button stay at the top while a page scrolls, and an arrow at the foot says that there is more |
+| How it is going | The first part of the grown-ups corner, behind the sum, as pips-engine draws it (its `docs/parents.md`). Tiles: the minutes of the last seven days, the levels solved with a block for each place, the clever moments once there is one, and one question to ask the child. The details are behind a tap. No score, no time per level, nothing that compares. Four weeks of days, on this device only; starting again empties them |
 
 **A button that has only just appeared,** on a new level or a card, waits 0.6 s before a finger counts, so that a child who taps again does not press what came in its place. A card comes by itself, so its buttons also wait until there was no tap for 0.5 s, at most 2 s: a child who keeps on tapping sees what was earned. Home and keys do not wait. A quick second tap where another button has just come is dropped on every screen.
 

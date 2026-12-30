@@ -85,6 +85,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     crashReports: false,
     crashPromptDismissed: false,
     halfway: null,
+    playLog: {},
   });
   assert.equal(storage.map.size, 0);
 });
@@ -119,6 +120,7 @@ test('every field survives saving and loading', () => {
       stuck: true,
       seen: { turns: 3, walked: true, returned: true, step: 2, stuck: 1 },
     },
+    playLog: { '2026-12-19': [600, 2], '2026-12-20': [75, 0] },
   };
   assert.equal(saveStore(save), true);
   assert.deepEqual(loadStore(), save);
