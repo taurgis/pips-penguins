@@ -7,6 +7,7 @@ import { AFTER_S, lagsOf } from '../../../../src/render/swim/floes.js';
 import { createSwim, planTurn, stageOf } from '../../../../src/render/swim/index.js';
 import { onBoard, run } from '../fake.js';
 import { boardsFor, playThrough } from './i5-boards.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const BEFORE = ['pip', 'snow', 'block', 'frozen', 'four', 'elephant', 'hole', 'rainbow', 'basket'];
 const LEVEL = EXAMPLES.find((level) => level.id === 151);
@@ -56,8 +57,9 @@ test('the left floe leans first, the right one a moment later, and both are hear
 test('the example, ten drafts and every earlier idea: upright and on its side', async () => {
   const { all, drafts } = boardsFor('floes', BEFORE);
   assert.equal(drafts.length, 10);
-  await playThrough(all);
-  await playThrough(all, { width: 667, height: 375 });
+  const played = casesOf(import.meta.url, all, 6);
+  await playThrough(played);
+  await playThrough(played, { width: 667, height: 375 });
 });
 
 test('with Pip he stands at the outer side of the floe that he holds, on either side', () => {

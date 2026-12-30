@@ -7,6 +7,7 @@ import { stageOf } from '../../../src/render/swim/index.js';
 import { random } from '../../../tools/clip/ways.mjs';
 import { onBoard, playOut, run } from './fake.js';
 import { standsAs } from './wrong.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const REFERENCE = [...LEVELS, ...EXAMPLES];
 
@@ -26,7 +27,7 @@ function positions(turn) {
 }
 
 test('after every link of every plan everybody is where the state says', async () => {
-  for (const level of REFERENCE) {
+  for (const level of casesOf(import.meta.url, REFERENCE, 4)) {
     const played = onBoard(level);
     const { board, session } = played;
     const stage = stageOf(level);
@@ -52,7 +53,7 @@ test('after every link of every plan everybody is where the state says', async (
 
 test('a finger that lands at any moment finds everybody where the state says', async () => {
   const rnd = random(5);
-  for (const level of REFERENCE) {
+  for (const level of casesOf(import.meta.url, REFERENCE, 4)) {
     const played = onBoard(level);
     const { board, session } = played;
     const stage = stageOf(level);
@@ -76,7 +77,7 @@ test('a finger that lands at any moment finds everybody where the state says', a
 
 test('ten random ways through every level, with a finger now and then and steps back', async () => {
   const rnd = random(11);
-  for (const level of REFERENCE) {
+  for (const level of casesOf(import.meta.url, REFERENCE, 4)) {
     const { board, session } = onBoard(level);
     const stage = stageOf(level);
     for (let way = 0; way < 10; way += 1) {
