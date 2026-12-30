@@ -20,6 +20,7 @@ import {
 import { now, sway, tick } from '../../../src/render/water/clock.js';
 import { leanOf, planOf, spotAt } from '../../../src/shared/floe.js';
 import { createLane } from '../../../src/shared/lane.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const NAMES = ['slide', 'crystal'];
 const PRESETS = ['high', 'balanced', 'saver'];
@@ -167,7 +168,7 @@ test('nothing of slide or grotto comes into the lane of the swimmers, wherever i
   for (const name of NAMES) {
     const place = placeFor(name);
     const far = place.build('high');
-    for (const level of SIZES) {
+    for (const level of casesOf(import.meta.url, SIZES, 8)) {
       const plan = planOf(level);
       const lane = createLane(plan);
       const way = [];

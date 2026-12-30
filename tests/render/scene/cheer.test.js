@@ -15,6 +15,7 @@ import { bodyOf } from '../../../src/render/swim/gap.js';
 import { createSwim, stageOf } from '../../../src/render/swim/index.js';
 import { HOLD_FRONT } from '../../../src/shared/floe.js';
 import { onBoard, run } from './fake.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const FRAME = 1 / 30;
 /** Seconds of the cheer, and a little of the rest after it. */
@@ -116,7 +117,7 @@ test('no swimmer comes through Pip while he cheers, on any floe', () => {
   const one = LEVELS.find((level) => !level.pip);
   const cheers = new Map([['left', cheerOf(two, 'left')], ['right', cheerOf(two, 'right')], ['one', cheerOf(one, null)]]);
   const touched = [];
-  for (const { level, near } of shapes()) {
+  for (const { level, near } of casesOf(import.meta.url, shapes())) {
     for (const side of sidesOf(level)) {
       const { stand, clouds } = cheers.get(level.pip ? side : 'one');
       const stage = stageOf(level, near);
@@ -150,7 +151,7 @@ test('nor in calm motion, where everybody lies still in a place of the lane', ()
   const one = LEVELS.find((level) => !level.pip);
   const cheers = new Map([['left', cheerOf(two, 'left', true)], ['right', cheerOf(two, 'right', true)], ['one', cheerOf(one, null, true)]]);
   const touched = [];
-  for (const { level, near } of shapes()) {
+  for (const { level, near } of casesOf(import.meta.url, shapes())) {
     for (const side of sidesOf(level)) {
       const { clouds } = cheers.get(level.pip ? side : 'one');
       const stage = stageOf(level, near);

@@ -6,6 +6,7 @@ import { createSession } from '../../../src/core/session.js';
 import { placeFor } from '../../../src/render/places/index.js';
 import { createTumbles } from '../../../src/render/scene/tumbles.js';
 import { onBoard, playOut, run } from './fake.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 test('never on the first turn, never two turns in a row, and never in calm motion', () => {
   const tumbles = createTumbles({ random: () => 0 });
@@ -20,9 +21,9 @@ test('never on the first turn, never two turns in a row, and never in calm motio
 });
 
 /** Play the plans of the levels, on one board, until somebody has fallen; what was shown of it. */
-async function firstFall(how) {
+async function firstFall(how, levels = LEVELS) {
   const { board } = onBoard(LEVELS[0], how);
-  for (const level of LEVELS) {
+  for (const level of levels) {
     const session = createSession(level);
     board.load(level, session.state, placeFor(level.place));
     const stars = () => board.picture && [...board.picture.poses].find(([, pose]) => pose?.dizzy);
@@ -56,5 +57,5 @@ test('a finger that does not wait, or a level anew, takes the stars away', async
 });
 
 test('without luck nobody has stars', async () => {
-  assert.equal(await firstFall(), null);
+  assert.equal(await firstFall(undefined, casesOf(import.meta.url, LEVELS)), null);
 });

@@ -11,6 +11,7 @@ import { placed } from '../../../../src/render/swim/pose.js';
 import { random } from '../../../../tools/clip/ways.mjs';
 import { onBoard, playOut, run } from '../fake.js';
 import { boardsFor, playThrough } from './i5-boards.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const BEFORE = ['pip', 'snow', 'block', 'frozen', 'four', 'elephant', 'hole', 'rainbow'];
 const LEVEL = EXAMPLES.find((level) => level.id === 131);
@@ -111,8 +112,9 @@ test('the arrows glow exactly when Pip says the basket ends up wrong', async () 
 test('the arrows lean with their floe, and nobody who dives or swims runs into them', async () => {
   const { all, drafts } = boardsFor('basket', BEFORE);
   assert.equal(drafts.length, 10);
+  const played = casesOf(import.meta.url, all, 6);
   let nearest = Infinity;
-  await playThrough(all, undefined, ({ level, board, engine, stage }) => {
+  await playThrough(played, undefined, ({ level, board, engine, stage }) => {
     const goal = engine.scene.getObjectByName('basket goal');
     if (!goal) return;
     const sign = level.goal === 'left' ? -1 : 1;
@@ -129,7 +131,7 @@ test('the arrows lean with their floe, and nobody who dives or swims runs into t
       }
     }
   });
-  await playThrough(all, { width: 667, height: 375 });
+  await playThrough(played, { width: 667, height: 375 });
   // as deep as a diver may skim the ice itself, and no more
   assert.ok(nearest > -SKIM, `nearest ${nearest.toFixed(3)}`);
 });

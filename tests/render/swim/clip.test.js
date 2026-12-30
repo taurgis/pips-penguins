@@ -13,8 +13,10 @@ import { createSwim, lay, planGlide, planTurn, stageOf } from '../../../src/rend
 import { REFERENCE, SIZES, crowd, sizeName } from '../../../tools/clip/boards.mjs';
 import { createReport } from '../../../tools/clip/measure.mjs';
 import { checkLevel, game } from '../../../tools/clip/ways.mjs';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
-const levels = [...REFERENCE, ...LEVELS.filter((level) => level.id <= 10 || level.id % 10 === 1)];
+const chosen = [...REFERENCE, ...LEVELS.filter((level) => level.id <= 10 || level.id % 10 === 1)];
+const levels = casesOf(import.meta.url, chosen);
 const clean = (report, name) => assert.ok(report.smallest > 0, `${name}: ${JSON.stringify(report.closest[0])}`);
 
 test('every way of playing these levels leaves air between everybody, also when somebody falls', () => {
@@ -84,7 +86,7 @@ test('a turn ends where the rules say, and a step back leads back', () => {
 });
 
 /** Levels until one shows the mistake. */
-const seen = (tamper) => levels.some((level) => {
+const seen = (tamper) => chosen.some((level) => {
   const report = checkLevel(level, { ways: 1, party: 4, report: createReport(), tamper });
   return report.smallest <= 0;
 });

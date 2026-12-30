@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { EXAMPLES } from '../../../../docs/reference/rules/levels.mjs';
 import { onBoard, playOut, run } from '../fake.js';
 import { boardsFor, playThrough } from './i5-boards.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const BEFORE = ['pip', 'snow', 'block', 'frozen', 'four', 'elephant', 'hole'];
 const LEVEL = EXAMPLES.find((level) => level.id === 111);
@@ -41,6 +42,7 @@ test('a finger that does not wait leaves no band lying', async () => {
 test('the example, ten drafts and every earlier idea: upright and on its side', async () => {
   const { all, drafts } = boardsFor('rainbow', BEFORE);
   assert.equal(drafts.length, 10);
-  await playThrough(all);
-  await playThrough(all, { width: 667, height: 375 });
+  const played = casesOf(import.meta.url, all, 6);
+  await playThrough(played);
+  await playThrough(played, { width: 667, height: 375 });
 });

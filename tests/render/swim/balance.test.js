@@ -5,13 +5,14 @@ import { act, start } from '../../../src/core/rules.js';
 import { LEVELS } from '../../../src/levels/index.js';
 import { createSwim, lay, planTurn, stageOf } from '../../../src/render/swim/index.js';
 import { REFERENCE } from '../../../tools/clip/boards.mjs';
+import { casesOf, partOnly } from 'pips-engine/testing/part.mjs';
 
 /**
  * Every turn of the plans of these levels, planned with and without somebody who may fall.
  * @yields {any} a turn and its plan
  */
 function* turns({ calm = false, tumble = undefined } = {}) {
-  for (const level of [...LEVELS, ...REFERENCE]) {
+  for (const level of casesOf(import.meta.url, [...LEVELS, ...REFERENCE])) {
     const stage = stageOf(level);
     let state = start(level);
     for (const [n, move] of level.plan.entries()) {
@@ -37,7 +38,7 @@ test('while a floe leans, those on it flap and lean into the slope, and are stil
     flapped += hardest.size;
     for (const pose of plan.sample(plan.end).poses.values()) assert.ok(!pose?.wobble, `level ${level.id}`);
   }
-  assert.ok(flapped > 50, `${flapped}`);
+  assert.ok(flapped > (partOnly(import.meta.url) ? 3 : 50), `${flapped}`);
 });
 
 test('now and then somebody who slides slips onto its back, and stands up where it was going', () => {
@@ -55,7 +56,7 @@ test('now and then somebody who slides slips onto its back, and stands up where 
     assert.ok(up.how === 'stand' && Math.hypot(up.x - there.x, up.y - there.y, up.z - there.z) < 0.01, `level ${level.id}: ${id} is up`);
     assert.ok(plan.cues.some((one) => one.cue === 'bump' && Math.abs(one.t - at) < 1e-6), `level ${level.id}: heard`);
   }
-  assert.ok(falls > 8, `${falls} falls`);
+  assert.ok(falls > (partOnly(import.meta.url) ? 0 : 8), `${falls} falls`);
 });
 
 test('nobody falls unless the turn may, and in calm motion nobody wobbles or falls', () => {

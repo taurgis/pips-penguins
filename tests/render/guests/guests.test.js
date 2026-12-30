@@ -8,6 +8,7 @@ import { createGuest, guestSteps, KINDS } from '../../../src/render/guests/index
 import { SOUNDS } from '../../../src/audio/effects.js';
 import { GUESTS } from '../../../src/shared/guests.js';
 import { FRAME, furthest, lowest, MADE, one } from './drawn.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 /**
  * One guest's share: two calls (itself and its ink line) and these triangles, ink
@@ -94,7 +95,7 @@ const whole = (name) => {
 };
 
 test('nothing jumps between two pictures, over the whole time of everything it does', (t) => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     for (const [what, seconds] of whole(name)) {
       let worst = 0;
       let when = 0;
@@ -109,7 +110,7 @@ test('nothing jumps between two pictures, over the whole time of everything it d
 });
 
 test('a tap, a tap on top of it and the day that goes on after it begin without a jump', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const { guest, vertices } = one(name);
     let before = null;
     const next = (what, at, where) => {
@@ -148,7 +149,7 @@ test('a picture follows from the time alone', () => {
 });
 
 test('nobody goes into the ground, and it comes out of the sea beside its place', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     for (const [what, seconds] of whole(name)) {
       const landed = what === 'arrive' ? 1.6 : 0;
       film(name, what, seconds, (_, now, at) => {
