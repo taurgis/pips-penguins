@@ -11,6 +11,7 @@ import { exportSave, importSave, resetProgress, storageWorks } from '../platform
 import { finishedParts } from '../shared/campaign.js';
 import { guestOfPart, GUESTS } from '../shared/guests.js';
 import { createHome } from '../ui/home/index.js';
+import { progressOf } from './progress.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
 
@@ -55,6 +56,7 @@ export function createMenus({ root, screens = SCREENS, ...deps }) {
     store: { exportSave, importSave, resetProgress, storageWorks },
     crashAvailable: crashReportsAvailable,
     privacyPage,
+    more: { progress: () => progressOf(state().save) },
   });
 
   return {

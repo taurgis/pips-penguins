@@ -8,6 +8,7 @@
  */
 
 import { count, createFields, isObject } from 'pips-engine/platform/save-fields.js';
+import { cleanLog } from 'pips-engine/platform/play-log.js';
 import { createStore } from 'pips-engine/platform/store.js';
 import { FEATS } from '../core/feats.js';
 import { LOCALE_IDS } from '../i18n/index.js';
@@ -43,6 +44,7 @@ const fields = createFields({
  * @property {string[]} feats the clever moments the child has had (`FEATS` in `core/feats.js`), in the order of the first time
  * @property {Earned | null} newest what was earned last
  * @property {Record<string, number>} help how often an idea went well without help, 0 to 9
+ * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, four weeks
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
@@ -113,6 +115,7 @@ function sanitize(input) {
     help: fields.help(raw.help),
     ...fields.settings(raw),
     halfway: halfPlayed(raw.halfway),
+    playLog: cleanLog(raw.playLog),
   };
 }
 
@@ -125,5 +128,5 @@ export const {
   version: VERSION,
   sanitize,
   // What starting again empties; the grown-up's choices and today's play time stay.
-  fresh: () => ({ solved: [], feats: [], newest: null, help: {}, halfway: null }),
+  fresh: () => ({ solved: [], feats: [], newest: null, help: {}, halfway: null, playLog: {} }),
 });
