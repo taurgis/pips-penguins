@@ -179,7 +179,7 @@ He moves as a fox does ([research/fox-motion.md](research/fox-motion.md)). A paw
 
 In calm motion he goes to one pose and stays there; only his breath, his blinks and his face go on, and on his way across the water he is simply there.
 
-- **Ordinary level.** Everybody swims and leaps, with stars from where the last ones dived; a moment later (0.95 s, or at a tap) a low card with one large Next and a small Again. The next level comes in behind a wave. No prize, no counter.
+- **Ordinary level.** Everybody swims and leaps, with stars from where the last ones dived; a moment later (0.95 s, or at a tap) a low card with one large Next and a small Again. The next level comes in behind a flurry of snow. No prize, no counter.
 - **The colony.** When all ten levels of a part are solved, a guest comes to live on Pip's island. A tap makes it do something of its own.
 
 | After part | Guest | After part | Guest |

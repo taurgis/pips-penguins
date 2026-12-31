@@ -15,6 +15,7 @@ import { LEVELS } from './levels/index.js';
 import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { createInstall } from 'pips-engine/platform/shell.js';
 import { registerPwa } from './platform/pwa.js';
+import { LOOK } from './render/passage.js';
 import { createStage } from './render/stage/StageView.js';
 import { onSystemContrast } from 'pips-engine/ui/base/contrast.js';
 import { isCalm, onSystemCalm } from './ui/base/calm.js';
@@ -36,8 +37,6 @@ import { watchZoom } from './app/zoom.js';
 
 /** The warm-up waits for the figures of the start screen, but not longer than this. */
 const SETTLE_MS = 6000;
-/** The wave between two screens: the sea, and its foam. */
-const WAVE = /** @type {const} */ (['#1b8fb8', '#e8fbff']);
 
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
@@ -63,7 +62,7 @@ function boot() {
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
   // From one level to the next behind a wave, and an answer to every touch.
-  const passage = createPassage({ colours: WAVE, calm: isCalm });
+  const passage = createPassage({ look: LOOK, calm: isCalm });
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: isCalm });
   const pass = (swap) => passage.go(swap);
 
