@@ -55,7 +55,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `ui/home/colony.js`, `ui/play/part-end.js` | The screen of the island; the cards of a finished part and of a treasure |
 | `input/SwipeInput.js` | `createSwipeInput(canvas, handlers)` → `SwipeInput` |
 | `app/answer.js`, `app/ending.js` | The finger and the buttons that wait while a turn moves, and the ring and tick of a touch; the party and then the card |
-| pips-engine `feel/` | Hurry and waiting, the party, the burst, the ring and tick, the wave between levels. Their colours and the sound of the tick are this game's (`main.js`, `render/scene/finale.js`, `audio/`) |
+| pips-engine `feel/` | Hurry and waiting, the party, the burst, the ring and tick, the passage between levels. Its picture, a flurry of snow (`render/passage.js`), the other colours and the sound of the tick are this game's (`main.js`, `render/scene/finale.js`, `audio/`) |
 | `app/board-stops.js` | `createBoardStops(deps)`: the buttons over the floe for switches and screen readers (pips-engine `ui/board-buttons`), their texts in `ui/play/board-names.js`. A press is `SwipeInput.tap` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | pips-engine `ui/play/`, `input/` | What the screen of a level and the keys have in all Pip games: the card after a level and the two lasting rewards, what a card says about resting, the offer of sound, the wait before a button answers, the watch for a finger, the words that are the same, and the ring of the keys (`ring.js`, `ring.css`, `still.js`). `ui/play/{card,part-end}.js` hand it this game's pictures, words and classes; `card.css` there keeps what differs |
