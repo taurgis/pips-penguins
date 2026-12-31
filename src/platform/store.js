@@ -44,7 +44,7 @@ const fields = createFields({
  * @property {string[]} feats the clever moments the child has had (`FEATS` in `core/feats.js`), in the order of the first time
  * @property {Earned | null} newest what was earned last
  * @property {Record<string, number>} help how often an idea went well without help, 0 to 9
- * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, four weeks
+ * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, the last 28 with play
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
