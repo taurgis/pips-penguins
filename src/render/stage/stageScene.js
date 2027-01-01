@@ -9,8 +9,8 @@
  * first; the guests show together when all of them are ready.
  */
 
-import { Box3, CircleGeometry, Group, Mesh, MeshBasicMaterial, OrthographicCamera, Scene, Vector3 } from 'three';
-import { INK } from '../../shared/colors.js';
+import { Box3, Group, OrthographicCamera, Scene, Vector3 } from 'three';
+import { contactShade } from 'pips-engine/look/contact.js';
 import { addLights } from '../engine/lights.js';
 import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
 import { createGuest, guestSteps } from '../guests/index.js';
@@ -46,13 +46,14 @@ const pop = (x) => {
  * @param {() => number} [options.random]
  * @param {typeof createGuest} [options.guest]
  * @param {typeof import('../figures/index.js').createPenguins} [options.penguins]
+ * @param {boolean} [options.old] an old tablet has only the shades of the new look
  */
-export function createStageScene({ random, guest: makeGuest = createGuest, penguins } = {}) {
+export function createStageScene({ random, guest: makeGuest = createGuest, penguins, old } = {}) {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   addLights(scene);
 
-  const scenery = createScenery();
+  const scenery = createScenery({ old });
   scene.add(scenery.group);
   const traffic = createTraffic(scene, { random, penguins });
   let frame = framing(300, 300);
@@ -74,14 +75,11 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
   /** @type {Map<string, any>} 'pip' and every guest that was asked for */
   const figures = new Map();
 
-  const flat = new CircleGeometry(1, 32).rotateX(-Math.PI / 2);
-  const shade = new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false });
-
   /** A figure's own group, with a soft shade under it that shows when it does. */
   function holderFor(wide) {
     const holder = new Group();
-    const shadow = new Mesh(flat, shade);
-    shadow.scale.set(wide * 0.5, 1, wide * 0.3);
+    const shadow = contactShade({ lean: [0.18, -0.05], dark: 0.8, around: 20 });
+    shadow.scale.set(wide * 0.62, 1, wide * 0.44);
     shadow.position.set(AWAY, 0.008, 0);
     holder.position.set(AWAY, 0, 0);
     scenery.floe.add(holder, shadow);
@@ -180,7 +178,7 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
         holder.scale.setScalar(place.fit * grow);
         holder.position.set(place.spot.x, place.y, place.spot.z);
         shadow.position.set(place.x, 0.008, place.z);
-        shadow.scale.set(place.wide * 0.55, 1, place.wide * 0.34);
+        shadow.scale.set(place.wide * 0.66, 1, place.wide * 0.48);
         continue;
       }
       const slot = SLOTS[wanted.indexOf(name)];
@@ -348,8 +346,6 @@ export function createStageScene({ random, guest: makeGuest = createGuest, pengu
       figures.clear();
       queue = [];
       scenery.dispose();
-      flat.dispose();
-      shade.dispose();
     },
   };
 }
