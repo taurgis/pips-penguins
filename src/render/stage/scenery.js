@@ -17,6 +17,8 @@ import { STILL } from './backdrop.js';
 import { seaAt } from './coast-ice.js';
 import { gather, softMaterial } from './coast-sky.js';
 import { COASTS, paintCoast } from './coast.js';
+import { createFlurry } from './flurry.js';
+import { createFoam } from './foam.js';
 import { FLOE, HORIZON, WATER } from './layout.js';
 
 /** The sea of each place near the child and at the horizon, and what far ice is seen through. */
@@ -92,7 +94,8 @@ function landMaterial(time) {
   return material;
 }
 
-export function createScenery() {
+/** @param {{ old?: boolean }} [options] `old`: an old tablet has no foam and no snow */
+export function createScenery({ old = false } = {}) {
   const group = new Group();
   /** What rides on the water: the floe and everybody on it. */
   const floe = new Group();
@@ -154,7 +157,13 @@ export function createScenery() {
   soft.renderOrder = -1;
   clouds.renderOrder = -1;
   sea.layers.set(STILL);
-  group.add(sea, glints, coast, floes, soft, clouds, floe);
+  // Along the edge of the floe's widest layer; the shape's y is the world's -z.
+  const edge = outline(FLOE.x * 1.035, FLOE.z * 1.035).getPoints().slice(0, -1).map(({ x, y }) => [x, -y]);
+  const foam = createFoam(edge, WATER + SHINE_LIFT + 0.004, FLOE.middle);
+  const flurry = createFlurry();
+  foam.mesh.visible = !old;
+  flurry.mesh.visible = !old;
+  group.add(sea, glints, coast, floes, soft, clouds, floe, foam.mesh, flurry.mesh);
   let fine = true;
   let drifts = false;
 
@@ -182,6 +191,8 @@ export function createScenery() {
     for (let i = snowPoints; i < painted.count; i += 1) painted.setXYZ(i, blue.r, blue.g, blue.b);
     painted.needsUpdate = true;
     glints.material.color.set(haze);
+    foam.look(haze);
+    flurry.look(place);
   }
 
   look('floe');
@@ -197,6 +208,8 @@ export function createScenery() {
       line.visible = wanted;
       soft.visible = wanted;
       clouds.visible = wanted && drifts;
+      foam.mesh.visible = wanted && !old;
+      flurry.mesh.visible = wanted && !old;
     },
     /** The floes ride on the water, clouds and light drift; in calm motion all lies still.
      *  @param {number} dt @param {boolean} calm */
@@ -205,6 +218,8 @@ export function createScenery() {
       floe.position.y = calm ? 0 : Math.sin(time.value * 1.3) * 0.018;
       floe.rotation.z = calm ? 0 : Math.sin(time.value * 0.9) * 0.008;
       glints.position.x = calm ? 0 : Math.sin(time.value * 0.25) * 0.5;
+      foam.update(time.value);
+      flurry.update(time.value);
     },
     dispose() {
       for (const mesh of [slab, sea, glints]) mesh.geometry.dispose();
@@ -213,6 +228,8 @@ export function createScenery() {
       }
       coasts.clear();
       for (const mesh of [sea, glints, coast, soft]) mesh.material.dispose();
+      foam.dispose();
+      flurry.dispose();
     },
   };
 }
